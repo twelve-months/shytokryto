@@ -1,0 +1,55 @@
+name: "Правило маршрутизации · Routing Rule Request"
+description: "Предложить добавление или исправление домена/порта для направлений RU, BY, AZ, звонков или игр"
+title: "[Routing]: "
+labels: ["routing"]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: "Сервис и домены / порты · Service & Domains"
+      description: "Укажите доменное имя или диапазон портов (только публичные имена сервисов, без личных доменов)."
+      placeholder: "example.com (или конкретный сервис)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Направление или категория · Direction / Category"
+      options:
+        - "🇷🇺 РФ"
+        - "🇧🇾 РБ"
+        - "🇦🇿 АЗ"
+        - "🌍 Мир"
+        - "📞 Звонки"
+        - "🎮 Игры"
+        - "🧲 Торренты"
+        - "🔔 Push"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: forbid_direct
+    attributes:
+      label: "Состояние «Запретить DIRECT» · Forbid DIRECT state"
+      options:
+        - "ВКЛ (по умолчанию / ON)"
+        - "ВЫКЛ (OFF)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "Ожидаемое и текущее поведение · Expected vs Actual"
+      placeholder: "Куда сервис сейчас маршрутизируется и почему его нужно перенести в другую категорию."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Проверка данных · Privacy Check"
+      options:
+        - label: "Подтверждаю, что запрос не содержит моих личных доменов, IP-адресов VPS и ключей"
+          required: true

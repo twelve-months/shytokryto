@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Уязвимость безопасности · Security Vulnerability"
+    url: https://github.com/twelve-months/shytokryto/security/advisories/new
+    about: "Сообщите об уязвимости конфиденциально (не создавайте публичный Issue) · Report security issues privately"
+  - name: "Документация и FAQ · Documentation"
+    url: https://github.com/twelve-months/shytokryto/tree/main/docs
+    about: "Руководства по режимам, клиентам iOS/Android/OpenWrt, DNS и устранению проблем VPS"
+  - name: "Сайт проекта · Project Website"
+    url: https://twelve-months.github.io/shytokryto/
+    about: "Обзор архитектуры, сравнение решений и быстрый старт"

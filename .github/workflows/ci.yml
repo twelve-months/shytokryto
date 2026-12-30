@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-and-routing-gates:
+    name: Python, Rules, Routing Matrix & Chaos Failover (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install system & lint dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck jq
+          python3 -m pip install --upgrade pip ruff
+
+      - name: Install sing-box & mihomo binaries for live config/failover validation
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SB_VER="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/SagerNet/sing-box/releases/latest | jq -r '.tag_name' | sed 's/^v//')"
+          curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v${SB_VER}/sing-box-${SB_VER}-linux-amd64.tar.gz" -o /tmp/sb.tar.gz
+          tar -xzf /tmp/sb.tar.gz -C /tmp
+          sudo install -m 755 "/tmp/sing-box-${SB_VER}-linux-amd64/sing-box" /usr/local/bin/sing-box
+
+          MH_TAG="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | jq -r '.tag_name')"
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MH_TAG}/mihomo-linux-amd64-${MH_TAG}.gz" -o /tmp/mh.gz
+          gunzip -f /tmp/mh.gz
+          sudo install -m 755 /tmp/mh /usr/local/bin/mihomo
+
+      - name: Run secrets scan & all Python/routing/chaos test suites
+        run: |
+          python3 scripts/build.py --secrets-only
+          python3 tests/test_cli_and_docs_gates.py
+          python3 tests/test_static_gates.py
+          python3 tests/test_routing_gates.py
+          python3 tests/test_subgen_parsers.py
+          python3 tests/test_routing_matrix.py
+          python3 tests/test_daemons_and_cli.py
+          python3 tests/test_failover_stress.py
+          python3 tests/test_onboarding_flow.py

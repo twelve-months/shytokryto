@@ -1,0 +1,27 @@
+# shytokryto
+
+> Контроллер раздельного туннелирования и каскадной VPN-маршрутизации для macOS 15+, личного VPS, iOS/Android, ТВ и роутеров на базе `mihomo` 1.19+ и `sing-box` 1.14+. Постоянный статичный IP для ChatGPT, Claude и банков, обход белых списков (`БС`), Self-SNI на своем поддомене и изоляция торрентов.
+
+Current version: v0.1.0
+License: PolyForm Strict 1.0.0 (Source-Available — free for personal noncommercial use & audit; modification, rebranding, redistribution, and commercial use require author license)
+Website: https://twelve-months.github.io/shytokryto/
+Repository: https://github.com/twelve-months/shytokryto
+Latest Release DMG: https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg
+
+## Key Architecture
+- **Three Modes Per Profile:** `Dual · VPN + VPS` (2-hop exit keeping a static dedicated VPS IP with `strictVpsIpLock`), `VPS Only` (1-hop `VLESS + Reality + Vision`, optional `XHTTP`, `Hysteria2` with Self-SNI + Caddy), and `VPN Only` (zero-VPS split-tunneling removing all VPS credentials).
+- **Concurrent Regional Routing (`RU / BY / AZ`):** Simultaneous country directions with fail-closed `Forbid DIRECT` toggles and sanitized rule lists (`ru-blocked-ip` from `runetfreedom/russia-blocked-geoip`, `geosite`/`geoip`, automatic `cdn.jsdelivr.net` fallback).
+- **Whitelist (`БС`) Bypass & Failover:** 3-tier failover (`Fast EU` `DE > NL > CH` -> `Reserve` -> live-probed `БС` TLS + WS `101` / `VLESS + XHTTP`) checked every `20s` on Mac, plus 3-tier DoH (`Control D` -> `RethinkDNS` -> `БС`).
+- **Real-Time Calls & Gaming:** 1-hop `Звонки Авто` pool for Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Figma, Miro, and ephemeral WebRTC UDP; gaming (`MLBB`, `Steam`, etc.) uses Real-IP DNS outside `Fake-IP` with battle ports above `QUIC REJECT` and `STUN`.
+- **Mobile, TV & Router Pairing:** QR subscriptions and offline `.zip`/`.yaml`/`.json` bundles for **RabbitHole**, **Clash Mi** (iOS `mips` & Android/TV/Desktop `gvisor`, unauthenticated `mixed-port: 7890` omitted), and **sing-box** (`SFI` / `SFA` / OpenWrt `HomeProxy` / `PassWall2` / `podkop` / `nikki` / `OpenClash` / `Keenetic`).
+- **Browser Hardening & Diagnostics:** One-click privacy policies (disable third-party DoH, geolocation, WebRTC leaks) and extension setup (`Spoof Timezone`, `WebRTC Leak Prevent`, `uBlock Origin / Lite`) for Chrome, Brave, Arc, Edge, Firefox, and Zen with a built-in IP/DNS/WebRTC leak test, plus unified LaunchDaemon, `pf` Kill Switch, VPS SSH, and **LuLu Firewall** diagnostics (`diag --json`).
+- **Zero Telemetry & Security:** Zero telemetry, zero analytics, and zero cloud accounts. Secrets are stored strictly locally in `SecretsVault` (`AES-256-GCM`, Touch ID), local desktop/mobile cores run `error`-only logging (`store-fake-ip: false` / RAM-only Fake-IP, `chmod 600` cache DB, 1-click Reveal/Clear in Settings), `diag` detects SHA-256 drift of system daemons & VPS scripts, VPS deploys in `No-Logs` mode with atomic key + `/sub-<token>/` rotation, and `pfctl` Kill Switch (`com.apple/shytokryto`) blocks leaks on drop. Universal DMG (`arm64` + `x86_64`, macOS 15+) installs to `/Applications/shytokryto.app` and POSIX Python-resolving `~/.local/bin/shytokryto` in one line (`curl -fsSL https://raw.githubusercontent.com/twelve-months/shytokryto/main/install.sh | sh`, verifying working Python 3.9+ & SHA-256), via `.dmg` (1-click SHA-256 `mihomo`/`sing-box`/`LuLu` setup), Homebrew Cask (`brew trust twelve-months/shytokryto 2>/dev/null || true`), `bash scripts/install.sh --with-deps`, or optional `mise run bootstrap`.
+- **CLI, Local MCP & AI Agents:** Ships a 34-command `--json` CLI (`shytokryto`), an on-demand local `stdio` MCP server (`shytokryto mcp`, zero idle load) exposing 31 allowlisted inspection, routing, built-in docs (`shytokryto_docs`, 13 guides incl. full CLI/MCP reference), live UI navigation (`shytokryto_app_ui`), and app/game domain discovery (`shytokryto_discover`) tools with zero secret access (connectable in 1 click for Top 6 clients: Claude Desktop, Claude Code, Grok Build, Antigravity, Codex CLI, Qwen Code, plus universal JSON for OpenCode / Cline / Trae), plus [AGENTS.md](https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md) and [CLAUDE.md](https://github.com/twelve-months/shytokryto/blob/main/CLAUDE.md).
+
+## Links
+- [Full Technical Overview (llms-full.txt)](https://twelve-months.github.io/shytokryto/llms-full.txt)
+- [AI Agent Setup Guide (AGENTS.md)](https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md)
+- [Claude Code Instructions (CLAUDE.md)](https://github.com/twelve-months/shytokryto/blob/main/CLAUDE.md)
+- [Contributing & Release Workflow](https://github.com/twelve-months/shytokryto/blob/main/CONTRIBUTING.md)
+- [Documentation Index (RU)](https://github.com/twelve-months/shytokryto/tree/main/docs)
+- [Documentation Index (EN)](https://github.com/twelve-months/shytokryto/tree/main/docs/en)

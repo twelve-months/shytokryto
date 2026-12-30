@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="shytokryto-version" content="0.1.0" />
+  <meta name="theme-color" content="#f9f9f9" />
+  <title>shytokryto — раздельное туннелирование, обход белых списков и свой VPN для macOS</title>
+  <meta name="description" content="Каскадный VPN и раздельное туннелирование для macOS, личного VPS, iOS, Android и роутеров на mihomo и sing-box: без переключений для банков и карт, статичный IP для ChatGPT и Claude, обход белых списков, 1-хоп звонки и Real-IP для игр." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+
+  <link rel="canonical" href="https://twelve-months.github.io/shytokryto/" />
+  <link rel="alternate" hreflang="ru" href="https://twelve-months.github.io/shytokryto/" />
+  <link rel="alternate" hreflang="en" href="https://twelve-months.github.io/shytokryto/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://twelve-months.github.io/shytokryto/" />
+  <link rel="alternate" type="text/plain" href="https://twelve-months.github.io/shytokryto/llms.txt" title="LLMs.txt" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="shytokryto" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="shytokryto — каскадный VPN, раздельное туннелирование и обход белых списков" />
+  <meta property="og:description" content="Раздельное туннелирование для macOS, VPS, iOS, Android и роутеров: обход белых списков, статичный IP для ChatGPT и Claude, 1-хоп звонки, Real-IP игры и Self-SNI." />
+  <meta property="og:url" content="https://twelve-months.github.io/shytokryto/" />
+  <meta property="og:image" content="https://twelve-months.github.io/shytokryto/assets/og-image.png?v=5" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Интерфейс shytokryto для macOS" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="shytokryto — каскадный VPN, раздельное туннелирование и свой VPS" />
+  <meta name="twitter:description" content="Без ручного переключения VPN: местные банки и карты напрямую, статичный IP VPS для ИИ, обход белых списков, Kill Switch на pf и профили QR для iOS/Android." />
+  <meta name="twitter:image" content="https://twelve-months.github.io/shytokryto/assets/og-image.png?v=5" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
+  <link rel="icon" href="favicon.ico?v=3" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" type="image/avif" href="assets/hero-sculpture-440.avif" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/screen-routes-1040.avif?v=7 1040w, assets/screen-routes-2070.avif?v=7 2070w" imagesizes="(max-width: 1060px) calc(100vw - 48px), 1012px" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=20" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "shytokryto",
+        "url": "https://twelve-months.github.io/shytokryto/",
+        "inLanguage": ["ru", "en"],
+        "description": "Контроллер раздельного туннелирования и каскадной VPN-маршрутизации для macOS, личного VPS, iOS, Android и роутеров на базе mihomo и sing-box."
+      },
+      {
+        "@type": "Organization",
+        "name": "shytokryto",
+        "url": "https://github.com/twelve-months/shytokryto",
+        "logo": "https://twelve-months.github.io/shytokryto/assets/icon-512.png"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "shytokryto",
+        "applicationCategory": "NetworkingApplication",
+        "operatingSystem": "macOS 15+",
+        "softwareVersion": "0.1.0",
+        "dateModified": "2026-12-30",
+        "keywords": "раздельное туннелирование, обход белых списков, каскадный VPN, свой VPN на VPS, VLESS Reality XHTTP, Self-SNI, sing-box, mihomo, VPN для ChatGPT, VPN для Claude, iOS, Android, OpenWrt",
+        "license": "https://github.com/twelve-months/shytokryto/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "url": "https://twelve-months.github.io/shytokryto/",
+        "downloadUrl": "https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg",
+        "codeRepository": "https://github.com/twelve-months/shytokryto",
+        "featureList": [
+          "Три режима маршрутизации на профиль: Двойной (VPN + VPS), Только VPS, Только VPN",
+          "Одновременные направления RU, BY и AZ с запретом DIRECT",
+          "Обход белых списков (БС) с проверкой TLS + WS 101 и VLESS XHTTP",
+          "Пул Звонки Авто для Telegram, WhatsApp, FaceTime, Zoom, Meet, Slack и WebRTC",
+          "Real-IP DNS и игровые порты для MLBB, Steam и онлайн-игр без Fake-IP",
+          "Kill Switch на pfctl (com.apple/shytokryto), SecretsVault AES-256-GCM, Touch ID, без телеметрии и облачных аккаунтов",
+          "Автонастройка политик приватности браузеров (DoH, геолокация, WebRTC), установка Spoof Timezone, WebRTC Leak Prevent, uBlock Origin и встроенный тест утечек",
+          "34 команды CLI с --json, встроенный локальный stdio MCP-сервер (shytokryto mcp, 31 безопасный инструмент без доступа к секретам, вкл. чтение Справки, навигацию UI и поиск доменов) и сценарий настройки для ИИ-агентов AGENTS.md / CLAUDE.md",
+          "Подписки QR и архивы для RabbitHole, Clash Mi, sing-box, OpenWrt и Keenetic"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Нужен ли свой VPS-сервер для работы shytokryto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. В режиме «Только VPN» приложение работает на одной или нескольких подписках без аренды сервера, а все ключи и домены VPS вырезаются из конфигов."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как работает обход белых списков и резервирование?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Пул «VPN Авто» проверяет узлы по трем уровням: серверы EU (DE, NL, CH), ближний резерв и БС-бэкенды с живой проверкой TLS + WebSocket 101 и VLESS + XHTTP. На Mac статус каналов проверяется каждые 20 секунд."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Чем shytokryto отличается от Amnezia (свой VPS и Premium), Happ, RoscomVPN Routing и zapret?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "zapret и ByeDPI работают без туннеля и не скрывают IP провайдера; Amnezia (свой VPS) даёт 1-хоп к одному серверу через AmneziaWG/XRay; Amnezia Premium и Happ привязывают к общим серверам или правилам одной подписки; RoscomVPN Routing склеивает РФ+РБ без 2-хоп VPS. shytokryto объединяет 2-хоп связку VPN → VPS, защиту IP VPS, 3-ярусный БС, слои звонков и игр, pf Kill Switch и выгрузку на клиенты."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Какие телефоны, ТВ и роутеры поддерживаются?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Вкладка «Установки» собирает QR-ссылки и оффлайн-архивы .zip/.yaml/.json для iOS (iPhone и iPad: RabbitHole, Clash Mi mips, sing-box SFI), Android и Android TV (Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash) и Keenetic."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как разделяются звонки и онлайн-игры?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Голос и видео в Telegram, WhatsApp, FaceTime, Zoom, Google Meet, Slack/Chime, Figma и Miro идут через 1-хоп пул «Звонки Авто» с защитой эфемерного WebRTC. Игровые домены и боевые порты (MLBB, Steam и др.) работают в Real-IP DNS мимо Fake-IP выше QUIC REJECT."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Собирается ли телеметрия и как хранятся ключи с одним VPS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Телеметрии, аналитики и облачных аккаунтов нет: всё работает локально на Mac (SecretsVault AES-256-GCM под Touch ID), Kill Switch pfctl режет утечки, ядра пишут только ошибки (log-level: error, Fake-IP в RAM без записи на диск и 1-клик очистка логов в Настройках), личный VPS работает в режиме No-Logs, а несколько Mac изолируют профили по instance.id."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Куда ставится приложение и как подключить CLI, MCP и ИИ-агента?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Однострочный install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask и сборка из исходников ставят /Applications/shytokryto.app и POSIX-обёртку ~/.local/bin/shytokryto (34 команды с --json, живой Python 3.9+). Для Claude, Grok Build, Antigravity, Codex и Qwen Code есть встроенный локальный stdio MCP-сервер (shytokryto mcp, 31 безопасный инструмент без доступа к секретам и нагрузки в простое — вкл. поиск доменов и чтение Справки), подключение в 1 клик в Настройках, а также AGENTS.md и CLAUDE.md."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Сколько стоит shytokryto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Само приложение, CLI, скрипты для VPS и генератор профилей бесплатны для личного (некоммерческого) использования под лицензией PolyForm Strict 1.0.0 — код открыт для аудита, без триалов и аккаунтов (модификация, ребрендинг, распространение и коммерческое использование запрещены без лицензии автора). Вы оплачиваете только свой VPN или VPS напрямую у выбранного провайдера."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Почему каскадный VPN защищает ChatGPT и Claude, чем Self-SNI лучше чужих доменов и как изолируются торренты?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В режиме «Двойной · VPN + VPS» каскад «транзит → свой VPS» скрывает факт VPN от оператора, а ChatGPT, Claude и банки всегда видят один и тот же выделенный IP VPS с защитой strictVpsIpLock. Свой поддомен с Caddy (Self-SNI на VLESS Reality + XHTTP) заменяет заблокированные чужие SNI вроде Microsoft, а P2P/торренты выделяются в отдельный пул «VPN Торренты», не подставляя под бан обычные узлы."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" data-scroll-top>
+        <svg class="brand-mark" width="20" height="20" viewBox="8 8 84 84" fill="none" aria-hidden="true"><path d="M20.5 28 Q50 0 79.5 28" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><line x1="20.5" y1="45" x2="79.5" y2="45" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><rect x="29" y="56" width="42" height="19" rx="4.5" fill="currentColor"/><line x1="20.5" y1="86" x2="79.5" y2="86" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>
+        <span>shytokryto</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация" data-i18n-aria="navAria">
+        <a href="#modes" data-i18n="navModes">Режимы</a>
+        <a href="#features" data-i18n="navFeatures">Возможности</a>
+        <a href="#compare" data-i18n="navCompare">Сравнение</a>
+        <a href="#faq" data-i18n="navFaq">FAQ</a>
+        <a href="#docs" data-i18n="navDocs">Документация</a>
+        <a href="#install" data-i18n="navInstall">Установка</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn is-active" data-set-lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Открыть меню" data-i18n-aria="menuOpenAria" aria-expanded="false" aria-controls="mobile-overlay">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-overlay" id="mobile-overlay" hidden>
+    <div class="mobile-sheet" role="dialog" aria-modal="true" aria-label="Меню навигации" data-i18n-aria="mobileNavAria">
+      <div class="mobile-sheet-head">
+        <span class="mobile-sheet-brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="8 8 84 84" fill="none" aria-hidden="true"><path d="M20.5 28 Q50 0 79.5 28" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><line x1="20.5" y1="45" x2="79.5" y2="45" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><rect x="29" y="56" width="42" height="19" rx="4.5" fill="currentColor"/><line x1="20.5" y1="86" x2="79.5" y2="86" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>
+          <span>shytokryto</span>
+        </span>
+        <button type="button" class="mobile-close" id="mobile-close" aria-label="Закрыть меню" data-i18n-aria="menuCloseAria">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="mobile-grid-2 mobile-top-links">
+        <a href="#modes" data-i18n="navModes">Режимы</a>
+        <a href="#features" data-i18n="navFeatures">Возможности</a>
+        <a href="#compare" data-i18n="navCompare">Сравнение</a>
+        <a href="#install" data-i18n="navInstall">Установка</a>
+      </div>
+
+      <div class="mobile-group-label" data-i18n="mobResLabel">Ресурсы</div>
+      <div class="mobile-grid-2">
+        <a class="mobile-tile" href="#docs">
+          <span class="mobile-tile-icon" style="color:#fb923c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span data-i18n="navDocs">Документация</span>
+        </a>
+        <a class="mobile-tile" href="#faq">
+          <span class="mobile-tile-icon" style="color:#38bdf8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span data-i18n="navFaq">FAQ</span>
+        </a>
+        <a class="mobile-tile" href="#compare">
+          <span class="mobile-tile-icon" style="color:#3b82f6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg></span>
+          <span data-i18n="mobCompare">Сравнения</span>
+        </a>
+        <a class="mobile-tile" href="https://github.com/twelve-months/shytokryto" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-tile-icon" style="color:#e4e4e7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></span>
+          <span>GitHub</span>
+        </a>
+        <a class="mobile-tile" href="https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-tile-icon" style="color:#4ade80" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+          <span>AGENTS.md</span>
+        </a>
+        <a class="mobile-tile" href="https://github.com/twelve-months/shytokryto/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
+          <span class="mobile-tile-icon" style="color:#fbbf24" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+          <span data-i18n="footerContributing">Правила</span>
+        </a>
+      </div>
+
+      <div class="mobile-group-label" data-i18n="mobInstallLabel">Установить</div>
+      <div class="mobile-grid-2">
+        <a class="mobile-tile is-compact" data-download-dmg href="https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11Z"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span>macOS .dmg</span>
+            <span class="mobile-tile-sub" data-i18n="mobDmgSub">Скачать приложение</span>
+          </span>
+        </a>
+        <a class="mobile-tile is-compact" href="#install">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span>Homebrew Cask</span>
+            <span class="mobile-tile-sub">/Applications</span>
+          </span>
+        </a>
+        <a class="mobile-tile is-compact" href="#devices">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span data-i18n="mobMobileTitle">iOS и Android</span>
+            <span class="mobile-tile-sub">RabbitHole · Clash Mi</span>
+          </span>
+        </a>
+        <a class="mobile-tile is-compact" href="#install">
+          <span class="mobile-tile-icon is-install" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+          <span class="mobile-tile-meta">
+            <span>CLI, MCP &amp; AGENTS.md</span>
+            <span class="mobile-tile-sub" data-i18n="mobAiSub">Для агентов, MCP и CLI</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="mobile-sheet-lang">
+        <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn is-active" data-set-lang="ru" aria-pressed="true" aria-label="Русский">RU</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <span data-version="prefix">v0.1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <picture class="hero-sculpture">
+          <source type="image/avif" srcset="assets/hero-sculpture-440.avif" />
+          <source type="image/webp" srcset="assets/hero-sculpture-440.webp" />
+          <img src="assets/hero-sculpture-440.png" width="164" height="164" fetchpriority="high" decoding="sync" alt="shytokryto" />
+        </picture>
+
+        <h1 class="hero-title">
+          <span class="hero-title-static" data-i18n="heroStatic">Раздельное туннелирование</span>
+          <span class="hero-title-phrase" id="hero-phrase" aria-live="polite"><span class="hero-phrase-item is-current">без скачков IP и&nbsp;утечек</span></span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          Хватит выключать VPN ради&nbsp;карт, банков, ChatGPT и&nbsp;Claude: местные сайты, обход белых списков, звонки и&nbsp;игры разделяются сами, а&nbsp;ИИ видят один статичный IP. Для&nbsp;macOS, VPS, iOS, Android и&nbsp;роутеров.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#install">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11Z"/>
+            </svg>
+            <span data-i18n="ctaHeroInstall">Установить</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/twelve-months/shytokryto" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+
+        <div class="hero-specs">
+          <a class="spec-link" data-release-link href="https://github.com/twelve-months/shytokryto/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer"><span data-version="prefix">v0.1.0</span></a>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec1">Бесплатно · PolyForm Strict</span>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec2">macOS 15+ · mihomo &amp; sing-box</span>
+          <span class="spec-dot" aria-hidden="true">·</span>
+          <span data-i18n="spec3">Без аккаунтов и&nbsp;телеметрии</span>
+        </div>
+
+        <div class="carousel-wrap" role="region" aria-roledescription="carousel" aria-label="Экраны приложения shytokryto" data-i18n-aria="carouselAria">
+          <div class="carousel-stage" id="carousel-stage" tabindex="0">
+            <figure class="carousel-slide is-active" data-slide-idx="0">
+              <picture>
+                <source type="image/avif" srcset="assets/screen-routes-1040.avif?v=7 1040w, assets/screen-routes-2070.avif?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <source type="image/webp" srcset="assets/screen-routes-1040.webp?v=7 1040w, assets/screen-routes-2070.webp?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <img src="assets/screen-routes.png?v=7" width="2070" height="1654" fetchpriority="high" decoding="sync" alt="Маршруты shytokryto: цепочки VPN → VPS, направления RU/BY/AZ и пинги" data-i18n-alt="altSlide0" />
+              </picture>
+            </figure>
+            <figure class="carousel-slide" data-slide-idx="1">
+              <picture>
+                <source type="image/avif" srcset="assets/screen-setup-1040.avif?v=7 1040w, assets/screen-setup-2070.avif?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <source type="image/webp" srcset="assets/screen-setup-1040.webp?v=7 1040w, assets/screen-setup-2070.webp?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <img src="assets/screen-setup.png?v=7" width="2070" height="1654" loading="lazy" decoding="async" alt="Установки shytokryto: профили QR и архивы для RabbitHole, Clash Mi и sing-box" data-i18n-alt="altSlide1" />
+              </picture>
+            </figure>
+            <figure class="carousel-slide" data-slide-idx="2">
+              <picture>
+                <source type="image/avif" srcset="assets/screen-rules-1040.avif?v=7 1040w, assets/screen-rules-2070.avif?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <source type="image/webp" srcset="assets/screen-rules-1040.webp?v=7 1040w, assets/screen-rules-2070.webp?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <img src="assets/screen-rules.png?v=7" width="2070" height="1654" loading="lazy" decoding="async" alt="Правила shytokryto: исключения, страны, блокировка, игры и переключатели правил" data-i18n-alt="altSlide2" />
+              </picture>
+            </figure>
+            <figure class="carousel-slide" data-slide-idx="3">
+              <picture>
+                <source type="image/avif" srcset="assets/screen-browsers-1040.avif?v=7 1040w, assets/screen-browsers-2070.avif?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <source type="image/webp" srcset="assets/screen-browsers-1040.webp?v=7 1040w, assets/screen-browsers-2070.webp?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <img src="assets/screen-browsers.png?v=7" width="2070" height="1654" loading="lazy" decoding="async" alt="Браузеры shytokryto: политики приватности, WebRTC-защита и расширения для Chrome, Firefox и Safari" data-i18n-alt="altSlide3" />
+              </picture>
+            </figure>
+            <figure class="carousel-slide" data-slide-idx="4">
+              <picture>
+                <source type="image/avif" srcset="assets/screen-settings-1040.avif?v=7 1040w, assets/screen-settings-2070.avif?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <source type="image/webp" srcset="assets/screen-settings-1040.webp?v=7 1040w, assets/screen-settings-2070.webp?v=7 2070w" sizes="(max-width: 1060px) calc(100vw - 48px), 1012px" />
+                <img src="assets/screen-settings.png?v=7" width="2070" height="1654" loading="lazy" decoding="async" alt="Настройки shytokryto: оформление, цвет иконки, QR-маска, Touch ID и автозапуск" data-i18n-alt="altSlide4" />
+              </picture>
+            </figure>
+          </div>
+
+          <p class="carousel-caption">
+            <strong id="cap-title">Маршруты</strong>
+            <span id="cap-desc">Автовыбор VPN → VPS, направления RU/BY/AZ и&nbsp;замер пингов</span>
+          </p>
+
+          <div class="carousel-thumbs" id="carousel-thumbs" role="tablist" aria-label="Выбор экрана" data-i18n-aria="thumbsAria">
+            <button type="button" class="thumb-btn is-active" data-slide-to="0" role="tab" aria-selected="true" aria-label="Маршруты" data-i18n-aria="thumbRoutesAria">
+              <picture>
+                <source type="image/avif" srcset="assets/thumb-routes.avif?v=7" />
+                <img src="assets/thumb-routes.webp?v=7" width="320" height="255" decoding="async" alt="" />
+              </picture>
+            </button>
+            <button type="button" class="thumb-btn" data-slide-to="1" role="tab" aria-selected="false" aria-label="Установки" data-i18n-aria="thumbSetupAria">
+              <picture>
+                <source type="image/avif" srcset="assets/thumb-setup.avif?v=7" />
+                <img src="assets/thumb-setup.webp?v=7" width="320" height="255" decoding="async" alt="" />
+              </picture>
+            </button>
+            <button type="button" class="thumb-btn" data-slide-to="2" role="tab" aria-selected="false" aria-label="Правила" data-i18n-aria="thumbRulesAria">
+              <picture>
+                <source type="image/avif" srcset="assets/thumb-rules.avif?v=7" />
+                <img src="assets/thumb-rules.webp?v=7" width="320" height="255" decoding="async" alt="" />
+              </picture>
+            </button>
+            <button type="button" class="thumb-btn" data-slide-to="3" role="tab" aria-selected="false" aria-label="Браузеры" data-i18n-aria="thumbBrowsersAria">
+              <picture>
+                <source type="image/avif" srcset="assets/thumb-browsers.avif?v=7" />
+                <img src="assets/thumb-browsers.webp?v=7" width="320" height="255" decoding="async" alt="" />
+              </picture>
+            </button>
+            <button type="button" class="thumb-btn" data-slide-to="4" role="tab" aria-selected="false" aria-label="Настройки" data-i18n-aria="thumbSettingsAria">
+              <picture>
+                <source type="image/avif" srcset="assets/thumb-settings.avif?v=7" />
+                <img src="assets/thumb-settings.webp?v=7" width="320" height="255" decoding="async" alt="" />
+              </picture>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modes">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="bentoHeading">Настройка маршрутов, звонков и устройств в одном окне</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span data-i18n="uiChainRoute">VPN Авто → VPS</span>
+                  <span class="ui-mono ui-muted">118 ms</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted">strictVpsIpLock</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b1Title">Двойной · VPN + VPS</h3>
+              <p class="bento-text" data-i18n="b1Text">Провайдер видит канал до транзитного VPN, а сайты и банки — только постоянный IP вашего VPS.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-seg">
+                <span class="is-on" data-i18n="segDual">Двойной</span>
+                <span data-i18n="segVps">Только VPS</span>
+                <span data-i18n="segVpn">Только VPN</span>
+              </div>
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">mihomo 1.19+</span>
+                <span class="ui-mini-chip">sing-box 1.14+</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b2Title">Три режима на профиль</h3>
+              <p class="bento-text" data-i18n="b2Text">Работает со своим сервером или только на коммерческих подписках без аренды VPS.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span><span class="ui-dot" style="display:inline-block;margin-right:6px;"></span><span data-i18n="uiFastEu">Быстрый EU</span></span>
+                  <span class="ui-mono ui-muted">24 ms</span>
+                </div>
+                <div class="ui-row">
+                  <span><span class="ui-dot is-blue" style="display:inline-block;margin-right:6px;"></span><span data-i18n="uiBsWs">БС XHTTP / WS</span></span>
+                  <span class="ui-mono ui-muted">101 OK</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b3Title">Обход белых списков</h3>
+              <p class="bento-text" data-i18n="b3Text">Проверка узлов через TLS + WebSocket 101 и VLESS XHTTP в трехъярусном резерве.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">RU</span>
+                <span class="ui-mini-chip">BY</span>
+                <span class="ui-mini-chip">AZ</span>
+              </div>
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span data-i18n="uiForbidDirect">Запретить DIRECT</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b4Title">Направления RU, BY и AZ</h3>
+              <p class="bento-text" data-i18n="b4Text">Включаются одновременно с очищенными базами ru-blocked-ip и блокировкой DIRECT.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-dark-capsule">
+                <span class="ui-dot"></span>
+                <span class="ui-wave"><i style="height:5px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:11px"></i><i style="height:6px"></i></span>
+                <span data-i18n="uiCallsAuto">Звонки Авто</span>
+              </div>
+              <div class="ui-chip-group">
+                <span class="ui-mini-chip">Telegram · Zoom · Meet · Slack</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b5Title">Голосовые звонки и WebRTC</h3>
+              <p class="bento-text" data-i18n="b5Text">Отдельный 1-хоп пул для мессенджеров и рабочих созвонов с защитой эфемерных UDP-портов.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span>Real-IP DNS · MLBB · Steam</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted" data-i18n="uiAboveQuic">Выше QUIC REJECT · 24 ms</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b6Title">Игровой трафик в Real-IP</h3>
+              <p class="bento-text" data-i18n="b6Text">Игровые домены и боевые порты идут мимо Fake-IP выше STUN и блокировки QUIC.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">pfctl com.apple/shytokryto</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-muted">AES-256-GCM · Touch ID</span>
+                  <span class="ui-dot"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b7Title">Kill Switch и SecretsVault</h3>
+              <p class="bento-text" data-i18n="b7Text">Блокировка сети при обрыве, ключи в AES-256-GCM под Touch ID, без телеметрии и облака.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-app-tiles">
+                <div class="ui-app-item">
+                  <div class="ui-app-icon-box">
+                    <picture>
+                      <source type="image/avif" srcset="assets/rabbithole-logo-64.avif" />
+                      <source type="image/webp" srcset="assets/rabbithole-logo-64.webp" />
+                      <img src="assets/rabbithole-logo.png" width="28" height="28" loading="lazy" decoding="async" alt="" />
+                    </picture>
+                  </div>
+                  <span class="ui-app-label">RabbitHole</span>
+                </div>
+                <div class="ui-app-item">
+                  <div class="ui-app-icon-box">
+                    <picture>
+                      <source type="image/avif" srcset="assets/clashmi-logo-64.avif" />
+                      <source type="image/webp" srcset="assets/clashmi-logo-64.webp" />
+                      <img src="assets/clashmi-logo.png" width="28" height="28" loading="lazy" decoding="async" alt="" />
+                    </picture>
+                  </div>
+                  <span class="ui-app-label">Clash Mi</span>
+                </div>
+                <div class="ui-app-item">
+                  <div class="ui-app-icon-box">
+                    <picture>
+                      <source type="image/avif" srcset="assets/singbox-logo-64.avif" />
+                      <source type="image/webp" srcset="assets/singbox-logo-64.webp" />
+                      <img src="assets/singbox-logo.png" width="28" height="28" loading="lazy" decoding="async" alt="" />
+                    </picture>
+                  </div>
+                  <span class="ui-app-label">sing-box</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b8Title">Телефоны, ТВ и роутеры</h3>
+              <p class="bento-text" data-i18n="b8Text">Подписки QR и архивы .zip/.yaml/.json для iOS, Android, ТВ, OpenWrt и Keenetic.</p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-stage" aria-hidden="true">
+              <div class="ui-pill-card">
+                <div class="ui-row">
+                  <span class="ui-mono">example.com</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-mono ui-muted">paused.example.org</span>
+                  <span class="ui-switch"></span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3 class="bento-title" data-i18n="b9Title">Правила и 3-ярусный DoH</h3>
+              <p class="bento-text" data-i18n="b9Text">Правки применяются одним сохранением. Control D → RethinkDNS → БС закрывают утечки DNS.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="hlHeading">Автоматизация, браузеры и диагностика</h2>
+        </div>
+
+        <div class="highlight-grid">
+          <article class="highlight-card">
+            <div class="highlight-canvas" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span>CLI · MCP · AGENTS.md</span>
+                  <span class="ui-muted">stdio · --json</span>
+                </div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>shytokryto status --no-ip --json</span></div>
+                <div class="highlight-cmd"><span class="ui-dot is-blue"></span><span>shytokryto diag --json · 0 issues</span></div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>shytokryto mcp · stdio · ready</span></div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl1Title">CLI, локальный MCP и ИИ-агенты</h3>
+              <p class="bento-text" data-i18n="hl1Text">34 команды CLI с --json, локальный stdio MCP-сервер (31 инструмент без секретов и нагрузки в простое) и AGENTS.md / CLAUDE.md для автонастройки рантаймов.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas is-alt" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span>Auto-Fallback Guard</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiFastDeNl">Быстрый EU (DE &gt; NL)</span>
+                  <span class="ui-mono ui-muted">Active</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiResBsXhttp">Резерв EU → БС XHTTP</span>
+                  <span class="ui-mono ui-muted">Standby</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiVpsIpLock">Защита IP VPS</span>
+                  <span class="ui-mono ui-muted">Locked</span>
+                </div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl2Title">Переключение при сбое узла</h3>
+              <p class="bento-text" data-i18n="hl2Text">Страж проверяет каналы каждые 20 секунд и переводит транзит на резерв или БС, не меняя выходной IP там, где включена блокировка.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas is-alt" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span data-i18n="uiBrowsersHead">Браузеры · Политики</span>
+                  <span class="ui-switch is-on"></span>
+                </div>
+                <div class="ui-row">
+                  <span>DoH off · Geo off · WebRTC</span>
+                  <span class="ui-mono ui-muted">Active</span>
+                </div>
+                <div class="ui-row">
+                  <span>Spoof Timezone · WebRTC</span>
+                  <span class="ui-mono ui-muted">Auto</span>
+                </div>
+                <div class="ui-row">
+                  <span data-i18n="uiUblockTest">uBlock Origin · Тест утечек</span>
+                  <span class="ui-mono ui-muted">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl3Title">Политики и расширения браузеров</h3>
+              <p class="bento-text" data-i18n="hl3Text">В один клик закрывает сторонний DoH, геолокацию и WebRTC в Chrome, Brave, Arc и Firefox, ставит Spoof Timezone, WebRTC Leak Prevent и uBlock, плюс запускает тест утечек.</p>
+            </div>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-canvas" aria-hidden="true">
+              <div class="highlight-window">
+                <div class="highlight-win-head">
+                  <span data-i18n="uiDiagHead">Диагностика · LuLu</span>
+                  <span class="ui-muted">OK</span>
+                </div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>LaunchDaemons · pfctl Kill Switch · OK</span></div>
+                <div class="highlight-cmd"><span class="ui-dot"></span><span>LuLu Firewall · Network Extension Active</span></div>
+                <div class="highlight-cmd"><span class="ui-dot is-blue"></span><span>VPS SSH · Subscriptions · 0 issues</span></div>
+              </div>
+            </div>
+            <div class="highlight-meta">
+              <h3 class="bento-title" data-i18n="hl4Title">Диагностика и LuLu Firewall</h3>
+              <p class="bento-text" data-i18n="hl4Text">Живая проверка служб, якоря Kill Switch, подписок, SSH до VPS и статуса LuLu Firewall в одном окне или через diag --json с быстрыми исправлениями.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="devices">
+      <div class="container">
+        <div class="device-banner">
+          <div class="section-header" style="margin-bottom:0">
+            <h2 class="section-title" data-i18n="devHeading">Общие правила для Mac, iOS, Android и роутеров</h2>
+            <p class="section-desc" data-i18n="devDesc">Профили нескольких Mac на одном VPS не перезаписывают друг друга, а для клиентов сразу готовятся QR-ссылки и оффлайн-архивы.</p>
+          </div>
+          <div class="device-pills">
+            <span class="device-pill" data-i18n="devPill1">Нативный SwiftUI</span>
+            <span class="device-pill" data-i18n="devPill2">SecretsVault AES-256-GCM</span>
+            <span class="device-pill" data-i18n="devPill3">Изоляция Multi-Mac</span>
+            <span class="device-pill" data-i18n="devPill4">Без телеметрии</span>
+          </div>
+          <div class="device-shot-frame">
+            <picture>
+              <source type="image/avif" srcset="assets/screen-setup-1040.avif?v=7 1040w, assets/screen-setup-2070.avif?v=7 2070w" sizes="(max-width: 868px) calc(100vw - 64px), 820px" />
+              <source type="image/webp" srcset="assets/screen-setup-1040.webp?v=7 1040w, assets/screen-setup-2070.webp?v=7 2070w" sizes="(max-width: 868px) calc(100vw - 64px), 820px" />
+              <img src="assets/screen-setup.png?v=7" width="2070" height="1654" loading="lazy" decoding="async" alt="Вкладка Установки shytokryto для телефонов и роутеров" data-i18n-alt="altSetupShot" />
+            </picture>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="compareTitle">Сравнение с другими инструментами</h2>
+          <p class="compare-note" data-i18n="compareDisclaimer">Сопоставление по архитектуре, работе при БС и разделению трафика</p>
+        </div>
+
+        <div class="compare-tabs-scroll" id="compare-tabs-scroll">
+          <div class="compare-tabs" role="tablist" aria-label="Сравнение с альтернативами" data-i18n-aria="compareTabsAria">
+            <button type="button" class="compare-tab is-active" data-cmp-tab="amn" role="tab" aria-selected="true" data-i18n="tabCmpAmn">Amnezia (свой VPS)</button>
+            <button type="button" class="compare-tab" data-cmp-tab="amp" role="tab" aria-selected="false" data-i18n="tabCmpAmp">Amnezia Premium</button>
+            <button type="button" class="compare-tab" data-cmp-tab="happ" role="tab" aria-selected="false">Happ / Hiddify</button>
+            <button type="button" class="compare-tab" data-cmp-tab="rcv" role="tab" aria-selected="false">RoscomVPN Routing</button>
+            <button type="button" class="compare-tab" data-cmp-tab="zap" role="tab" aria-selected="false">zapret / ByeDPI</button>
+            <button type="button" class="compare-tab" data-cmp-tab="vpn" role="tab" aria-selected="false" data-i18n="tabCmpVpn">Обычный VPN</button>
+            <button type="button" class="compare-tab" data-cmp-tab="free" role="tab" aria-selected="false" data-i18n="tabCmpFree">Бесплатные конфиги</button>
+          </div>
+        </div>
+
+        <div class="compare-card" id="compare-card">
+          <div class="compare-columns" id="compare-columns">
+            <!-- Rendered cleanly in JS -->
+          </div>
+        </div>
+
+        <div class="compare-toggle-bar">
+          <button type="button" class="compare-toggle-btn" id="compare-toggle-btn" aria-expanded="false" aria-controls="compare-columns">
+            <span id="compare-toggle-label" data-i18n="cmpShowFull">Показать подробное сравнение</span>
+            <svg class="compare-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="faqTitle">Частые вопросы</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary><span data-i18n="faq1Q">Нужен ли свой VPS-сервер для работы shytokryto?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq1A">Нет. В режиме «Только VPN» приложение работает на одной или нескольких подписках без аренды сервера, а все ключи и домены VPS вырезаются из конфигов.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq2Q">Как работает обход белых списков и резервирование?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq2A">Пул «VPN Авто» проверяет узлы по трем уровням: серверы EU (DE, NL, CH), ближний резерв и БС-бэкенды с живой проверкой TLS + WebSocket 101 и VLESS + XHTTP. На Mac статус каналов проверяется каждые 20 секунд.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq3Q">Чем shytokryto отличается от Amnezia (свой VPS и Premium), Happ, RoscomVPN Routing и zapret?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq3A">zapret и ByeDPI работают без туннеля и не скрывают IP провайдера; Amnezia (свой VPS) даёт 1-хоп к одному серверу через AmneziaWG/XRay; Amnezia Premium и Happ привязывают к общим серверам или правилам одной подписки; RoscomVPN Routing склеивает РФ+РБ без 2-хоп VPS. shytokryto объединяет 2-хоп связку VPN → VPS, защиту IP VPS, 3-ярусный БС, слои звонков и игр, pf Kill Switch и выгрузку на клиенты.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq4Q">Какие телефоны, ТВ и роутеры поддерживаются?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq4A">Вкладка «Установки» собирает QR-ссылки и оффлайн-архивы .zip/.yaml/.json для iOS (iPhone и iPad: RabbitHole, Clash Mi mips, sing-box SFI), Android и Android TV (Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash) и Keenetic.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq5Q">Как разделяются звонки и онлайн-игры?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq5A">Голос и видео в Telegram, WhatsApp, FaceTime, Zoom, Google Meet, Slack/Chime, Figma и Miro идут через 1-хоп пул «Звонки Авто» с защитой эфемерного WebRTC. Игровые домены и боевые порты (MLBB, Steam и др.) работают в Real-IP DNS мимо Fake-IP выше QUIC REJECT.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq6Q">Собирается ли телеметрия и как хранятся ключи с одним VPS?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq6A">Телеметрии, аналитики и облачных аккаунтов нет: всё работает локально на Mac (SecretsVault AES-256-GCM под Touch ID), Kill Switch pfctl режет утечки, ядра пишут только ошибки (log-level: error, Fake-IP в RAM без записи на диск и 1-клик очистка логов в Настройках), личный VPS работает в режиме No-Logs, а несколько Mac изолируют профили по instance.id.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq7Q">Куда ставится приложение и как подключить CLI, MCP и ИИ-агента?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq7A">Однострочный install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask и сборка из исходников ставят /Applications/shytokryto.app и POSIX-обёртку ~/.local/bin/shytokryto (34 команды с --json, живой Python 3.9+). Для Claude, Grok Build, Antigravity, Codex и Qwen Code есть встроенный локальный stdio MCP-сервер (shytokryto mcp, 31 безопасный инструмент без доступа к секретам и нагрузки в простое — вкл. поиск доменов и чтение Справки), подключение в 1 клик в Настройках, а также AGENTS.md и CLAUDE.md.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq8Q">Сколько стоит shytokryto?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq8A">Само приложение, CLI, скрипты для VPS и генератор профилей бесплатны для личного (некоммерческого) использования под лицензией PolyForm Strict 1.0.0 — код открыт для аудита, без триалов и аккаунтов (модификация, ребрендинг, распространение и коммерческое использование запрещены без лицензии автора). Вы оплачиваете только свой VPN или VPS напрямую у выбранного провайдера.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary><span data-i18n="faq9Q">Почему каскадный VPN защищает ChatGPT и Claude, чем Self-SNI лучше чужих доменов и как изолируются торренты?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq9A">В режиме «Двойной · VPN + VPS» каскад «транзит → свой VPS» скрывает факт VPN от оператора, а ChatGPT, Claude и банки всегда видят один и тот же выделенный IP VPS с защитой strictVpsIpLock. Свой поддомен с Caddy (Self-SNI на VLESS Reality + XHTTP) заменяет заблокированные чужие SNI вроде Microsoft, а P2P/торренты выделяются в отдельный пул «VPN Торренты», не подставляя под бан обычные узлы.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="docsTitle">Подробные руководства</h2>
+          <p class="section-desc" data-i18n="docsDesc">Встроены прямо в приложение и открыты в репозитории GitHub.</p>
+        </div>
+
+        <div class="docs-list" id="docs-grid"></div>
+      </div>
+    </section>
+
+    <section class="section install-section" id="install">
+      <div class="container">
+        <div class="install-hero">
+          <h2 class="section-title install-title" data-i18n="ctaBottomTitle">Установить <span class="cta-brand-inline"><picture class="cta-inline-icon"><source type="image/avif" srcset="assets/icon-192.avif" /><source type="image/webp" srcset="assets/icon-192.webp" /><img src="assets/icon-192.png" width="68" height="68" loading="lazy" decoding="async" alt="" /></picture>shytokryto</span> на&nbsp;macOS</h2>
+          <p class="section-desc" data-i18n="installDesc">Установка в&nbsp;одну команду, готовый .dmg, Homebrew Cask, сборка из&nbsp;исходников (<code>bash</code>&nbsp;/&nbsp;<code>mise</code>) или настройка через ИИ и&nbsp;MCP.</p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary" data-download-dmg href="https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11Z"/>
+              </svg>
+              <span data-i18n="ctaDownload">Скачать для&nbsp;macOS</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/twelve-months/shytokryto" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+
+          <div class="hero-specs">
+            <a class="spec-link" data-release-link href="https://github.com/twelve-months/shytokryto/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer"><span data-version="prefix">v0.1.0</span></a>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec1">Бесплатно · PolyForm Strict</span>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec2">macOS 15+ · mihomo &amp; sing-box</span>
+            <span class="spec-dot" aria-hidden="true">·</span>
+            <span data-i18n="spec3">Без аккаунтов и&nbsp;телеметрии</span>
+          </div>
+        </div>
+
+        <div class="install-or-divider"><span data-i18n="installOr">или через терминал и ИИ</span></div>
+
+        <div class="install-card">
+          <div class="install-tabs" role="tablist" aria-label="Способы установки" data-i18n-aria="installTabsAria">
+            <button type="button" class="install-tab is-active" data-tab="install" role="tab" aria-selected="true" data-i18n="tabInstall">Установка</button>
+            <button type="button" class="install-tab" data-tab="source" role="tab" aria-selected="false" data-i18n="tabSource">Исходники</button>
+            <button type="button" class="install-tab" data-tab="ai" role="tab" aria-selected="false" data-i18n="tabAi">ИИ и MCP</button>
+          </div>
+
+          <div class="install-pane is-active" data-pane="install" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadOneLine">macOS · в одну команду</span>
+                <button type="button" class="copy-btn" data-copy-target="code-oneline" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-oneline">curl -fsSL https://raw.githubusercontent.com/twelve-months/shytokryto/main/install.sh | sh</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadBrew">Homebrew · Cask</span>
+                <button type="button" class="copy-btn" data-copy-target="code-brew" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-brew">brew tap twelve-months/shytokryto https://github.com/twelve-months/shytokryto
+brew trust twelve-months/shytokryto 2&gt;/dev/null || true
+brew install --cask shytokryto</pre>
+            </div>
+            <p class="install-note" data-i18n="brewNote">Universal macOS 15+ (<code>arm64</code> + <code>x86_64</code>): однострочный <code>install.sh</code> проверяет рабочий <code>Python 3.9+</code> (Homebrew или <code>xcode-select</code>), сверяет SHA-256, снимает карантин, ставит CLI и <code>mihomo</code> без Homebrew/<code>mise</code>/Xcode. Для ручного <code>.dmg</code> или Cask: <code>xattr -cr /Applications/shytokryto.app</code></p>
+          </div>
+
+          <div class="install-pane" data-pane="source" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadSource">bash · без mise</span>
+                <button type="button" class="copy-btn" data-copy-target="code-source" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-source">git clone https://github.com/twelve-months/shytokryto.git
+cd shytokryto
+bash scripts/install.sh --with-deps</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang" data-i18n="instHeadMise">mise · альтернатива</span>
+                <button type="button" class="copy-btn" data-copy-target="code-mise" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-mise">mise run bootstrap</pre>
+            </div>
+            <p class="install-note" data-i18n="sourceNote">Достаточно <code>xcode-select --install</code> и рабочего Python <code>3.9+</code> (полный Xcode, <code>mise</code> и Homebrew не обязательны — ядра скачаются по SHA-256)</p>
+          </div>
+
+          <div class="install-pane" data-pane="ai" role="tabpanel">
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">Prompt</span>
+                <button type="button" class="copy-btn" data-copy-target="code-ai" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block is-wrap" id="code-ai" data-i18n="aiPromptCode">Прочитай Раздел 0 в https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md: установи shytokryto (через install.sh, Homebrew Cask, scripts/install.sh или mise), проверь активный сторонний VPN, спроси режим (VPN + VPS / VPS / Только VPN), направления (RU/BY/AZ) и параметры VPS (без паролей и ссылок подписок в чат), подключи shytokryto mcp в текущий клиент, спроси нужно ли добавить остальные найденные клиенты и проверь через shytokryto diag --json. Если позже попрошу удалить — выполни чек-лист удаления оттуда же.</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-head">
+                <span class="code-block-lang">MCP · json</span>
+                <button type="button" class="copy-btn" data-copy-target="code-mcp" data-i18n="copyBtn">Копировать</button>
+              </div>
+              <pre class="code-block" id="code-mcp">{
+  "mcpServers": {
+    "shytokryto": {
+      "command": "shytokryto",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+            </div>
+            <p class="install-note" data-i18n="aiNote">Локальный stdio MCP (31 безопасный инструмент без секретов) запускается самим клиентом по требованию с нулевой нагрузкой в простое; подключите его в Настройках для Claude, Grok Build, Antigravity, Codex и Qwen Code.</p>
+          </div>
+
+          <details class="vps-details">
+            <summary>
+              <span data-i18n="vpsSummary">Опционально: развёртывание личного VPS (Ubuntu 22.04+ / Debian 12+)</span>
+              <svg class="vps-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </summary>
+            <div class="vps-details-body">
+              <div class="code-block-wrap">
+                <div class="code-block-head">
+                  <span class="code-block-lang">ssh</span>
+                  <button type="button" class="copy-btn" data-copy-target="code-vps" data-i18n="copyBtn">Копировать</button>
+                </div>
+                <pre class="code-block" id="code-vps">scp vps/setup-vps.sh vps/shytokryto-subgen.py vps/vps_ops.py cli/_common.py cli/rules_sync.py root@203.0.113.10:/root/
+ssh root@203.0.113.10 'chmod +x /root/setup-vps.sh &amp;&amp; /root/setup-vps.sh'</pre>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-divider">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <a class="footer-brand" href="./" data-scroll-top>
+              <svg class="brand-mark" width="19" height="19" viewBox="8 8 84 84" fill="none" aria-hidden="true"><path d="M20.5 28 Q50 0 79.5 28" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><line x1="20.5" y1="45" x2="79.5" y2="45" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><rect x="29" y="56" width="42" height="19" rx="4.5" fill="currentColor"/><line x1="20.5" y1="86" x2="79.5" y2="86" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>
+              <span>shytokryto</span>
+            </a>
+            <p class="footer-tagline" data-i18n="footerTagline">Раздельное туннелирование и маршрутизация для macOS, VPS и мобильных.</p>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColProd">Продукт</h3>
+            <ul>
+              <li><a data-download-dmg href="https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg" data-i18n="ctaDownload">Скачать для macOS</a></li>
+              <li><a href="#install">Homebrew Cask</a></li>
+              <li><a href="#modes" data-i18n="navModes">Режимы</a></li>
+              <li><a href="#features" data-i18n="navFeatures">Возможности</a></li>
+              <li><a data-release-link href="https://github.com/twelve-months/shytokryto/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer" data-i18n="footerReleases">Релизы</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColComp">Сравнение</h3>
+            <ul>
+              <li><a href="#compare" data-jump-cmp="amn" data-i18n="ftCmpAmn">vs Amnezia (свой VPS)</a></li>
+              <li><a href="#compare" data-jump-cmp="amp" data-i18n="ftCmpAmp">vs Amnezia Premium</a></li>
+              <li><a href="#compare" data-jump-cmp="happ">vs Happ / Hiddify</a></li>
+              <li><a href="#compare" data-jump-cmp="rcv">vs RoscomVPN Routing</a></li>
+              <li><a href="#compare" data-jump-cmp="zap">vs zapret / bypass-rkn</a></li>
+              <li><a href="#compare" data-jump-cmp="vpn" data-i18n="cmpVpnName">Обычный VPN</a></li>
+              <li><a href="#compare" data-jump-cmp="free" data-i18n="ftAllComp">Бесплатные конфиги</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColRes">Ресурсы</h3>
+            <ul>
+              <li><a href="#docs" data-i18n="navDocs">Документация</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">AGENTS.md</a></li>
+              <li><a href="https://github.com/twelve-months/shytokryto/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footerContributing">Правила</a></li>
+              <li><a href="llms.txt">llms.txt</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="ftColProj">Проект</h3>
+            <ul>
+              <li><a href="https://github.com/twelve-months/shytokryto" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="https://github.com/twelve-months/shytokryto/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="ftLicense">PolyForm Strict 1.0.0</a></li>
+              <li><button type="button" data-set-lang="ru" aria-label="Русский">RU</button></li>
+              <li><button type="button" data-set-lang="en" aria-label="English">EN</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom" data-footer-meta>shytokryto · PolyForm Strict 1.0.0 · v0.1.0</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=21" defer></script>
+</body>
+</html>

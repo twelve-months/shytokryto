@@ -1,0 +1,28 @@
+# Local secrets & generated files containing real credentials (NEVER commit!)
+secrets.vault
+secrets_runtime.json
+secrets.local.json
+config_state.json
+subgen.json
+vault.key
+instance.id
+config.yaml
+/index.html
+/vps/index.html
+*.env
+.env*
+hysteria-config.yaml
+vps/hysteria-config.yaml
+
+# Backups, archives & OS junk
+*.bak
+*.bak-*
+*.orig
+*.zip
+.DS_Store
+__pycache__/
+.ruff_cache/
+*.pyc
+build/
+dist/
+*.dmg

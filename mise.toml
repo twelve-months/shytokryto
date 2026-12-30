@@ -1,0 +1,69 @@
+# shytokryto toolchain & task runner (https://mise.jdx.dev)
+# Run `mise run bootstrap` on a new Mac, `mise run doctor` to check sing-box / mihomo / LuLu / swiftc.
+
+[tools]
+python = "3.13"
+ruff = "latest"
+shellcheck = "latest"
+"github:gitleaks/gitleaks" = "latest"
+
+[tasks.doctor]
+description = "Проверить все зависимости (swiftc, python, sing-box, mihomo, LuLu, демоны ядра и Kill Switch)"
+run = "bash scripts/doctor.sh"
+
+[tasks.deps]
+description = "Установить недостающие зависимости (mise tools, sing-box, mihomo и LuLu через Homebrew)"
+run = "bash scripts/doctor.sh --install"
+
+[tasks.bootstrap]
+description = "Единая установка на новом Mac с нуля: зависимости + shytokryto.app v0.1.0 + службы + CLI + алиасы"
+run = "bash scripts/install.sh --with-deps"
+
+[tasks.install-ks]
+description = "Установить / обновить системные демоны (sing-box/mihomo TUN + pf Kill Switch, требует sudo)"
+run = "sudo bash macos/daemons/install.sh"
+
+[tasks.secrets-check]
+description = "Проверить отсутствие секретов в отслеживаемых git-файлах (+ gitleaks)"
+run = """
+python3 scripts/build.py --secrets-only
+if command -v gitleaks >/dev/null 2>&1 && [ -d .git ]; then
+  gitleaks git --no-banner --redact .
+fi
+"""
+
+[tasks.check]
+description = "Полная проверка: утечки секретов, Python, shellcheck, docs + изображения, Swift (swiftc -O + --self-test-ui)"
+run = "python3 scripts/build.py --check"
+
+[tasks.screenshots]
+description = "Сгенерировать стерильные мок-скриншоты UI (macos/Assets/readme-screenshot.png)"
+run = "python3 scripts/build.py --screenshots"
+
+[tasks.build]
+description = "Собрать /Applications/shytokryto.app (v0.1.0 + docs) и перезапустить"
+run = "python3 scripts/build.py --app --relaunch"
+
+[tasks.dmg]
+description = "Собрать установочный образ dist/shytokryto.dmg"
+run = "python3 scripts/build.py --dmg"
+
+[tasks.install]
+description = "Полная установка: shytokryto.app v0.1.0 + службы + CLI shytokryto + diag.py + apply.py + алиасы ~/.zshrc"
+run = "bash scripts/install.sh"
+
+[tasks.status]
+description = "Показать текущий статус ядра (sing-box / mihomo), Kill Switch, LuLu, маршрутов и настроек"
+run = "python3 cli/shytokryto.py status"
+
+[tasks.ping]
+description = "Замерить задержки всех маршрутов и цепочек"
+run = "python3 cli/shytokryto.py ping"
+
+[tasks.fix]
+description = "Проверить маршруты и починить только при реальном сбое"
+run = "python3 cli/shytokryto.py fix"
+
+[tasks.diag]
+description = "Полная диагностика сети, маршрутов, утечек и защиты (RU/EN)"
+run = "python3 cli/shytokryto.py diag"

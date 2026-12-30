@@ -1,0 +1,27 @@
+name: macOS SwiftUI Check (On-Demand)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos-swift-and-ui:
+    name: SwiftUI Build, YAML Verification & Headless UI Test (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime & lint tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          brew install sing-box mihomo ruff shellcheck
+
+      - name: Run full macOS check (--check)
+        run: |
+          python3 scripts/build.py --check

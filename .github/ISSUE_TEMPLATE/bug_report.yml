@@ -1,0 +1,84 @@
+name: "Ошибка · Bug Report"
+description: "Сообщить о проблеме в приложении macOS, CLI, ядрах mihomo/sing-box, VPS или клиентах"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Перед отправкой проверьте [документацию](https://github.com/twelve-months/shytokryto/tree/main/docs) и запустите `shytokryto diag --json`.
+        **Никогда** не прикладывайте реальные IP/домены VPS, UUID, Reality-ключи, ссылки подписок или личные пути домашней папки — используйте `203.0.113.10` и `example.com`.
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "Режим работы · Operating Mode"
+      options:
+        - "Двойной · VPN + VPS"
+        - "Только мой VPS"
+        - "Только VPN"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: core
+    attributes:
+      label: "Ядро · Routing Core"
+      options:
+        - "mihomo"
+        - "sing-box"
+        - "Оба / Both"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "Платформа / Клиент · Platform"
+      options:
+        - "macOS 15+"
+        - "iPhone / iPad · RabbitHole"
+        - "iPhone / iPad · Clash Mi"
+        - "Android / TV"
+        - "OpenWrt / Keenetic"
+        - "VPS (Ubuntu / Debian)"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "Версия shytokryto"
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Описание и шаги воспроизведения · Steps to Reproduce"
+      placeholder: |
+        1. Что настроено (режим, активные направления RU/BY/AZ, Kill Switch, Запретить DIRECT).
+        2. Какие действия выполнялись.
+        3. Ожидаемое и фактическое поведение.
+    validations:
+      required: true
+
+  - type: textarea
+    id: diag
+    attributes:
+      label: "Обезличенный вывод `shytokryto diag --json` · Sanitized Diagnostics"
+      description: "Замените реальные IP, домены, ключи и домашние пути на `203.0.113.10` / `example.com`."
+      placeholder: |
+        {
+          "vps": { "ip": "203.0.113.10", "domain": "example.com" },
+          "issues": []
+        }
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Проверка конфиденциальности · Privacy Check"
+      options:
+        - label: "Подтверждаю, что удалил все реальные IP, домены VPS, ключи, UUID и ссылки подписок VPN"
+          required: true

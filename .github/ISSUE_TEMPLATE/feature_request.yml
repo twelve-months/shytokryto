@@ -1,0 +1,26 @@
+name: "Предложение · Feature Request"
+description: "Предложить новую возможность для macOS-приложения, CLI, маршрутизации, клиентов или сайта"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Какую задачу решает · Problem Statement"
+      placeholder: "Опишите сценарий использования и чего сейчас не хватает."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Предлагаемое решение · Proposed Solution"
+      placeholder: "Как это должно работать в интерфейсе, CLI или профилях."
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Приватность, антифрод и платформы · Compatibility Notes"
+      placeholder: "На какие режимы (Двойной / Только VPS / Только VPN) и платформы (macOS, iOS, Android, OpenWrt) это влияет."
