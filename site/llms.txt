@@ -2,11 +2,11 @@
 
 > Контроллер раздельного туннелирования и каскадной VPN-маршрутизации для macOS 15+, личного VPS, iOS/Android, ТВ и роутеров на базе `mihomo` 1.19+ и `sing-box` 1.14+. Постоянный статичный IP для ChatGPT, Claude и банков, обход белых списков (`БС`), Self-SNI на своем поддомене и изоляция торрентов.
 
-Current version: v0.1.0
+Current version: v0.1.1
 License: PolyForm Strict 1.0.0 (Source-Available — free for personal noncommercial use & audit; modification, rebranding, redistribution, and commercial use require author license)
 Website: https://twelve-months.github.io/shytokryto/
 Repository: https://github.com/twelve-months/shytokryto
-Latest Release DMG: https://github.com/twelve-months/shytokryto/releases/download/v0.1.0/shytokryto.dmg
+Latest Release DMG: https://github.com/twelve-months/shytokryto/releases/download/v0.1.1/shytokryto.dmg
 
 ## Key Architecture
 - **Three Modes Per Profile:** `Dual · VPN + VPS` (2-hop exit keeping a static dedicated VPS IP with `strictVpsIpLock`), `VPS Only` (1-hop `VLESS + Reality + Vision`, optional `XHTTP`, `Hysteria2` with Self-SNI + Caddy), and `VPN Only` (zero-VPS split-tunneling removing all VPS credentials).

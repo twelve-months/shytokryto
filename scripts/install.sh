@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-# Unified idempotent installer for shytokryto v0.1.0:
+# Unified idempotent installer for shytokryto v0.1.1:
 #   - optional --with-deps: installs sing-box, mihomo & LuLu via Homebrew or GitHub Releases (SHA-256)
 #   - optional --with-ks: installs root LaunchDaemons (sing-box/mihomo TUN + pf Kill Switch)
 #   - builds & signs /Applications/shytokryto.app (works with Xcode CLT alone, no full Xcode needed)
@@ -13,6 +13,7 @@ set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:$HOME/.local/bin:$PATH"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION_STR="$(tr -d ' \t\r\n' < "$ROOT/VERSION" 2>/dev/null || echo 0.1.1)"
 SUPPORT="$HOME/Library/Application Support/shytokryto"
 if [ -w /Applications ]; then
   APP="/Applications/shytokryto.app"
@@ -153,7 +154,7 @@ if ! command -v swiftc >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "$(tr_msg "[1/5] Компилирую shytokryto.app v0.1.0..." "[1/5] Compiling shytokryto.app v0.1.0...")"
+echo "$(tr_msg "[1/5] Компилирую shytokryto.app v${VERSION_STR}..." "[1/5] Compiling shytokryto.app v${VERSION_STR}...")"
 "$PYTHON_BIN" "$ROOT/scripts/build.py" --app
 
 echo "$(tr_msg "[2/5] Устанавливаю CLI (shytokryto.py), диагностику (diag.py), базы правил и фоновую проверку..." "[2/5] Installing CLI (shytokryto.py), diagnostics (diag.py), rule-sets & healthcheck agent..." )"
@@ -284,4 +285,4 @@ if [ -f "$ROOT/macos/daemons/local.shytokryto.healthcheck.plist" ]; then
 fi
 open "$APP"
 nohup "$PYTHON_BIN" "$SUPPORT/rules_sync.py" >/dev/null 2>&1 &
-echo "$(tr_msg "[ГОТОВО] shytokryto.app v0.1.0, CLI shytokryto и алиасы установлены (откат ~/.zshrc: cp ~/.zshrc.shytokryto.bak ~/.zshrc)." "[DONE] shytokryto.app v0.1.0, shytokryto CLI and aliases installed (rollback ~/.zshrc: cp ~/.zshrc.shytokryto.bak ~/.zshrc).")"
+echo "$(tr_msg "[ГОТОВО] shytokryto.app v${VERSION_STR}, CLI shytokryto и алиасы установлены (откат ~/.zshrc: cp ~/.zshrc.shytokryto.bak ~/.zshrc)." "[DONE] shytokryto.app v${VERSION_STR}, shytokryto CLI and aliases installed (rollback ~/.zshrc: cp ~/.zshrc.shytokryto.bak ~/.zshrc).")"

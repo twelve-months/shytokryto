@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""shytokryto v0.1.0 infrastructure diagnostics (RU / EN).
+"""shytokryto v0.1.1 infrastructure diagnostics (RU / EN).
 
 Audits 5 infrastructure groups (without per-profile route/game noise):
   1. mac_system  — Mac daemons, core TUN, Kill Switch (pf), LuLu, file & API security, clock skew
@@ -2790,7 +2790,17 @@ def main():
         "info": (C, t("○ Инфо    ", "○ Info    ")),
     }
     line = "─" * 74
-    print(f"\n{B}  {t('shytokryto v0.1.0 · Инфраструктурная диагностика и защита от утечек', 'shytokryto v0.1.0 · Infrastructure & Leak Diagnostics')}{Z}")
+    _dv = "0.1.1"
+    for _vp in (_HERE.parent / "VERSION", _HERE / "VERSION", SUPPORT_DIR / "VERSION"):
+        if _vp.exists():
+            try:
+                _vv = _vp.read_text(encoding="utf-8").strip().lstrip("vV")
+                if _vv:
+                    _dv = _vv
+                    break
+            except Exception:
+                pass
+    print(f"\n{B}  {t(f'shytokryto v{_dv} · Инфраструктурная диагностика и защита от утечек', f'shytokryto v{_dv} · Infrastructure & Leak Diagnostics')}{Z}")
     print(f"  {D}{line}{Z}")
     last_group = None
     for rec in records:
