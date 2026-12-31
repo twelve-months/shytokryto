@@ -565,6 +565,16 @@ def test_direct_install_and_no_mise_regression() -> None:
     build_src = (ROOT / "scripts" / "build.py").read_text(encoding="utf-8")
     assert "def compile_swift_universal(" in build_src and '"arm64"' in build_src and '"x86_64"' in build_src
 
+    app_del_src = (ROOT / "macos" / "Sources" / "AppDelegate.swift").read_text(encoding="utf-8")
+    assert "didReceive response: UNNotificationResponse" in app_del_src, "AppDelegate missing UNNotificationResponse click handler"
+
+    menu_src = (ROOT / "macos" / "Sources" / "MenubarApp.swift").read_text(encoding="utf-8")
+    assert "func armWakeGraceWindow(" in menu_src and "didWakeNotification" in menu_src, "MenubarApp missing wake notification grace window"
+
+    app_bd_src = (ROOT / "macos" / "Sources" / "AppState+BrowsersAndDaemons.swift").read_text(encoding="utf-8")
+    assert "func clearDeliveredDesktopNotifications(" in app_bd_src, "Missing stale notification cleanup helper"
+    assert "category: .killSwitchFreeze" in app_bd_src and "importance: .critical" in app_bd_src, "Kill Switch freeze alert must carry explicit .critical importance"
+
 
 def run_all() -> bool:
     test_common_module_and_sandbox_isolation()

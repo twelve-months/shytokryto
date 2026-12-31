@@ -676,7 +676,7 @@ extension AppState {
         let low = msg.lowercased()
         let criticalTokens = [
             "не удалось", "ошибка", "неверный", "не найден", "недоступен", "отсутствует",
-            "не установлен", "замечания", "проверь", "заморожен", "удерживает интернет закрытым",
+            "не установлен", "замечания", "проверь", "заморожен", "заблокировал", "обрыв", "удерживает интернет закрытым",
             "авторезерв", "резервный", "гостевой wi", "паузе", "истёк", "истек", "исчерпан",
             "перезагрузка ядра", "обновление доступно", "kill switch отключён", "вся защита выключена",
             "failed", "error", "wrong", "invalid", "missing", "unreachable", "not installed",
@@ -688,6 +688,55 @@ extension AppState {
             return .critical
         }
         return .standard
+    }
+
+    func inferNotificationMeta(for msg: String) -> (NotificationAlertCategory, AppSection) {
+        let low = msg.lowercased()
+        if low.contains("kill switch") || low.contains("заморожен") || low.contains("заблокировал") || low.contains("обрыв") {
+            return (.killSwitchFreeze, .routes)
+        }
+        if low.contains("фолбэк") || low.contains("fallback") || low.contains("резерв") || low.contains("маршрут") || low.contains("восстановлено") || low.contains("route") || low.contains("restored") {
+            return (.routeFallback, .routes)
+        }
+        if low.contains("диагност") || low.contains("diagnostic") {
+            return (.diagnostics, .diagnostics)
+        }
+        if low.contains("vps") || low.contains("3x-ui") || low.contains("ssh") {
+            return (.vps, .vps)
+        }
+        if low.contains("подписк") || low.contains("subscription") {
+            return (.subscriptions, .subscriptions)
+        }
+        if low.contains("браузер") || low.contains("webrtc") || low.contains("приватности") || low.contains("browser") || low.contains("privacy") {
+            return (.browsers, .browsers)
+        }
+        return (.general, .diagnostics)
+    }
+
+    func clearDeliveredDesktopNotifications(categories: [NotificationAlertCategory]) {
+        guard Self.canUseUserNotificationCenter, !categories.isEmpty else { return }
+        let apply = {
+            var trackedIds: [String] = []
+            for cat in categories {
+                if let list = self.deliveredAlertIdsByCategory.removeValue(forKey: cat) {
+                    trackedIds.append(contentsOf: list)
+                }
+            }
+            let center = UNUserNotificationCenter.current()
+            if !trackedIds.isEmpty {
+                center.removeDeliveredNotifications(withIdentifiers: trackedIds)
+            }
+            let prefixes = categories.map { "shytokryto.\($0.rawValue)." }
+            center.getDeliveredNotifications { delivered in
+                let matched = delivered.map(\.request.identifier).filter { id in
+                    prefixes.contains(where: { id.hasPrefix($0) })
+                }
+                if !matched.isEmpty {
+                    center.removeDeliveredNotifications(withIdentifiers: matched)
+                }
+            }
+        }
+        if Thread.isMainThread { apply() } else { DispatchQueue.main.async(execute: apply) }
     }
 
     func refreshNotificationAuthStatus(completion: ((UNAuthorizationStatus) -> Void)? = nil) {
@@ -712,7 +761,13 @@ extension AppState {
         }
     }
 
-    func postDesktopNotification(title: String = "shytokryto", body: String, importance: NotificationImportance = .critical) {
+    func postDesktopNotification(
+        title: String = "shytokryto",
+        body: String,
+        importance: NotificationImportance = .critical,
+        category: NotificationAlertCategory = .general,
+        targetSection: AppSection? = nil
+    ) {
         guard Self.canUseUserNotificationCenter, !body.isEmpty else { return }
         switch desktopNotificationLevel {
         case .off:
@@ -722,19 +777,69 @@ extension AppState {
         case .all:
             guard importance != .verbose else { return }
         }
+        let effSection = targetSection ?? .diagnostics
+        let reqId = "shytokryto.\(category.rawValue).\(UUID().uuidString)"
+        let track = {
+            var arr = self.deliveredAlertIdsByCategory[category] ?? []
+            arr.append(reqId)
+            if arr.count > 12 {
+                arr.removeFirst(arr.count - 12)
+            }
+            self.deliveredAlertIdsByCategory[category] = arr
+        }
+        if Thread.isMainThread { track() } else { DispatchQueue.main.async(execute: track) }
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
-        let req = UNNotificationRequest(identifier: "shytokryto.\(UUID().uuidString)", content: content, trigger: nil)
+        content.userInfo = [
+            "section": effSection.rawValue,
+            "body": body,
+            "category": category.rawValue
+        ]
+        let req = UNNotificationRequest(identifier: reqId, content: content, trigger: nil)
         center.add(req, withCompletionHandler: nil)
     }
 
-    func showToast(_ msg: String, importance: NotificationImportance? = nil, systemNotify: Bool? = nil, systemTitle: String? = nil) {
+    func showToast(
+        _ msg: String,
+        importance: NotificationImportance? = nil,
+        systemNotify: Bool? = nil,
+        systemTitle: String? = nil,
+        category: NotificationAlertCategory? = nil,
+        targetSection: AppSection? = nil,
+        suppressDesktopDuringWake: Bool = false,
+        recordEvent: Bool = true
+    ) {
         guard !msg.isEmpty else { return }
         DispatchQueue.main.async {
             let effImportance = importance ?? self.classifyImportance(for: msg)
+            let inferred = self.inferNotificationMeta(for: msg)
+            let effCategory = category ?? inferred.0
+            let effSection = targetSection ?? inferred.1
+            if recordEvent && effImportance != .verbose {
+                let now = Date()
+                let isRecentDup = self.recentEvents.first.map {
+                    $0.message == msg && abs(now.timeIntervalSince($0.timestamp)) < 3.0
+                } ?? false
+                if !isRecentDup {
+                    self.recentEvents.insert(
+                        AppEventEntry(
+                            id: UUID(),
+                            timestamp: now,
+                            message: msg,
+                            importance: effImportance,
+                            targetSection: effSection,
+                            category: effCategory
+                        ),
+                        at: 0
+                    )
+                    if self.recentEvents.count > 20 {
+                        self.recentEvents.removeLast(self.recentEvents.count - 20)
+                    }
+                }
+            }
             let showInWindow: Bool = {
                 switch self.inAppToastLevel {
                 case .all: return true
@@ -753,9 +858,15 @@ extension AppState {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: work)
             }
 
-            let shouldPost = systemNotify ?? (effImportance != .verbose)
+            let shouldPost = (systemNotify ?? (effImportance != .verbose)) && !(suppressDesktopDuringWake && self.isWithinWakeGraceWindow)
             if shouldPost {
-                self.postDesktopNotification(title: systemTitle ?? "shytokryto", body: msg, importance: effImportance)
+                self.postDesktopNotification(
+                    title: systemTitle ?? "shytokryto",
+                    body: msg,
+                    importance: effImportance,
+                    category: effCategory,
+                    targetSection: effSection
+                )
             }
         }
     }
@@ -1490,8 +1601,14 @@ extension AppState {
                         if !prevFrozen && wdFrz && !intentionalTransition {
                             self.showToast(
                                 self.tr("Kill Switch заблокировал внешний трафик после обрыва туннеля", "Kill Switch blocked external traffic after tunnel drop"),
-                                systemNotify: true
+                                importance: .critical,
+                                systemNotify: true,
+                                category: .killSwitchFreeze,
+                                targetSection: .routes,
+                                suppressDesktopDuringWake: false
                             )
+                        } else if prevFrozen && !wdFrz {
+                            self.clearDeliveredDesktopNotifications(categories: [.killSwitchFreeze])
                         }
                     }
                     if self.wdArmed != wdArm { self.wdArmed = wdArm }

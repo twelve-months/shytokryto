@@ -190,6 +190,10 @@ final class AppState: ObservableObject {
             && Bundle.main.bundleIdentifier != nil
     }
     var toastDismissWork: DispatchWorkItem? = nil
+    @Published var recentEvents: [AppEventEntry] = []
+    var wakeGraceUntil: Date = .distantPast
+    var deliveredAlertIdsByCategory: [NotificationAlertCategory: [String]] = [:]
+    var isWithinWakeGraceWindow: Bool { Date() < wakeGraceUntil }
     var lastSettingsFingerprint: String = ""
     @Published var launchAtLoginEnabled: Bool = (SMAppService.mainApp.status == .enabled)
     @Published var singBoxCurrentVersion: String = ""
@@ -470,6 +474,7 @@ final class AppState: ObservableObject {
         }
         wsnc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
+            self.armWakeGraceWindow(seconds: 20.0)
             self.isSystemSleeping = false
             self.wakeNeedsHeal = true
             self.bgPingSession.reset {}
@@ -1436,7 +1441,25 @@ final class AppState: ObservableObject {
     }
 
     /// Triggered automatically when Wi-Fi / Ethernet returns (or manually from the offline banner).
+    func armWakeGraceWindow(seconds: TimeInterval = 20.0) {
+        let apply = {
+            let candidate = Date().addingTimeInterval(seconds)
+            if candidate > self.wakeGraceUntil {
+                self.wakeGraceUntil = candidate
+            }
+        }
+        if Thread.isMainThread { apply() } else { DispatchQueue.main.async(execute: apply) }
+    }
+
+    func clearRecentEvents() {
+        let apply = {
+            self.recentEvents.removeAll()
+        }
+        if Thread.isMainThread { apply() } else { DispatchQueue.main.async(execute: apply) }
+    }
+
     func refreshAfterNetworkReturn(wasCompletelyDown: Bool = true) {
+        armWakeGraceWindow(seconds: wasCompletelyDown ? 15.0 : 10.0)
         lanIp = detectLanIpSync()
         externalIpError = false
         bgPingSession.reset {}
@@ -2054,7 +2077,12 @@ final class AppState: ObservableObject {
                         }
                     }
                     if isFallback {
-                        self.showToast(self.tr("Фолбэк: ", "Fallback: ") + "\(self.localizedGroupName(group)) → \(self.formattedLabel(for: target, isCategory: false))")
+                        self.showToast(
+                            self.tr("Фолбэк: ", "Fallback: ") + "\(self.localizedGroupName(group)) → \(self.formattedLabel(for: target, isCategory: false))",
+                            category: .routeFallback,
+                            targetSection: .routes,
+                            suppressDesktopDuringWake: true
+                        )
                     } else {
                         self.showToast("\(self.localizedGroupName(group)) → \(self.formattedLabel(for: target, isCategory: false))")
                         self.notifyReactiveDiagDirty(["tun_route", "world_ip"])
