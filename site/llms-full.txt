@@ -1,6 +1,6 @@
 # shytokryto — Full Technical & Comparison Reference
 
-Latest release: v0.1.0
+Latest release: v0.1.1
 macOS Requirement: macOS 15+ Sequoia / Tahoe (Apple Silicon & Intel)
 Install Path: `/Applications/shytokryto.app` & `~/.local/bin/shytokryto`
 License: PolyForm Strict 1.0.0 (Source-Available — free for personal noncommercial use & code audit; modification, rebranding, redistribution, and commercial resale require author license)

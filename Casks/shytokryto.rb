@@ -1,6 +1,6 @@
 cask "shytokryto" do
-  version "0.1.0"
-  sha256 "2bfb41d03f29c549c32bb957309ff86d2618026ac8a9e32799bcb290e11f7864"
+  version "0.1.1"
+  sha256 "59af979194d052184b61ca15ceba4e8e63786ffbce67fa6ef9f194d789019317"
 
   url "https://github.com/twelve-months/shytokryto/releases/download/v#{version}/shytokryto.dmg"
   name "shytokryto"

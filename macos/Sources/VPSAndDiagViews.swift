@@ -2865,8 +2865,8 @@ struct SettingsUnifiedView: View {
                     StatusRowLabel(
                         title: model.tr("Промпт с полной документацией для ИИ-агента", "Full Prompt for AI Coding Agents"),
                         subtitle: model.tr(
-                            "Содержит всю архитектуру v0.1.0, CLI/MCP-справочник, песочницу, Kill Switch, стек VPS и правила безопасности (без твоих личных ключей).",
-                            "Full v0.1.0 architecture, CLI/MCP reference, sandbox rule, Kill Switch, VPS stack, and safety invariants (zero secrets)."
+                            "Содержит всю архитектуру v0.1.1, CLI/MCP-справочник, песочницу, Kill Switch, стек VPS и правила безопасности (без твоих личных ключей).",
+                            "Full v0.1.1 architecture, CLI/MCP reference, sandbox rule, Kill Switch, VPS stack, and safety invariants (zero secrets)."
                         )
                     )
                 } trailing: {
