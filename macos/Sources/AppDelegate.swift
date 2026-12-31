@@ -271,6 +271,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         completionHandler([.banner, .list, .sound])
     }
 
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let content = response.notification.request.content
+        let info = content.userInfo
+        let secRaw = (info["section"] as? String) ?? ""
+        let targetSection = AppSection(rawValue: secRaw) ?? .diagnostics
+        let rawBody = (info["body"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let body = rawBody.isEmpty ? content.body.trimmingCharacters(in: .whitespacesAndNewlines) : rawBody
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else {
+                completionHandler()
+                return
+            }
+            self.openMainWindow(section: targetSection, dismissOnboarding: true)
+            if !body.isEmpty {
+                self.model.showToast(body, importance: .standard, systemNotify: false, recordEvent: false)
+            }
+            completionHandler()
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if AppState.canUseUserNotificationCenter {
             UNUserNotificationCenter.current().delegate = self
@@ -286,8 +310,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     ? self.model.tr("Тест приватности · \(cleanBrowserName): утечек нет", "Privacy test · \(cleanBrowserName): no leaks")
                     : self.model.tr("Тест приватности · \(cleanBrowserName): проверь результаты", "Privacy test · \(cleanBrowserName): check results"),
                 importance: clean ? .standard : .critical,
-                systemNotify: true
+                systemNotify: true,
+                category: .browsers,
+                targetSection: .browsers
             )
+            if clean {
+                self.model.clearDeliveredDesktopNotifications(categories: [.browsers])
+            }
         }
         model.taskRunner.onDiagnosticsFinished = { [weak self] summary, silent in
             guard !silent, let self = self, let s = summary else { return }
@@ -297,8 +326,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     ? self.model.tr("Диагностика завершена: все проверки в порядке (\(s.ok))", "Diagnostics complete: all checks passed (\(s.ok))")
                     : self.model.tr("Диагностика завершена: есть замечания (\(issues))", "Diagnostics complete: \(issues) issue(s) found"),
                 importance: issues == 0 ? .standard : .critical,
-                systemNotify: true
+                systemNotify: true,
+                category: .diagnostics,
+                targetSection: .diagnostics
             )
+            if issues == 0 {
+                self.model.clearDeliveredDesktopNotifications(categories: [.diagnostics])
+            }
         }
         model.applyAppearance()
         applyAppIcon(for: .off, force: true)

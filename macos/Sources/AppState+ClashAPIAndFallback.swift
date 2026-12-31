@@ -1911,9 +1911,16 @@ extension AppState {
                 preFallbackOrigin.removeValue(forKey: cat.name)
                 fallbackInfo.removeValue(forKey: cat.name)
                 selectProxy(group: cat.name, target: orig, isFallback: false)
-                showToast(tr("Восстановлено: \(localizedGroupName(cat.name)) → \(formattedLabel(for: orig, isCategory: false))",
-                             "Restored: \(localizedGroupName(cat.name)) → \(formattedLabel(for: orig, isCategory: false))"))
+                showToast(
+                    tr("Восстановлено: \(localizedGroupName(cat.name)) → \(formattedLabel(for: orig, isCategory: false))",
+                       "Restored: \(localizedGroupName(cat.name)) → \(formattedLabel(for: orig, isCategory: false))"),
+                    category: .routeFallback,
+                    targetSection: .routes
+                )
             }
+        }
+        if preFallbackOrigin.isEmpty {
+            clearDeliveredDesktopNotifications(categories: [.routeFallback])
         }
 
         // 1. Auto-heal VPN Авто (VPS) → VPS whenever the chain is broken (including when direct VPS is ISP-blocked)
@@ -2502,6 +2509,7 @@ extension AppState {
         case .issues:
             resolvedBannerClearWork?.cancel()
             let msg = tr("Проблема устранена · маршруты работают штатно", "Issue resolved · routes are healthy")
+            clearDeliveredDesktopNotifications(categories: [.routeFallback])
             withAnimation(.snappy(duration: 0.24)) {
                 routeBannerState = .resolved(msg)
             }

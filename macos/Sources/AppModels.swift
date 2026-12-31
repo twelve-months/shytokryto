@@ -164,6 +164,25 @@ enum NotificationImportance {
     case verbose
 }
 
+enum NotificationAlertCategory: String {
+    case routeFallback = "route_fallback"
+    case killSwitchFreeze = "killswitch_freeze"
+    case diagnostics = "diagnostics"
+    case vps = "vps"
+    case subscriptions = "subscriptions"
+    case browsers = "browsers"
+    case general = "general"
+}
+
+struct AppEventEntry: Identifiable, Equatable {
+    let id: UUID
+    let timestamp: Date
+    let message: String
+    let importance: NotificationImportance
+    let targetSection: AppSection
+    let category: NotificationAlertCategory
+}
+
 enum DesktopNotificationLevel: String, Codable, CaseIterable {
     case off
     case important

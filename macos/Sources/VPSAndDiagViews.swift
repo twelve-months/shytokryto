@@ -1021,6 +1021,47 @@ struct InAppDiagnosticsView: View {
     @ObservedObject var runner: InAppTaskRunner
     @ObservedObject var holder: MainNavHolder
 
+    private static let eventTimeFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "HH:mm:ss"
+        return df
+    }()
+
+    @ViewBuilder
+    private var recentEventsSection: some View {
+        if !model.recentEvents.isEmpty {
+            Section {
+                ForEach(Array(model.recentEvents.prefix(8))) { entry in
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: entry.importance == .critical ? "exclamationmark.triangle.fill" : "info.circle.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(entry.importance == .critical ? StatusPalette.amber : Color.secondary)
+                        Text(entry.message)
+                            .font(.subheadline)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Text(Self.eventTimeFormatter.string(from: entry.timestamp))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            } header: {
+                HStack {
+                    SectionHeaderText(model.tr("Недавние события", "Recent Events"))
+                    Spacer()
+                    Button(model.tr("Очистить", "Clear")) {
+                        model.clearRecentEvents()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private func diagTabLabel(_ tab: DiagFilterTab) -> String {
         let title = tab.title(model.lang)
         let count: Int
@@ -1097,6 +1138,47 @@ struct InAppDiagnosticsView: View {
                         Spacer(minLength: 48)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if !model.recentEvents.isEmpty {
+                    Form {
+                        Section {
+                            VStack(spacing: 12) {
+                                ZStack {
+                                    Circle()
+                                        .fill(.quaternary)
+                                        .frame(width: 48, height: 48)
+                                    Image(systemName: "stethoscope")
+                                        .font(.system(size: 20, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                                VStack(spacing: 4) {
+                                    Text(model.tr("Диагностика всех сценариев", "Full Scenario Diagnostics"))
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                        .multilineTextAlignment(.center)
+                                    Text(model.tr(
+                                        "Проверяет Kill Switch, TUN, маршруты, резервирование, утечки DNS/IPv6 и браузеры.",
+                                        "Probes Kill Switch, TUN, routes, failover, DNS/IPv6 leaks & browsers."
+                                    ))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: 420)
+                                }
+                                Button(action: { runner.runDiagnostics(lang: model.lang) }) {
+                                    Text(model.tr("Запустить проверку", "Run Check"))
+                                        .padding(.horizontal, 8)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.regular)
+                                .disabled(model.isEngineLocked)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                        }
+                        recentEventsSection
+                    }
+                    .formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
                 } else {
                     CenteredEmptyState(
                         systemImage: "stethoscope",
@@ -1135,19 +1217,43 @@ struct InAppDiagnosticsView: View {
     private func diagTabContent(for tab: DiagFilterTab) -> some View {
         let sections = groupedSections(for: tab)
         if sections.isEmpty {
-            CenteredEmptyState(
-                systemImage: tab == .issues ? "checkmark.circle" : "stethoscope",
-                title: tab == .issues
-                    ? model.tr("Проблем не обнаружено", "No Issues Found")
-                    : model.tr("Нет записей", "No Items"),
-                subtitle: tab == .issues
-                    ? model.tr("Все сценарии работают чисто.", "All scenarios passed cleanly.")
-                    : ""
-            ) {
-                EmptyView()
+            if tab == .issues && !model.recentEvents.isEmpty {
+                Form {
+                    Section {
+                        CardRow {
+                            StatusRowLabel(
+                                title: model.tr("Проблем сейчас нет", "No Active Issues Now"),
+                                subtitle: model.tr(
+                                    "Все проверки пройдены чисто. Ниже — недавние события, если сбой успел восстановиться сам.",
+                                    "All checks passed cleanly. Recent events remain below if a transient drop recovered automatically."
+                                ),
+                                statusIcon: "checkmark.circle.fill",
+                                statusIconColor: StatusPalette.green
+                            )
+                        }
+                    }
+                    recentEventsSection
+                }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+            } else {
+                CenteredEmptyState(
+                    systemImage: tab == .issues ? "checkmark.circle" : "stethoscope",
+                    title: tab == .issues
+                        ? model.tr("Проблем не обнаружено", "No Issues Found")
+                        : model.tr("Нет записей", "No Items"),
+                    subtitle: tab == .issues
+                        ? model.tr("Все сценарии работают чисто.", "All scenarios passed cleanly.")
+                        : ""
+                ) {
+                    EmptyView()
+                }
             }
         } else {
             Form {
+                if tab == .all {
+                    recentEventsSection
+                }
                 ForEach(sections, id: \.id) { sec in
                     Section {
                         ForEach(sec.items) { item in
