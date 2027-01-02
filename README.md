@@ -203,9 +203,16 @@ python3 scripts/build.py --dmg            # Сборка подписанног�
 | [Выбор VPN-провайдера](docs/11-vpn-providers.md) | [Choosing a VPN Provider](docs/en/11-vpn-providers.md) |
 | [CLI, локальный MCP и ИИ-ассистенты](docs/12-cli-mcp.md) | [CLI, Local MCP & AI Assistants](docs/en/12-cli-mcp.md) |
 
-## Дорожная карта (Roadmap · v0.2.0)
+## Дорожная карта (Roadmap · v0.2.0 → v0.3.0)
 
 Планируемые направления развития (подробный чеклист — в [TODO.md](TODO.md)):
+
+### v0.2.0 · Кроссплатформенный порт (Flutter)
+
+- **Десктоп Windows 10/11 и Linux на Flutter** *(нативное Swift-приложение на macOS сохраняется; сам Flutter UI разрабатывается и проверяется локально на macOS, Windows и Linux)*: готовые сборки **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`) и **Any Linux** (`.AppImage` `amd64`/`arm64`), единый Python-бэкенд и лёгкий системный сервис на Go (`WFP` / `nftables` Kill Switch, автозапуск, политики браузеров).
+- **Собственный Android-клиент** *(этап 2 после десктопа на той же Flutter-базе)*: Kotlin `VpnService` + ядра `mihomo`/`sing-box` (`.aar`), 1-тап `БС`, маршруты и синхронизация с VPS/Mac.
+
+### v0.3.0 · Новые возможности
 
 - **Несколько личных VPS (`Multi-VPS`):** глобальный список серверов в разных странах, выбор выходного VPS на уровне каждого профиля, раздельные SSH-алиасы и `3x-ui` Auto-SSO без потери `strictVpsIpLock`.
 - **Больше стран и региональных направлений:** независимые направления (`KZ`, `TR`, `UZ`, `GE` и др.) с раздельными очищенными базами `GeoIP`/`Geosite` и предохранителем `Запретить DIRECT`.

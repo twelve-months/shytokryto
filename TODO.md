@@ -1,6 +1,15 @@
 # Roadmap / TODO — shytokryto
 
 ## v0.2.0
+- [ ] **Кроссплатформенный десктоп на Flutter (`Windows 10/11` + `Linux`, с сохранением нативного Swift на macOS):**
+  - Единый Flutter UI для Windows 10/11 и Linux (с локальной разработкой и проверкой UI на macOS через `flutter run -d macos` и Hot Reload).
+  - Артефакты релизов в CI: **Windows 10/11** (`setup.exe`, `.msi`, `portable.zip` со встроенным портативным Python embeddable / `python-build-standalone`), **Linux** — **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`), **Any Linux** (`.AppImage` `amd64`/`arm64`).
+  - Кроссплатформенная адаптация общего Python-бэкенда (`cli/` + `vps/shytokryto-subgen.py`: пути `%APPDATA%`/XDG, блокировки файлов без Unix-only `fcntl`, единый генератор для всех ОС и VPS).
+  - Лёгкий системный сервис-демон на Go и OS-интеграции: `Windows Service` + `WFP`/Windows Firewall Kill Switch + политики браузеров в реестре; Linux `systemd` + `nftables` Kill Switch + `/etc/opt/chrome/policies/managed` и `/etc/firefox/policies/`.
+- [ ] **Собственный Android-клиент (этап 2 после десктопа, на той же Flutter-базе):**
+  - Kotlin-мост к `VpnService` + нативные ядра `mihomo` / `sing-box` (`.aar` через Go `gomobile`), единый интерфейс с маршрутами, 1-тап `БС`, диагностикой и синхронизацией профиля с VPS/Mac (с последующим выносом генератора конфигов на Go для автономного режима без Mac).
+
+## v0.3.0
 - [ ] **Multi-VPS support (несколько личных VPS-серверов одновременно):**
   - Хранение списка VPS-серверов в глобальной конфигурации (подключение нескольких стран, выбор активного VPS на уровне каждого профиля `RoutingProfile`, раздельные SSH-алиасы и `3x-ui` Auto-SSO учётные данные в `SecretsVault`).
   - Автоматический выбор и независимое переключение выходного VPS между профилями без потери антифрод-изоляции.
