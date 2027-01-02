@@ -6,7 +6,7 @@ import CryptoKit
 import Foundation
 
 struct AppUpdateStatus: Equatable {
-    var currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.1"
+    var currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.2"
     var latestVersion: String = ""
     var rawTagName: String = ""
     var dmgAssetName: String = ""
@@ -340,7 +340,7 @@ final class AppUpdater: ObservableObject {
                 }
             }
 
-            let curVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.1"
+            let curVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.2"
             let hasNew = Self.isNewerVersion(tag, than: curVer)
             let next = AppUpdateStatus(
                 currentVersion: curVer,

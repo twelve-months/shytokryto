@@ -16,7 +16,7 @@
   <hr />
 
   <p>
-    <a href="https://github.com/twelve-months/shytokryto/releases"><img src="https://img.shields.io/github/v/release/twelve-months/shytokryto?display_name=tag&style=flat-square&color=007AFF" alt="Version v0.1.1" /></a>
+    <a href="https://github.com/twelve-months/shytokryto/releases"><img src="https://img.shields.io/github/v/release/twelve-months/shytokryto?display_name=tag&style=flat-square&color=007AFF" alt="Version v0.1.2" /></a>
     <a href="https://github.com/twelve-months/shytokryto/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/twelve-months/shytokryto/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
     <img src="https://img.shields.io/badge/macOS-15%2B%20Sequoia%20%2F%20Tahoe-111827?style=flat-square&logo=apple&logoColor=white" alt="macOS 15+" />
     <img src="https://img.shields.io/badge/cores-mihomo%201.19%2B%20%7C%20sing--box%201.14%2B-18181B?style=flat-square" alt="Cores" />
