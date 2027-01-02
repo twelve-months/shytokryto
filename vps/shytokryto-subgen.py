@@ -1777,7 +1777,121 @@ def _normalize_ip_cidr(val: str) -> str:
         return ""
 
 
+_PROXY_TYPE_ALIASES = {
+    "hy2": "hysteria2",
+    "shadowsocks": "ss",
+    "socks": "socks5",
+    "socks5h": "socks5",
+    "wg": "wireguard",
+    "https": "http",
+}
+_AWG_INT_KEYS = ("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4")
+
+
+def _normalize_proxy_type(raw_type) -> str:
+    pt = str(raw_type or "").strip().lower()
+    return _PROXY_TYPE_ALIASES.get(pt, pt)
+
+
+def _parse_wg_reserved(val) -> list:
+    if val is None or val == "":
+        return []
+    if isinstance(val, (list, tuple)):
+        try:
+            nums = [int(x) for x in val]
+            return nums if len(nums) == 3 and all(0 <= n <= 255 for n in nums) else []
+        except Exception:
+            return []
+    s = str(val).strip()
+    if not s:
+        return []
+    if "," in s:
+        try:
+            nums = [int(x.strip()) for x in s.split(",") if x.strip()]
+            return nums if len(nums) == 3 and all(0 <= n <= 255 for n in nums) else []
+        except Exception:
+            return []
+    try:
+        b_in = re.sub(r"\s+", "", s).replace("-", "+").replace("_", "/").rstrip("=")
+        if b_in and len(b_in) % 4 != 1:
+            raw_b = base64.b64decode((b_in + "=" * (-len(b_in) % 4)).encode("ascii"))
+            if len(raw_b) == 3:
+                return list(raw_b)
+    except Exception:
+        pass
+    return []
+
+
+def _extract_amnezia_wg_opts(raw) -> dict:
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    for k in _AWG_INT_KEYS:
+        if k in raw and raw[k] is not None and str(raw[k]).strip() != "":
+            try:
+                iv = int(str(raw[k]).strip())
+                if iv >= 0:
+                    out[k] = iv
+            except Exception:
+                pass
+    return out
+
+
+def _split_wg_addresses(raw_addrs) -> tuple:
+    """Return `(ipv4_bare, ipv6_bare, cidr_list)` from WireGuard ip/ipv6/address values."""
+    items = []
+    if isinstance(raw_addrs, list):
+        items.extend(str(x).strip() for x in raw_addrs if str(x or "").strip())
+    elif raw_addrs:
+        items.extend(x.strip() for x in str(raw_addrs).split(",") if x.strip())
+    v4_bare, v6_bare, cidrs = "", "", []
+    for raw in items:
+        try:
+            iface = ipaddress.ip_interface(raw)
+        except ValueError:
+            continue
+        if iface.version == 4:
+            if not v4_bare:
+                v4_bare = str(iface.ip)
+            cidr = str(iface) if "/" in raw else f"{iface.ip}/32"
+        else:
+            if not v6_bare:
+                v6_bare = str(iface.ip)
+            cidr = str(iface) if "/" in raw else f"{iface.ip}/128"
+        if cidr not in cidrs:
+            cidrs.append(cidr)
+    return v4_bare, v6_bare, cidrs
+
+
 def _finalize_clash_entry(entry: dict) -> dict:
+    raw_type = str(entry.get("type") or "").strip().lower()
+    if raw_type == "https" and "tls" not in entry:
+        entry["tls"] = "true"
+    norm_type = _normalize_proxy_type(raw_type)
+    if norm_type:
+        entry["type"] = norm_type
+    if norm_type == "wireguard":
+        peers = entry.get("peers")
+        if isinstance(peers, list) and peers:
+            p0 = next((p for p in peers if isinstance(p, dict)), None)
+            if p0:
+                for dst_k, src_k in (
+                    ("server", "server"),
+                    ("port", "port"),
+                    ("public-key", "public-key"),
+                    ("pre-shared-key", "pre-shared-key"),
+                    ("reserved", "reserved"),
+                ):
+                    if not entry.get(dst_k) and p0.get(src_k):
+                        entry[dst_k] = p0[src_k]
+                if not entry.get("public-key") and p0.get("public_key"):
+                    entry["public-key"] = p0["public_key"]
+        if not entry.get("ip") and entry.get("address"):
+            v4_b, v6_b, _ = _split_wg_addresses(entry.get("address"))
+            if v4_b:
+                entry["ip"] = v4_b
+            if v6_b and not entry.get("ipv6"):
+                entry["ipv6"] = v6_b
     net_raw = str(entry.get("network") or "").strip().lower()
     if net_raw == "splithttp":
         entry["network"] = "xhttp"
@@ -2126,7 +2240,7 @@ def parse_clash_yaml_proxies(text: str):
 
 
 def parse_uri_lines(text: str):
-    """Parse vless://, trojan://, vmess://, hysteria2:// / hy2://, tuic://, ss:// URI subscriptions."""
+    """Parse vless://, trojan://, vmess://, hysteria2:// / hy2://, tuic://, ss://, anytls://, wireguard://, socks5://, http(s):// URI subscriptions."""
     raw = text.strip()
     if "://" not in raw:
         raw = _b64_decode_text(raw)
@@ -2477,6 +2591,126 @@ def parse_uri_lines(text: str):
                     if alpn_parts:
                         tu_ent["alpn"] = alpn_parts
                 nodes.append(tu_ent)
+            elif scheme == "anytls":
+                any_pw = f"{user}:{urllib.parse.unquote(u.password)}" if u.password is not None else (user or qs.get("password", ""))
+                if not any_pw:
+                    continue
+                any_ent = {
+                    "name": name,
+                    "type": "anytls",
+                    "server": host,
+                    "port": str(port),
+                    "password": any_pw,
+                    "sni": qs.get("sni") or host,
+                    "client-fingerprint": qs.get("fp") or "chrome",
+                }
+                if is_dep:
+                    any_ent["_deprioritized"] = True
+                if is_insecure:
+                    any_ent["skip-cert-verify"] = "true"
+                if qs.get("alpn"):
+                    alpn_parts = [a.strip() for a in qs["alpn"].split(",") if a.strip()]
+                    if alpn_parts:
+                        any_ent["alpn"] = alpn_parts
+                for ik in ("idle-session-check-interval", "idle-session-timeout", "min-idle-session"):
+                    qk = ik.replace("-", "_")
+                    iv_raw = qs.get(ik) or qs.get(qk)
+                    if iv_raw and str(iv_raw).strip().isdigit():
+                        any_ent[ik] = int(str(iv_raw).strip())
+                nodes.append(any_ent)
+            elif scheme in ("wireguard", "wg"):
+                wg_priv = (
+                    f"{user}:{urllib.parse.unquote(u.password)}"
+                    if u.password is not None
+                    else (user or qs.get("privatekey") or qs.get("private_key") or qs.get("secretkey") or "")
+                ).strip()
+                wg_pub = (qs.get("publickey") or qs.get("public_key") or qs.get("peerpublickey") or "").strip()
+                if not wg_priv or not wg_pub:
+                    continue
+                wg_port = u.port or 51820
+                wg_v4, wg_v6, wg_cidrs = _split_wg_addresses(qs.get("address") or qs.get("ip") or "")
+                if not wg_cidrs:
+                    continue
+                wg_ent = {
+                    "name": name,
+                    "type": "wireguard",
+                    "server": host,
+                    "port": str(wg_port),
+                    "private-key": wg_priv,
+                    "public-key": wg_pub,
+                }
+                if wg_v4:
+                    wg_ent["ip"] = wg_v4
+                if wg_v6:
+                    wg_ent["ipv6"] = wg_v6
+                wg_ent["address"] = wg_cidrs
+                if is_dep:
+                    wg_ent["_deprioritized"] = True
+                wg_psk = (qs.get("presharedkey") or qs.get("pre_shared_key") or qs.get("pre-shared-key") or qs.get("psk") or "").strip()
+                if wg_psk:
+                    wg_ent["pre-shared-key"] = wg_psk
+                wg_res = _parse_wg_reserved(qs.get("reserved"))
+                if wg_res:
+                    wg_ent["reserved"] = wg_res
+                wg_mtu_s = str(qs.get("mtu") or "").strip()
+                if wg_mtu_s.isdigit() and 576 <= int(wg_mtu_s) <= 9000:
+                    wg_ent["mtu"] = int(wg_mtu_s)
+                awg_opts = _extract_amnezia_wg_opts({k: qs.get(k) for k in _AWG_INT_KEYS if k in qs})
+                if awg_opts:
+                    wg_ent["amnezia-wg-option"] = awg_opts
+                nodes.append(wg_ent)
+            elif scheme in ("socks5", "socks", "socks5h"):
+                sk_port = u.port or 1080
+                sk_user = user
+                sk_pw = urllib.parse.unquote(u.password) if u.password is not None else ""
+                if sk_user and u.password is None and ":" not in sk_user and len(sk_user) >= 8 and len(sk_user) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", sk_user):
+                    dec_sk = _b64_decode_text(sk_user)
+                    if dec_sk and ":" in dec_sk and dec_sk.isascii() and all(32 <= ord(ch) <= 126 for ch in dec_sk):
+                        sk_user, sk_pw = dec_sk.split(":", 1)
+                sec = (qs.get("security") or "").strip().lower()
+                sk_tls = sec in ("tls", "xtls") or _is_truthy_flag(qs.get("tls"))
+                sk_ent = {
+                    "name": name,
+                    "type": "socks5",
+                    "server": host,
+                    "port": str(sk_port),
+                }
+                if sk_user:
+                    sk_ent["username"] = sk_user
+                if sk_pw:
+                    sk_ent["password"] = sk_pw
+                if sk_tls:
+                    sk_ent["tls"] = "true"
+                    sk_ent["sni"] = qs.get("sni") or host
+                if is_insecure:
+                    sk_ent["skip-cert-verify"] = "true"
+                if is_dep:
+                    sk_ent["_deprioritized"] = True
+                nodes.append(sk_ent)
+            elif scheme in ("http", "https"):
+                hp_port = _parse_valid_port(u.port)
+                if not hp_port or (u.path or "") not in ("", "/"):
+                    continue
+                sec = (qs.get("security") or "").strip().lower()
+                hp_tls = (scheme == "https") or sec in ("tls", "xtls") or _is_truthy_flag(qs.get("tls"))
+                hp_ent = {
+                    "name": name,
+                    "type": "http",
+                    "server": host,
+                    "port": str(hp_port),
+                }
+                if user:
+                    hp_ent["username"] = user
+                if u.password is not None:
+                    hp_ent["password"] = urllib.parse.unquote(u.password)
+                if hp_tls:
+                    hp_ent["tls"] = "true"
+                    hp_ent["sni"] = qs.get("sni") or host
+                if is_insecure:
+                    hp_ent["skip-cert-verify"] = "true"
+                if is_dep:
+                    hp_ent["_deprioritized"] = True
+                nodes.append(hp_ent)
         except Exception:
             continue
     return nodes
@@ -2687,6 +2921,110 @@ def parse_singbox_json_outbounds(raw_txt: str):
             if isinstance(tls.get("alpn"), list) and tls["alpn"]:
                 tu_ent["alpn"] = [str(a).strip() for a in tls["alpn"] if str(a).strip()]
             nodes.append(tu_ent)
+        elif ot == "anytls" and o.get("password"):
+            any_ent = {
+                "name": nm,
+                "type": "anytls",
+                "server": srv,
+                "port": prt,
+                "password": str(o["password"]),
+                "sni": sni,
+                "client-fingerprint": str((tls.get("utls") or {}).get("fingerprint") or "chrome"),
+            }
+            if _is_truthy_flag(tls.get("insecure")):
+                any_ent["skip-cert-verify"] = "true"
+            if isinstance(tls.get("alpn"), list) and tls["alpn"]:
+                any_ent["alpn"] = [str(a).strip() for a in tls["alpn"] if str(a).strip()]
+            nodes.append(any_ent)
+        elif ot == "socks":
+            sk_ent = {"name": nm, "type": "socks5", "server": srv, "port": prt}
+            if o.get("username"):
+                sk_ent["username"] = str(o["username"])
+            if o.get("password"):
+                sk_ent["password"] = str(o["password"])
+            if tls.get("enabled"):
+                sk_ent["tls"] = "true"
+                sk_ent["sni"] = sni
+            if _is_truthy_flag(tls.get("insecure")):
+                sk_ent["skip-cert-verify"] = "true"
+            nodes.append(sk_ent)
+        elif ot == "http":
+            hp_ent = {"name": nm, "type": "http", "server": srv, "port": prt}
+            if o.get("username"):
+                hp_ent["username"] = str(o["username"])
+            if o.get("password"):
+                hp_ent["password"] = str(o["password"])
+            if tls.get("enabled"):
+                hp_ent["tls"] = "true"
+                hp_ent["sni"] = sni
+            if _is_truthy_flag(tls.get("insecure")):
+                hp_ent["skip-cert-verify"] = "true"
+            nodes.append(hp_ent)
+        elif ot == "wireguard" and o.get("private_key") and o.get("peer_public_key"):
+            v4_b, v6_b, cidrs = _split_wg_addresses(o.get("local_address"))
+            if cidrs:
+                wg_ent = {
+                    "name": nm,
+                    "type": "wireguard",
+                    "server": srv,
+                    "port": prt,
+                    "private-key": str(o["private_key"]),
+                    "public-key": str(o["peer_public_key"]),
+                    "address": cidrs,
+                }
+                if v4_b:
+                    wg_ent["ip"] = v4_b
+                if v6_b:
+                    wg_ent["ipv6"] = v6_b
+                if o.get("pre_shared_key"):
+                    wg_ent["pre-shared-key"] = str(o["pre_shared_key"])
+                res_v = _parse_wg_reserved(o.get("reserved"))
+                if res_v:
+                    wg_ent["reserved"] = res_v
+                if str(o.get("mtu") or "").isdigit():
+                    wg_ent["mtu"] = int(o["mtu"])
+                nodes.append(wg_ent)
+
+    eps = obj.get("endpoints")
+    if isinstance(eps, list):
+        for ep in eps:
+            if not isinstance(ep, dict) or str(ep.get("type") or "").lower() != "wireguard":
+                continue
+            peers = ep.get("peers")
+            p0 = next((p for p in peers if isinstance(p, dict)), None) if isinstance(peers, list) else None
+            if not p0:
+                continue
+            ep_srv = str(p0.get("address") or "").strip()
+            ep_prt = str(p0.get("port") or "").strip()
+            ep_pub = str(p0.get("public_key") or "").strip()
+            ep_priv = str(ep.get("private_key") or "").strip()
+            if not ep_srv or not ep_prt or not ep_pub or not ep_priv:
+                continue
+            v4_b, v6_b, cidrs = _split_wg_addresses(ep.get("address"))
+            if not cidrs:
+                continue
+            ep_nm = str(ep.get("tag") or ep_srv).strip()
+            wg_ent = {
+                "name": ep_nm,
+                "type": "wireguard",
+                "server": ep_srv,
+                "port": ep_prt,
+                "private-key": ep_priv,
+                "public-key": ep_pub,
+                "address": cidrs,
+            }
+            if v4_b:
+                wg_ent["ip"] = v4_b
+            if v6_b:
+                wg_ent["ipv6"] = v6_b
+            if p0.get("pre_shared_key"):
+                wg_ent["pre-shared-key"] = str(p0["pre_shared_key"])
+            res_v = _parse_wg_reserved(p0.get("reserved"))
+            if res_v:
+                wg_ent["reserved"] = res_v
+            if str(ep.get("mtu") or "").isdigit():
+                wg_ent["mtu"] = int(ep["mtu"])
+            nodes.append(wg_ent)
     return nodes
 
 
@@ -3058,11 +3396,13 @@ def deduplicate_nodes(nodes: list) -> list:
         xmode_v = str(xopts.get("mode") or "auto").strip().lower() if net_v == "xhttp" else ""
         alpn_raw = n.get("alpn")
         alpn_v = ",".join(str(a).strip().lower() for a in alpn_raw) if isinstance(alpn_raw, list) else str(alpn_raw or "").strip().lower()
+        awg_opts = _extract_amnezia_wg_opts(n.get("amnezia-wg-option"))
+        awg_sig = tuple(sorted(awg_opts.items()))
         key = (
-            str(n.get("type") or "").strip().lower(),
+            _normalize_proxy_type(n.get("type")),
             str(n.get("server") or "").strip().lower(),
             str(n.get("port") or "").strip(),
-            str(n.get("uuid") or n.get("password") or "").strip(),
+            str(n.get("uuid") or n.get("password") or n.get("private-key") or "").strip(),
             flow_v,
             eff_sni,
             pub_k,
@@ -3077,6 +3417,9 @@ def deduplicate_nodes(nodes: list) -> list:
             cipher_v,
             obfs_type,
             obfs_pw,
+            str(n.get("username") or n.get("public-key") or "").strip(),
+            str(n.get("pre-shared-key") or "").strip(),
+            awg_sig,
         )
         if key in seen:
             continue
@@ -3291,7 +3634,7 @@ def _parse_valid_port(raw_port) -> int:
 
 
 def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
-    ptype = str(p.get("type") or "").lower()
+    ptype = _normalize_proxy_type(p.get("type"))
     raw_name = clean_node_name(str(p.get("name") or ""))
     base_name = _strip_provider_suffix(raw_name)
     if not raw_name or not base_name or EXCLUDE_RE.search(base_name):
@@ -3550,6 +3893,115 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
         }
         used_tags.add(tag)
         return out
+
+    if ptype == "anytls":
+        pw = str(p.get("password") or "").strip()
+        if not pw:
+            return None
+        sni = str(p.get("servername") or p.get("sni") or server).strip()
+        fp = _whitelist_fp(p.get("client-fingerprint"), default="chrome")
+        tls_obj = {
+            "enabled": True,
+            "server_name": sni,
+            "utls": {"enabled": True, "fingerprint": fp},
+        }
+        if isinstance(p.get("alpn"), list):
+            alpn_vals = [str(a).strip() for a in p["alpn"] if str(a).strip()]
+            if alpn_vals:
+                tls_obj["alpn"] = alpn_vals
+        if _is_truthy_flag(p.get("skip-cert-verify")):
+            tls_obj["insecure"] = True
+        out = {
+            "type": "anytls",
+            "tag": tag,
+            "server": server,
+            "server_port": port,
+            "password": pw,
+            **dial_fields,
+            "tls": tls_obj,
+        }
+        used_tags.add(tag)
+        return out
+
+    if ptype == "socks5":
+        out = {
+            "type": "socks",
+            "tag": tag,
+            "server": server,
+            "server_port": port,
+            "version": "5",
+            **dial_fields,
+        }
+        if p.get("username"):
+            out["username"] = str(p["username"])
+        if p.get("password"):
+            out["password"] = str(p["password"])
+        used_tags.add(tag)
+        return out
+
+    if ptype == "http":
+        out = {
+            "type": "http",
+            "tag": tag,
+            "server": server,
+            "server_port": port,
+            **dial_fields,
+        }
+        if p.get("username"):
+            out["username"] = str(p["username"])
+        if p.get("password"):
+            out["password"] = str(p["password"])
+        if _is_truthy_flag(p.get("tls")):
+            tls_obj = {
+                "enabled": True,
+                "server_name": str(p.get("servername") or p.get("sni") or server).strip(),
+            }
+            if _is_truthy_flag(p.get("skip-cert-verify")):
+                tls_obj["insecure"] = True
+            out["tls"] = tls_obj
+        used_tags.add(tag)
+        return out
+
+    if ptype == "wireguard":
+        if _extract_amnezia_wg_opts(p.get("amnezia-wg-option")):
+            return None
+        priv_k = str(p.get("private-key") or "").strip()
+        pub_k = str(p.get("public-key") or "").strip()
+        raw_addrs = []
+        if p.get("address"):
+            raw_addrs = p["address"] if isinstance(p["address"], list) else [str(p["address"])]
+        else:
+            if p.get("ip"):
+                raw_addrs.append(str(p["ip"]))
+            if p.get("ipv6"):
+                raw_addrs.append(str(p["ipv6"]))
+        _, _, addrs = _split_wg_addresses(raw_addrs)
+        if not priv_k or not pub_k or not addrs:
+            return None
+        peer_obj = {
+            "address": server,
+            "port": port,
+            "public_key": pub_k,
+            "allowed_ips": ["0.0.0.0/0", "::/0"],
+        }
+        psk_v = str(p.get("pre-shared-key") or "").strip()
+        if psk_v:
+            peer_obj["pre_shared_key"] = psk_v
+        res_v = _parse_wg_reserved(p.get("reserved"))
+        if res_v:
+            peer_obj["reserved"] = res_v
+        ep = {
+            "type": "wireguard",
+            "tag": tag,
+            "address": addrs,
+            "private_key": priv_k,
+            "peers": [peer_obj],
+        }
+        mtu_s = str(p.get("mtu") or "").strip()
+        if mtu_s.isdigit() and 576 <= int(mtu_s) <= 9000:
+            ep["mtu"] = int(mtu_s)
+        used_tags.add(tag)
+        return ep
 
     return None
 
@@ -4404,7 +4856,7 @@ def _classify_routing_pools(
     *,
     dead_tags: set,
     dep_tags: set,
-    udp_types: tuple = ("hysteria2", "tuic"),
+    udp_types: tuple = ("hysteria2", "tuic", "wireguard"),
     sort_dir_dead: bool = False,
 ) -> dict:
     """Shared node-pool partitioning helper (RoutingPlan) for sing-box & Mihomo builders."""
@@ -4510,6 +4962,7 @@ def build_singbox_config(
     used_tags = set(reserved)
 
     vpn_outbounds = []
+    vpn_endpoints = []
     deprioritized_tags = set()
     dead_tcp_tags = set()
     if use_vpn:
@@ -4517,20 +4970,27 @@ def build_singbox_config(
             is_dep = bool(entry.get("_deprioritized")) or bool(_DEPRIORITIZE_RAW_RE.search(_strip_provider_suffix(str(entry.get("name") or ""))))
             sb = convert_entry_to_singbox(entry, used_tags, mobile=mobile)
             if sb is not None:
-                srv_val = str(sb.get("server") or "").strip()
-                if srv_val and ":" not in srv_val and not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", srv_val):
-                    sb["domain_resolver"] = "dns-local"
-                vpn_outbounds.append(sb)
+                if sb.get("type") == "wireguard":
+                    ep_srv = str(((sb.get("peers") or [{}])[0]).get("address") or "").strip()
+                    if ep_srv and ":" not in ep_srv and not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", ep_srv):
+                        sb["domain_resolver"] = "dns-local"
+                    vpn_endpoints.append(sb)
+                else:
+                    srv_val = str(sb.get("server") or "").strip()
+                    if srv_val and ":" not in srv_val and not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", srv_val):
+                        sb["domain_resolver"] = "dns-local"
+                    vpn_outbounds.append(sb)
                 if is_dep:
                     deprioritized_tags.add(sb["tag"])
                 if entry.get("_dead_tcp"):
                     dead_tcp_tags.add(sb["tag"])
-        if not vpn_outbounds:
+        if not vpn_outbounds and not vpn_endpoints:
             use_vpn = False
 
-    all_vpn_tags = [o["tag"] for o in vpn_outbounds]
+    all_vpn_items = vpn_outbounds + vpn_endpoints
+    all_vpn_tags = [o["tag"] for o in all_vpn_items]
     tag_base = {t: _strip_provider_suffix(t) for t in all_vpn_tags}
-    tag_to_type = {o["tag"]: str(o.get("type") or "").strip().lower() for o in vpn_outbounds}
+    tag_to_type = {o["tag"]: str(o.get("type") or "").strip().lower() for o in all_vpn_items}
     _sb_plan = _classify_routing_pools(
         all_vpn_tags,
         tag_base,
@@ -4538,7 +4998,7 @@ def build_singbox_config(
         enabled_directions if use_vpn else [],
         dead_tags=dead_tcp_tags,
         dep_tags=deprioritized_tags,
-        udp_types=("hysteria2", "tuic"),
+        udp_types=("hysteria2", "tuic", "wireguard"),
         sort_dir_dead=False,
     )
     torrent_vpn_tags = _sb_plan["torrent"]
@@ -4618,7 +5078,12 @@ def build_singbox_config(
         m_p = _SB_PROV_RE.search(str(tag or "").strip())
         return m_p.group(1).strip().lower() if m_p else ""
 
-    tag_to_server = {o["tag"]: str(o.get("server") or "").strip().lower() for o in vpn_outbounds}
+    tag_to_server = {
+        o["tag"]: str(
+            o.get("server") or ((o.get("peers") or [{}])[0]).get("address") or ""
+        ).strip().lower()
+        for o in all_vpn_items
+    }
 
     def pick_priority_chain_nodes(candidates: list, limit: int = 6) -> list:
         def _clean_first(items: list) -> list:
@@ -4828,6 +5293,7 @@ def build_singbox_config(
             _add_ios_keep(all_vpn_tags)
 
         vpn_outbounds = [ob for ob in vpn_outbounds if ob["tag"] in ios_keep_set]
+        vpn_endpoints = [ep for ep in vpn_endpoints if ep["tag"] in ios_keep_set]
         all_vpn_tags = [t for t in all_vpn_tags if t in ios_keep_set]
         non_torrent_vpn_tags = [t for t in non_torrent_vpn_tags if t in ios_keep_set] or all_vpn_tags
         non_ru_tags = [t for t in non_ru_tags if t in ios_keep_set] or non_torrent_vpn_tags
@@ -5826,6 +6292,7 @@ def build_singbox_config(
             "strategy": "ipv4_only",
         },
         "inbounds": inbounds,
+        **({"endpoints": vpn_endpoints} if vpn_endpoints else {}),
         "outbounds": outbounds,
         "route": {
             "auto_detect_interface": True,
@@ -6031,7 +6498,7 @@ def build_mihomo_config(
         return _strip_provider_suffix(clean_node_name(str(n or "")))
 
     def _probe_type(n) -> str:
-        return str(n.get("type") or "").strip().lower() if isinstance(n, dict) else ""
+        return _normalize_proxy_type(n.get("type")) if isinstance(n, dict) else ""
 
     probe_pairs = [(_probe_name(n), _probe_type(n)) for n in (eff_probe_nodes or [])] if eff_probe_nodes is not None else []
     probe_names = [nm for nm, _ in probe_pairs]
@@ -6189,7 +6656,7 @@ def build_mihomo_config(
         for nm in probe_names
     )
     show_wl_pool = bool(has_whitelist_nodes)
-    udp_mh_types = ("hysteria2", "tuic")
+    udp_mh_types = ("hysteria2", "tuic", "wireguard")
     if eff_probe_nodes is None:
         has_fast_eu = True
         has_non_eu_reserve = True
@@ -6222,18 +6689,15 @@ def build_mihomo_config(
     excl_world_normal_pat = (excl_world_pat + "|" + WHITELIST_NODE_PATTERN) if has_normal_non_ru else excl_world_pat
 
     def _entry_to_mihomo_yaml(entry: dict, pname: str) -> tuple:
-        ptype = str(entry.get("type") or "").strip().lower()
-        if ptype == "hy2":
-            ptype = "hysteria2"
-        elif ptype == "shadowsocks":
-            ptype = "ss"
+        raw_ptype = str(entry.get("type") or "").strip().lower()
+        ptype = _normalize_proxy_type(raw_ptype)
         srv = str(entry.get("server") or "").strip()
         prt = _parse_valid_port(entry.get("port"))
         if (
             not srv
             or srv in ("127.0.0.1", "0.0.0.0", "localhost", "::1")
             or not prt
-            or ptype not in ("vless", "trojan", "hysteria2", "tuic", "ss", "vmess")
+            or ptype not in ("vless", "trojan", "hysteria2", "tuic", "ss", "vmess", "anytls", "wireguard", "socks5", "http")
         ):
             return "", ""
 
@@ -6243,6 +6707,83 @@ def build_mihomo_config(
             f"    server: {_yq(srv)}",
             f"    port: {prt}",
         ]
+        if ptype == "anytls":
+            pw = str(entry.get("password") or "").strip()
+            if not pw:
+                return "", ""
+            sni_v = str(entry.get("servername") or entry.get("sni") or srv).strip()
+            fp_v = _whitelist_fp(entry.get("client-fingerprint"), default="chrome")
+            lines.extend([
+                f"    password: {_yq(pw)}",
+                f"    sni: {_yq(sni_v)}",
+                f"    client-fingerprint: {_yq(fp_v)}",
+                "    udp: true",
+            ])
+            if isinstance(entry.get("alpn"), list):
+                alpn_vals = [str(a).strip() for a in entry["alpn"] if str(a).strip()]
+                if alpn_vals:
+                    lines.append("    alpn:")
+                    lines.extend(f"      - {_yq(a)}" for a in alpn_vals)
+            if _is_truthy_flag(entry.get("skip-cert-verify")):
+                lines.append("    skip-cert-verify: true")
+            for ik in ("idle-session-check-interval", "idle-session-timeout", "min-idle-session"):
+                if str(entry.get(ik) or "").strip().isdigit():
+                    lines.append(f"    {ik}: {int(str(entry[ik]).strip())}")
+            return "\n".join(lines), "anytls"
+
+        if ptype == "wireguard":
+            priv_k = str(entry.get("private-key") or "").strip()
+            pub_k = str(entry.get("public-key") or "").strip()
+            ip4, ip6, _ = _split_wg_addresses(
+                entry.get("address") or ([x for x in (entry.get("ip"), entry.get("ipv6")) if x])
+            )
+            if not ip4 and entry.get("ip"):
+                ip4, _, _ = _split_wg_addresses(entry.get("ip"))
+            if not ip6 and entry.get("ipv6"):
+                _, ip6, _ = _split_wg_addresses(entry.get("ipv6"))
+            if not priv_k or not pub_k or (not ip4 and not ip6):
+                return "", ""
+            if ip4:
+                lines.append(f"    ip: {_yq(ip4)}")
+            if ip6:
+                lines.append(f"    ipv6: {_yq(ip6)}")
+            lines.extend([
+                f"    private-key: {_yq(priv_k)}",
+                f"    public-key: {_yq(pub_k)}",
+                "    udp: true",
+            ])
+            psk_v = str(entry.get("pre-shared-key") or "").strip()
+            if psk_v:
+                lines.append(f"    pre-shared-key: {_yq(psk_v)}")
+            res_v = _parse_wg_reserved(entry.get("reserved"))
+            if res_v:
+                lines.append(f"    reserved: [{', '.join(str(x) for x in res_v)}]")
+            mtu_s = str(entry.get("mtu") or "").strip()
+            if mtu_s.isdigit() and 576 <= int(mtu_s) <= 9000:
+                lines.append(f"    mtu: {int(mtu_s)}")
+            awg_opts = _extract_amnezia_wg_opts(entry.get("amnezia-wg-option"))
+            if awg_opts:
+                lines.append("    amnezia-wg-option:")
+                for k in _AWG_INT_KEYS:
+                    if k in awg_opts:
+                        lines.append(f"      {k}: {awg_opts[k]}")
+            return "\n".join(lines), "wireguard"
+
+        if ptype in ("socks5", "http"):
+            if entry.get("username"):
+                lines.append(f"    username: {_yq(str(entry['username']))}")
+            if entry.get("password"):
+                lines.append(f"    password: {_yq(str(entry['password']))}")
+            tls_on = _is_truthy_flag(entry.get("tls")) or raw_ptype == "https"
+            if tls_on:
+                sni_v = str(entry.get("servername") or entry.get("sni") or srv).strip()
+                lines.extend(["    tls: true", f"    sni: {_yq(sni_v)}"])
+            if _is_truthy_flag(entry.get("skip-cert-verify")):
+                lines.append("    skip-cert-verify: true")
+            if ptype == "socks5":
+                lines.append("    udp: true")
+            return "\n".join(lines), ptype
+
         if ptype == "ss":
             cipher = str(entry.get("cipher") or entry.get("method") or "").strip()
             pw = str(entry.get("password") or "").strip()

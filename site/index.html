@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="shytokryto-version" content="0.1.2" />
   <meta name="theme-color" content="#f9f9f9" />
-  <title>shytokryto — раздельное туннелирование, обход белых списков и свой VPN для macOS</title>
-  <meta name="description" content="Каскадный VPN и раздельное туннелирование для macOS, личного VPS, iOS, Android и роутеров на mihomo и sing-box: без переключений для банков и карт, статичный IP для ChatGPT и Claude, обход белых списков, 1-хоп звонки и Real-IP для игр." />
+  <title>shytokryto — раздельное туннелирование, резерв под БС и свой VPN для macOS</title>
+  <meta name="description" content="Каскадный VPN и раздельное туннелирование для macOS, личного VPS, iOS, Android и роутеров на mihomo и sing-box: без переключений для банков и карт, статичный IP для ChatGPT и Claude, резерв БС-узлов для белых списков, 1-хоп звонки и Real-IP для игр." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
 
   <link rel="canonical" href="https://twelve-months.github.io/shytokryto/" />
@@ -19,8 +19,8 @@
   <meta property="og:site_name" content="shytokryto" />
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:locale:alternate" content="en_US" />
-  <meta property="og:title" content="shytokryto — каскадный VPN, раздельное туннелирование и обход белых списков" />
-  <meta property="og:description" content="Раздельное туннелирование для macOS, VPS, iOS, Android и роутеров: обход белых списков, статичный IP для ChatGPT и Claude, 1-хоп звонки, Real-IP игры и Self-SNI." />
+  <meta property="og:title" content="shytokryto — каскадный VPN, раздельное туннелирование и свой VPS" />
+  <meta property="og:description" content="Раздельное туннелирование для macOS, VPS, iOS, Android и роутеров: резерв для белых списков (БС), статичный IP для ChatGPT и Claude, 1-хоп звонки, Real-IP игры и Self-SNI." />
   <meta property="og:url" content="https://twelve-months.github.io/shytokryto/" />
   <meta property="og:image" content="https://twelve-months.github.io/shytokryto/assets/og-image.png?v=5" />
   <meta property="og:image:width" content="1200" />
@@ -29,7 +29,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="shytokryto — каскадный VPN, раздельное туннелирование и свой VPS" />
-  <meta name="twitter:description" content="Без ручного переключения VPN: местные банки и карты напрямую, статичный IP VPS для ИИ, обход белых списков, Kill Switch на pf и профили QR для iOS/Android." />
+  <meta name="twitter:description" content="Без ручного переключения VPN: местные банки и карты напрямую, статичный IP VPS для ИИ, резервный пул БС для белых списков, Kill Switch на pf и профили QR для iOS/Android." />
   <meta name="twitter:image" content="https://twelve-months.github.io/shytokryto/assets/og-image.png?v=5" />
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3" />
@@ -70,7 +70,7 @@
         "operatingSystem": "macOS 15+",
         "softwareVersion": "0.1.2",
         "dateModified": "2026-12-31",
-        "keywords": "раздельное туннелирование, обход белых списков, каскадный VPN, свой VPN на VPS, VLESS Reality XHTTP, Self-SNI, sing-box, mihomo, VPN для ChatGPT, VPN для Claude, iOS, Android, OpenWrt",
+        "keywords": "раздельное туннелирование, белые списки, БС, каскадный VPN, свой VPN на VPS, VLESS Reality XHTTP, AnyTLS, WireGuard, Self-SNI, sing-box, mihomo, VPN для ChatGPT, VPN для Claude, iOS, Android, OpenWrt",
         "license": "https://github.com/twelve-months/shytokryto/blob/main/LICENSE",
         "isAccessibleForFree": true,
         "offers": {
@@ -84,7 +84,7 @@
         "featureList": [
           "Три режима маршрутизации на профиль: Двойной (VPN + VPS), Только VPS, Только VPN",
           "Одновременные направления RU, BY и AZ с запретом DIRECT",
-          "Обход белых списков (БС) с проверкой TLS + WS 101 и VLESS XHTTP",
+          "Изоляция БС-узлов из подписок (резерв белых списков): L7-проверка WS 101, VLESS XHTTP, AnyTLS, WireGuard/AWG и каскад БС → VPS",
           "Пул Звонки Авто для Telegram, WhatsApp, FaceTime, Zoom, Meet, Slack и WebRTC",
           "Real-IP DNS и игровые порты для MLBB, Steam и онлайн-игр без Fake-IP",
           "Kill Switch на pfctl (com.apple/shytokryto), SecretsVault AES-256-GCM, Touch ID, без телеметрии и облачных аккаунтов",
@@ -106,10 +106,10 @@
           },
           {
             "@type": "Question",
-            "name": "Как работает обход белых списков и резервирование?",
+            "name": "Как работает резерв для белых списков (БС) и переключение каналов?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Пул «VPN Авто» проверяет узлы по трем уровням: серверы EU (DE, NL, CH), ближний резерв и БС-бэкенды с живой проверкой TLS + WebSocket 101 и VLESS + XHTTP. На Mac статус каналов проверяется каждые 20 секунд."
+              "text": "Жёсткие L3 IP-белые списки (ACL) нельзя обойти протоколом до зарубежного VPS напрямую — нужны БС-релеи внутри разрешённых сетей или CDN в вашей подписке. shytokryto выделяет такие узлы (WS / VLESS XHTTP) в 3-й резервный пул «VPN (БС) Авто», проверяет WS-бэкенды пробой TLS + WebSocket 101 и строит каскад БС → VPS (проверка каждые 20 секунд)."
             }
           },
           {
@@ -307,7 +307,7 @@
           <span class="hero-title-phrase" id="hero-phrase" aria-live="polite"><span class="hero-phrase-item is-current">без скачков IP и&nbsp;утечек</span></span>
         </h1>
         <p class="hero-subtitle" data-i18n="heroSubtitle">
-          Хватит выключать VPN ради&nbsp;карт, банков, ChatGPT и&nbsp;Claude: местные сайты, обход белых списков, звонки и&nbsp;игры разделяются сами, а&nbsp;ИИ видят один статичный IP. Для&nbsp;macOS, VPS, iOS, Android и&nbsp;роутеров.
+          Хватит выключать VPN ради&nbsp;карт, банков, ChatGPT и&nbsp;Claude: местные сайты, резерв для белых списков&nbsp;(БС), звонки и&nbsp;игры разделяются сами, а&nbsp;ИИ видят один статичный IP. Для&nbsp;macOS, VPS, iOS, Android и&nbsp;роутеров.
         </p>
 
         <div class="hero-ctas">
@@ -471,8 +471,8 @@
               </div>
             </div>
             <div>
-              <h3 class="bento-title" data-i18n="b3Title">Обход белых списков</h3>
-              <p class="bento-text" data-i18n="b3Text">Проверка узлов через TLS + WebSocket 101 и VLESS XHTTP в трехъярусном резерве.</p>
+              <h3 class="bento-title" data-i18n="b3Title">Резерв для белых списков (БС)</h3>
+              <p class="bento-text" data-i18n="b3Text">Выделяет БС-узлы из подписок в 3-й пул: L7-проверка WS 101, VLESS XHTTP и каскад БС → VPS.</p>
             </div>
           </article>
 
@@ -782,8 +782,8 @@
           </details>
 
           <details class="faq-item">
-            <summary><span data-i18n="faq2Q">Как работает обход белых списков и резервирование?</span><span class="faq-plus" aria-hidden="true"></span></summary>
-            <p class="faq-answer" data-i18n="faq2A">Пул «VPN Авто» проверяет узлы по трем уровням: серверы EU (DE, NL, CH), ближний резерв и БС-бэкенды с живой проверкой TLS + WebSocket 101 и VLESS + XHTTP. На Mac статус каналов проверяется каждые 20 секунд.</p>
+            <summary><span data-i18n="faq2Q">Как работает резерв для белых списков (БС) и переключение каналов?</span><span class="faq-plus" aria-hidden="true"></span></summary>
+            <p class="faq-answer" data-i18n="faq2A">Жёсткие L3 IP-белые списки (ACL) нельзя обойти протоколом до зарубежного VPS напрямую — нужны БС-релеи внутри разрешённых сетей или CDN в вашей подписке. shytokryto выделяет такие узлы (WS / VLESS XHTTP) в 3-й резервный пул «VPN (БС) Авто», проверяет WS-бэкенды пробой TLS + WebSocket 101 и строит каскад БС → VPS (проверка каждые 20 секунд).</p>
           </details>
 
           <details class="faq-item">

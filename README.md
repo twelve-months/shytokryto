@@ -37,7 +37,7 @@
 | :--- | :--- |
 | **Режимы и профили** | `Двойной · VPN + VPS`, `Только мой VPS` и `Только VPN` (без личного сервера); независимые профили и multi-Mac изоляция на одном VPS |
 | **Страны `RU / BY / AZ`** | Одновременные направления с тумблерами `Запретить DIRECT`, защита выходного IP VPS и чистые мульти-GeoIP базы без IP-чекеров |
-| **Обход БС, звонки и игры** | Автовыбор `EU → Резерв → БС` (`WS 101` / `VLESS XHTTP`), 1-хоп пул `Звонки Авто`, игры в Real-IP выше `QUIC REJECT` и 3-ярусный DoH |
+| **Резерв БС, звонки и игры** | 10 протоколов (`VLESS/XHTTP`, `AnyTLS`, `WireGuard/AWG` и др.), 3-ярусный резерв `EU → Резерв → БС` (`WS 101` + `XHTTP`), `Звонки Авто`, Real-IP для игр |
 | **Браузеры и тест утечек** | Политики приватности (`DoH`, геолокация, `WebRTC`), установка `Spoof Timezone` / `WebRTC Leak Prevent` / `uBlock` и локальный тест утечек |
 | **Телефоны, ТВ и роутеры** | QR-подписки и офлайн-архивы `.zip`/`.yaml`/`.json` для **RabbitHole**, **Clash Mi**, **sing-box**, **OpenWrt** и **Keenetic** |
 | **Приватность и защита** | Ноль телеметрии и облачных аккаунтов, `SecretsVault` (`AES-256-GCM` + **Touch ID**), `No-Logs` на VPS, `pf` Kill Switch и пауза для Captive Wi‑Fi |
@@ -46,7 +46,7 @@
 <summary>Подробности архитектуры, пулов и защиты</summary>
 
 - **Режимы и мультипрофили:** режим `Только VPN` полностью вырезает ключи и домены VPS; при синхронизации нескольких Mac на один VPS каждый компьютер пишет в свой `/etc/shytokryto/profiles/<instanceId>__<profileId>.json`, не затирая чужие профили.
-- **Отказоустойчивость (`20` с guard):** пулы `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (живая проверка `TLS + WS 101` и `VLESS + XHTTP`) и 4-ярусный fallback `VPS`, плюс `Жёсткая защита IP моего VPS · антифрод` (`strictVpsIpLock`).
+- **Отказоустойчивость (`20` с guard):** 10 поддерживаемых протоколов (`VLESS` вкл. `XHTTP`, `Trojan`, `Hysteria2`, `TUIC`, `Shadowsocks`, `VMess`, `AnyTLS`, `WireGuard` / `AmneziaWG` в `mihomo`, `SOCKS5`, `HTTP`), пулы `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (выделение БС-узлов из подписок с живой L7-проверкой `TLS + WS 101` и поддержкой `VLESS + XHTTP`) и 4-ярусный fallback `VPS`, плюс `Жёсткая защита IP моего VPS · антифрод` (`strictVpsIpLock`).
 - **Звонки и браузерный WebRTC:** отдельный 1-хоп пул **`Звонки Авто`** для Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Figma, Miro, Teams и Webex; эфемерные WebRTC UDP-порты защищены от перехвата, а `UDP/443 QUIC` выборочно пропускается только для лёгкого control/Real-Time трафика.
 - **Игры, торренты и DNS:** 8 пресетов игр (`Steam`, `Roblox`, `MLBB`, `Riot Games`, `Epic Games`, `Battle.net`, `EA`, `Supercell`) держатся в **Real-IP DNS** мимо `Fake-IP`, а боевые UDP/TCP-порты подняты выше `QUIC REJECT` и `STUN`; **`🧲 Торренты`** блокирует BitTorrent/DHT/eMule, DNS идёт по 3-ярусному pinned DoH (**Control D** → **RethinkDNS** → резерв **БС**, IPv6 отключён), а `ru-blocked-ip` (`runetfreedom`) + мульти-GeoIP тянутся с fallback через `cdn.jsdelivr.net`.
 - **Клиенты и безопасность:** на мобильном Clash Mi отключён неаутентифицированный `mixed-port: 7890`, локальный Clash API защищён 256-битным Bearer-токеном и CORS, а Kill Switch `pf` (`com.apple/shytokryto`) полностью режет утечки при падении туннеля и оставляет 5-минутную паузу для Wi‑Fi в отелях.
@@ -170,7 +170,7 @@ ssh root@203.0.113.10 'chmod +x /root/setup-vps.sh && /root/setup-vps.sh'
 | `macos/daemons/` | Системные службы `LaunchDaemon` (`shytokryto-cored.sh`, `shytokryto-killswitch.sh`, правила `pf`) |
 | `cli/` | Управляющий CLI `shytokryto.py`, локальный MCP-сервер `shytokryto_mcp.py`, движок `apply.py`, диагностика `diag.py`, синхронизатор баз `rules_sync.py` и `_common.py` |
 | `vps/` | Установщик `setup-vps.sh`, генератор клиентских конфигов `shytokryto-subgen.py`, общие хелперы `vps_ops.py` |
-| `tests/` (`8` наборов) | Статические и док-гейты, матрица маршрутизации 3×3×3, парсеры 6 протоколов, sandbox CLI/демонов, тесты онбординга/поиска и хаос-тест фейловера |
+| `tests/` (`8` наборов) | Статические и док-гейты, матрица маршрутизации 3×3×3, парсеры 10 протоколов (вкл. `AnyTLS`, `WireGuard`/`AWG`, `SOCKS5`, `HTTP`), sandbox CLI/демонов, тесты онбординга/поиска и хаос-тест фейловера |
 | `docs/` и `docs/en/` (`00..12.md`) | Двуязычная встроенная «Справка» (сценарии, телефоны, роутеры, DNS/антифрод, CLI/MCP и сравнение решений) |
 | `scripts/` | `install.sh`, `doctor.sh`, `build.py` (сборка, `--secrets-only`, `--check`, `--screenshots`, `--dmg`), `build_site.py` |
 | `Casks/shytokryto.rb`, `.github/workflows/ci.yml` | Формула Homebrew Cask и автопроверки GitHub Actions (Linux + macOS) |
