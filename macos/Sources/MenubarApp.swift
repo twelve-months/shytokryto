@@ -1098,9 +1098,23 @@ final class AppState: ObservableObject {
             title: title,
             stage: stage,
             icon: "arrow.down.circle.fill",
-            timeout: 180.0
+            timeout: 420.0
         )
-        taskRunner.runBackgroundCommand(title: title, shellCommand: cmd) { [weak self] rc in
+        taskRunner.runBackgroundCommand(
+            title: title,
+            shellCommand: cmd,
+            onOutputLine: { [weak self] line in
+                guard let self = self else { return }
+                self.extendEngineLock(lockId, timeout: 300.0)
+                let clean = line
+                    .replacingOccurrences(of: "\u{001B}\\[[0-9;]*[A-Za-z]", with: "", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let prefixes = ["[0/", "[1/", "[2/", "[3/", "[4/", "[OK]", "[ERR]", "==>", "Already downloaded:", "Downloading", "Pouring", "Fetching", "Error:"]
+                if prefixes.contains(where: { clean.hasPrefix($0) }) {
+                    self.updateEngineStage(lockId, String(clean.prefix(140)))
+                }
+            }
+        ) { [weak self] rc in
             guard let self = self else {
                 completion?(false)
                 return

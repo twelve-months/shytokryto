@@ -23,6 +23,7 @@ import re
 import secrets
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -3132,6 +3133,14 @@ def _is_brew_managed(brew, token, is_cask=False):
     return subprocess.run(cmd, env=_brew_env(auto_update=False), capture_output=True).returncode == 0
 
 
+def _dep_log(msg, err=False):
+    stream = sys.stderr if err else sys.stdout
+    try:
+        print(msg, file=stream, flush=True)
+    except (BrokenPipeError, OSError):
+        pass
+
+
 def _install_dep_from_github(token, was_installed=False):
     if _IS_SANDBOXED:
         return False
@@ -3151,19 +3160,19 @@ def _install_dep_from_github(token, was_installed=False):
     hdrs = {"Accept": "application/vnd.github+json", "User-Agent": f"shytokryto/{CLI_VERSION}"}
     if gh_tok:
         hdrs["Authorization"] = f"Bearer {gh_tok}"
-    print(f"[1/4] {tr(f'Запрашиваю релиз {token} на GitHub ({repo})...', f'Fetching latest {token} release from GitHub ({repo})...')}")
+    _dep_log(f"[1/4] {tr(f'Запрашиваю релиз {token} на GitHub ({repo})...', f'Fetching latest {token} release from GitHub ({repo})...')}")
     try:
         with urllib.request.urlopen(urllib.request.Request(api_url, headers=hdrs), timeout=20) as resp:
             rel = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
-        print(f"{err_tag()} {tr(f'Не удалось получить релиз {token}: {exc}', f'Failed to fetch {token} release: {exc}')}", file=sys.stderr)
+        _dep_log(f"{err_tag()} {tr(f'Не удалось получить релиз {token}: {exc}', f'Failed to fetch {token} release: {exc}')}", err=True)
         return False
 
     tag = str(rel.get("tag_name") or "").strip()
     arch = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "amd64"
     asset = _select_github_release_asset(token, rel.get("assets") or [], arch, tag)
     if not asset or not asset.get("browser_download_url"):
-        print(f"{err_tag()} {tr(f'Не найден подходящий файл релиза для {token} ({arch}).', f'No matching release asset found for {token} ({arch}).')}", file=sys.stderr)
+        _dep_log(f"{err_tag()} {tr(f'Не найден подходящий файл релиза для {token} ({arch}).', f'No matching release asset found for {token} ({arch}).')}", err=True)
         return False
 
     apply_script = resolve_apply_script()
@@ -3176,16 +3185,16 @@ def _install_dep_from_github(token, was_installed=False):
         dl_hdrs = {"Accept": "application/octet-stream", "User-Agent": f"shytokryto/{CLI_VERSION}"}
         if gh_tok:
             dl_hdrs["Authorization"] = f"Bearer {gh_tok}"
-        print(f"[2/4] {tr(f'Скачиваю {asset_name} через защищённый канал...', f'Downloading {asset_name}...')}")
+        _dep_log(f"[2/4] {tr(f'Скачиваю {asset_name} через защищённый канал...', f'Downloading {asset_name}...')}")
         try:
             with urllib.request.urlopen(urllib.request.Request(dl_url, headers=dl_hdrs), timeout=120) as resp:
                 dl_p.write_bytes(resp.read())
         except Exception as exc:
-            print(f"{err_tag()} {tr(f'Ошибка загрузки {token}: {exc}', f'Download failed for {token}: {exc}')}", file=sys.stderr)
+            _dep_log(f"{err_tag()} {tr(f'Ошибка загрузки {token}: {exc}', f'Download failed for {token}: {exc}')}", err=True)
             return False
 
         if not _verify_sha256_digest(dl_p, asset.get("digest")):
-            print(f"{err_tag()} {tr(f'Контрольная сумма SHA-256 для {token} не совпала — установка отменена.', f'SHA-256 verification failed for {token} — aborted.')}", file=sys.stderr)
+            _dep_log(f"{err_tag()} {tr(f'Контрольная сумма SHA-256 для {token} не совпала — установка отменена.', f'SHA-256 verification failed for {token} — aborted.')}", err=True)
             return False
 
         if token in ("mihomo", "sing-box"):
@@ -3202,26 +3211,26 @@ def _install_dep_from_github(token, was_installed=False):
                                 found_member = m
                                 break
                         if not found_member:
-                            print(f"{err_tag()} {tr('В архиве sing-box не найден бинарник.', 'sing-box binary not found inside archive.')}", file=sys.stderr)
+                            _dep_log(f"{err_tag()} {tr('В архиве sing-box не найден бинарник.', 'sing-box binary not found inside archive.')}", err=True)
                             return False
                         fobj = tf.extractfile(found_member)
                         if fobj is None:
                             return False
                         tmp_bin.write_bytes(fobj.read())
             except Exception as exc:
-                print(f"{err_tag()} {tr(f'Не удалось распаковать {token}: {exc}', f'Failed to unpack {token}: {exc}')}", file=sys.stderr)
+                _dep_log(f"{err_tag()} {tr(f'Не удалось распаковать {token}: {exc}', f'Failed to unpack {token}: {exc}')}", err=True)
                 return False
 
             os.chmod(tmp_bin, 0o755)
             subprocess.run(["xattr", "-cr", str(tmp_bin)], capture_output=True)
             v_arg = "version" if token == "sing-box" else "-v"
             if subprocess.run([str(tmp_bin), v_arg], capture_output=True).returncode != 0:
-                print(f"{err_tag()} {tr(f'Проверка скачанного бинарника {token} не прошла.', f'Downloaded {token} binary self-check failed.')}", file=sys.stderr)
+                _dep_log(f"{err_tag()} {tr(f'Проверка скачанного бинарника {token} не прошла.', f'Downloaded {token} binary self-check failed.')}", err=True)
                 return False
 
             dst_dir = pathlib.Path("/usr/local/bin")
             dst_bin = dst_dir / token
-            print(f"[3/4] {tr(f'Устанавливаю {token} в {dst_bin}...', f'Installing {token} to {dst_bin}...')}")
+            _dep_log(f"[3/4] {tr(f'Устанавливаю {token} в {dst_bin}...', f'Installing {token} to {dst_bin}...')}")
             if dst_dir.is_dir() and os.access(dst_dir, os.W_OK) and (not dst_bin.exists() or os.access(dst_bin, os.W_OK)):
                 stage = dst_dir / f".{token}.{os.getpid()}.tmp"
                 shutil.copy2(tmp_bin, stage)
@@ -3230,13 +3239,19 @@ def _install_dep_from_github(token, was_installed=False):
             else:
                 inst_cmd = f"mkdir -p /usr/local/bin && install -m 755 -o root -g wheel {shlex.quote(str(tmp_bin))} {shlex.quote(str(dst_bin))}"
                 if not _run_admin_shell(inst_cmd):
-                    print(f"{err_tag()} {tr(f'Не удалось установить {token} в {dst_bin}.', f'Failed to install {token} to {dst_bin}.')}", file=sys.stderr)
+                    _dep_log(f"{err_tag()} {tr(f'Не удалось установить {token} в {dst_bin}.', f'Failed to install {token} to {dst_bin}.')}", err=True)
                     return False
 
             ver = ver_fn() or tag.lstrip("vV")
-            if was_installed and apply_script.exists():
-                subprocess.run([sys.executable, str(apply_script), "--force-restart"], env=sub_env(), check=False)
-            print(f"[4/4] [OK] {token} -> v{ver}")
+            active_engine = str(load_config_state().get("coreEngine") or "mihomo").strip().lower()
+            if was_installed:
+                if token == active_engine and apply_script.exists():
+                    subprocess.run([sys.executable, str(apply_script), "--force-restart"], env=sub_env(), check=False)
+                elif token != active_engine:
+                    _dep_log(
+                        f"[3/4] {tr(f'Ядро {active_engine} активно — перезапуск туннеля не требуется', f'Active engine is {active_engine} — tunnel reload not needed')}"
+                    )
+            _dep_log(f"[4/4] [OK] {token} -> v{ver}")
             post_app_notification()
             return True
 
@@ -3245,17 +3260,17 @@ def _install_dep_from_github(token, was_installed=False):
         mnt_p.mkdir(parents=True, exist_ok=True)
         att = subprocess.run(["/usr/bin/hdiutil", "attach", str(dl_p), "-mountpoint", str(mnt_p), "-nobrowse", "-readonly", "-quiet"], capture_output=True)
         if att.returncode != 0:
-            print(f"{err_tag()} {tr('Не удалось открыть образ LuLu DMG.', 'Failed to mount LuLu DMG.')}", file=sys.stderr)
+            _dep_log(f"{err_tag()} {tr('Не удалось открыть образ LuLu DMG.', 'Failed to mount LuLu DMG.')}", err=True)
             return False
         try:
             src_app = mnt_p / "LuLu.app"
             if not src_app.exists():
                 src_app = next(mnt_p.rglob("LuLu.app"), src_app)
             if not src_app.exists():
-                print(f"{err_tag()} {tr('В образе не найден LuLu.app.', 'LuLu.app not found inside DMG.')}", file=sys.stderr)
+                _dep_log(f"{err_tag()} {tr('В образе не найден LuLu.app.', 'LuLu.app not found inside DMG.')}", err=True)
                 return False
             dst_app = pathlib.Path("/Applications/LuLu.app")
-            print(f"[3/4] {tr('Устанавливаю LuLu.app в /Applications...', 'Installing LuLu.app to /Applications...')}")
+            _dep_log(f"[3/4] {tr('Устанавливаю LuLu.app в /Applications...', 'Installing LuLu.app to /Applications...')}")
             apps_dir = pathlib.Path("/Applications")
             if os.access(apps_dir, os.W_OK) and (not dst_app.exists() or os.access(dst_app, os.W_OK)):
                 if dst_app.exists():
@@ -3269,7 +3284,7 @@ def _install_dep_from_github(token, was_installed=False):
                     f"xattr -cr {shlex.quote(str(dst_app))}"
                 )
                 if not _run_admin_shell(cp_cmd):
-                    print(f"{err_tag()} {tr('Не удалось скопировать LuLu.app в /Applications.', 'Failed to copy LuLu.app to /Applications.')}", file=sys.stderr)
+                    _dep_log(f"{err_tag()} {tr('Не удалось скопировать LuLu.app в /Applications.', 'Failed to copy LuLu.app to /Applications.')}", err=True)
                     return False
         finally:
             det = subprocess.run(["/usr/bin/hdiutil", "detach", str(mnt_p), "-quiet"], capture_output=True)
@@ -3278,7 +3293,7 @@ def _install_dep_from_github(token, was_installed=False):
 
         subprocess.run(["open", "-a", "LuLu"], check=False)
         ver = _read_app_version("LuLu.app") or tag.lstrip("vV")
-        print(f"[4/4] [OK] LuLu -> v{ver}")
+        _dep_log(f"[4/4] [OK] LuLu -> v{ver}")
         post_app_notification()
         return True
 
@@ -3302,7 +3317,7 @@ def _update_single_dep(token, brew_state=None):
         cur_v = ver_fn()
         lat_v, _ = _fetch_brew_latest(token, repo) if _find_bin("brew") else _fetch_github_latest(repo)
         if cur_v and lat_v and _parse_ver_tuple(cur_v) >= _parse_ver_tuple(lat_v):
-            print(f"[OK] {token} v{cur_v} — " + tr("уже актуален (проверено повторно, перезапуск не требуется)", "already up to date (re-checked, no restart needed)"))
+            _dep_log(f"[OK] {token} v{cur_v} — " + tr("уже актуален (проверено повторно, перезапуск не требуется)", "already up to date (re-checked, no restart needed)"))
             return True
 
     brew = shutil.which("brew") or next(
@@ -3316,23 +3331,23 @@ def _update_single_dep(token, brew_state=None):
     if brew_state is None:
         brew_state = {"refreshed": False}
     if not brew_state.get("refreshed"):
-        print(f"[0/4] {tr('Обновляю индекс пакетов Homebrew...', 'Refreshing Homebrew package index...')}")
+        _dep_log(f"[0/4] {tr('Обновляю индекс пакетов Homebrew...', 'Refreshing Homebrew package index...')}")
         subprocess.run([brew, "update"], env=_brew_env(auto_update=True), check=False)
         brew_state["refreshed"] = True
 
-    brew_avail = _read_brew_available_version(brew, token, _brew_env(auto_update=True), is_cask=is_cask)
+    brew_avail = _read_brew_available_version(brew, token, _brew_env(auto_update=False), is_cask=is_cask)
     if cur_v and brew_avail and _parse_ver_tuple(brew_avail) <= _parse_ver_tuple(cur_v):
         if lat_v and _parse_ver_tuple(lat_v) > _parse_ver_tuple(cur_v):
-            print(
+            _dep_log(
                 f"{err_tag()} "
                 + tr(
                     f"В Homebrew пока доступна только {token} v{brew_avail} (v{lat_v} ещё не собрана).",
                     f"Homebrew only has {token} v{brew_avail} so far (v{lat_v} bottle/cask not yet published).",
                 ),
-                file=sys.stderr,
+                err=True,
             )
             return False
-        print(f"[OK] {token} v{cur_v} — " + tr("уже актуален (проверено повторно, перезапуск не требуется)", "already up to date (re-checked, no restart needed)"))
+        _dep_log(f"[OK] {token} v{cur_v} — " + tr("уже актуален (проверено повторно, перезапуск не требуется)", "already up to date (re-checked, no restart needed)"))
         return True
 
     env_op = _brew_env(auto_update=False)
@@ -3344,15 +3359,15 @@ def _update_single_dep(token, brew_state=None):
             if cur_v
             else tr(f"Скачиваю {token} через Homebrew...", f"Downloading {token} via Homebrew...")
         )
-        print(f"[1/4] {step_msg}")
+        _dep_log(f"[1/4] {step_msg}")
         r_fetch = subprocess.run([brew, "fetch", token], env=env_op)
         if r_fetch.returncode != 0:
             if not cur_v:
                 return _install_dep_from_github(token, was_installed=False)
-            print(f"{err_tag()} {tr(f'Не удалось скачать {token} — обновление отменено.', f'Failed to fetch {token} — update aborted.')}", file=sys.stderr)
+            _dep_log(f"{err_tag()} {tr(f'Не удалось скачать {token} — обновление отменено.', f'Failed to fetch {token} — update aborted.')}", err=True)
             return False
         if cur_v:
-            print(f"[2/4] {tr(f'Обновляю {token} из локального кэша Homebrew...', f'Upgrading {token} from local Homebrew cache...')}")
+            _dep_log(f"[2/4] {tr(f'Обновляю {token} из локального кэша Homebrew...', f'Upgrading {token} from local Homebrew cache...')}")
             subprocess.run([brew, "unpin", token], env=env_op, capture_output=True)
             try:
                 r_upg = subprocess.run([brew, "upgrade", token], env=env_op)
@@ -3361,7 +3376,7 @@ def _update_single_dep(token, brew_state=None):
             finally:
                 subprocess.run([brew, "pin", token], env=env_op, capture_output=True)
         else:
-            print(f"[2/4] {tr(f'Устанавливаю {token} через Homebrew...', f'Installing {token} via Homebrew...')}")
+            _dep_log(f"[2/4] {tr(f'Устанавливаю {token} через Homebrew...', f'Installing {token} via Homebrew...')}")
             r_inst = subprocess.run([brew, "install", token], env=env_op)
             subprocess.run([brew, "pin", token], env=env_op, capture_output=True)
             if r_inst.returncode != 0 and not (_read_singbox_version() if token == "sing-box" else _read_mihomo_version()):
@@ -3371,37 +3386,44 @@ def _update_single_dep(token, brew_state=None):
             if not cur_v:
                 return _install_dep_from_github(token, was_installed=False)
             target_lbl = brew_avail or lat_v or "newer"
-            print(
+            _dep_log(
                 f"{err_tag()} "
                 + tr(
                     f"{token} остался на v{ver} вместо v{target_lbl}.",
                     f"{token} remained on v{ver} instead of upgrading to v{target_lbl}.",
                 ),
-                file=sys.stderr,
+                err=True,
             )
             return False
-        print(f"[3/4] {tr('Проверяю конфиги и мягко перезапускаю службу ядра...', 'Validating profiles & reloading core daemon...')}")
-        if cur_v and apply_script.exists():
+        active_engine = str(load_config_state().get("coreEngine") or "mihomo").strip().lower()
+        if cur_v and token == active_engine and apply_script.exists():
+            _dep_log(f"[3/4] {tr('Проверяю конфиги и мягко перезапускаю службу ядра...', 'Validating profiles & reloading core daemon...')}")
             subprocess.run([sys.executable, str(apply_script), "--force-restart"], env=env_op, check=False)
-        print(f"[4/4] [OK] {token} -> v{ver}")
+        elif cur_v and token != active_engine:
+            _dep_log(
+                f"[3/4] {tr(f'Ядро {active_engine} активно — перезапуск туннеля не требуется', f'Active engine is {active_engine} — tunnel reload not needed')}"
+            )
+        else:
+            _dep_log(f"[3/4] {tr('Установка завершена', 'Installation verified')}")
+        _dep_log(f"[4/4] [OK] {token} -> v{ver}")
         post_app_notification()
         return True
 
     if token == "lulu":
-        print(f"[1/3] {tr('Скачиваю пакет LuLu заранее через защищённый туннель...', 'Pre-fetching LuLu package while VPN is active...')}")
+        _dep_log(f"[1/3] {tr('Скачиваю пакет LuLu заранее через защищённый туннель...', 'Pre-fetching LuLu package while VPN is active...')}")
         r_fetch = subprocess.run([brew, "fetch", "--cask", "lulu"], env=env_op)
         if r_fetch.returncode != 0:
             if not cur_v:
                 return _install_dep_from_github(token, was_installed=False)
-            print(f"{err_tag()} {tr('Не удалось скачать lulu — обновление отменено.', 'Failed to fetch lulu — update aborted.')}", file=sys.stderr)
+            _dep_log(f"{err_tag()} {tr('Не удалось скачать lulu — обновление отменено.', 'Failed to fetch lulu — update aborted.')}", err=True)
             return False
         if cur_v:
-            print(f"[2/3] {tr('Обновляю LuLu Firewall...', 'Upgrading LuLu Firewall...')}")
+            _dep_log(f"[2/3] {tr('Обновляю LuLu Firewall...', 'Upgrading LuLu Firewall...')}")
             r_upg = subprocess.run([brew, "upgrade", "--cask", "lulu"], env=env_op)
             if r_upg.returncode != 0:
                 subprocess.run([brew, "reinstall", "--cask", "lulu"], env=env_op)
         else:
-            print(f"[2/3] {tr('Устанавливаю LuLu Firewall...', 'Installing LuLu Firewall...')}")
+            _dep_log(f"[2/3] {tr('Устанавливаю LuLu Firewall...', 'Installing LuLu Firewall...')}")
             r_inst = subprocess.run([brew, "install", "--cask", "lulu"], env=env_op)
             if r_inst.returncode != 0 and not _read_app_version("LuLu.app"):
                 return _install_dep_from_github(token, was_installed=False)
@@ -3410,26 +3432,31 @@ def _update_single_dep(token, brew_state=None):
             if not cur_v:
                 return _install_dep_from_github(token, was_installed=False)
             target_lbl = brew_avail or lat_v or "newer"
-            print(
+            _dep_log(
                 f"{err_tag()} "
                 + tr(
                     f"LuLu осталась на v{ver} вместо v{target_lbl}.",
                     f"LuLu remained on v{ver} instead of upgrading to v{target_lbl}.",
                 ),
-                file=sys.stderr,
+                err=True,
             )
             return False
         for lulu_p in (pathlib.Path("/Applications/LuLu.app"), _REAL_HOME / "Applications/LuLu.app"):
             if lulu_p.exists():
                 subprocess.run(["xattr", "-cr", str(lulu_p)], capture_output=True)
         subprocess.run(["open", "-a", "LuLu"], check=False)
-        print(f"[3/3] [OK] LuLu -> v{ver}")
+        _dep_log(f"[3/3] [OK] LuLu -> v{ver}")
         post_app_notification()
         return True
     return False
 
 
 def cmd_update(args):
+    try:
+        if hasattr(signal, "SIGPIPE"):
+            signal.signal(signal.SIGPIPE, signal.SIG_IGN)
+    except Exception:
+        pass
     if args.target == "all":
         targets = ["app", "sing-box", "mihomo", "lulu", "rules_sync"]
     elif args.target == "deps":

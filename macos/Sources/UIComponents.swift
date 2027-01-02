@@ -1772,7 +1772,7 @@ final class InAppTaskRunner: ObservableObject {
         runStep(at: 0)
     }
 
-    func runBackgroundCommand(title: String, shellCommand: String, onDone: ((Int32) -> Void)? = nil) {
+    func runBackgroundCommand(title: String, shellCommand: String, onOutputLine: ((String) -> Void)? = nil, onDone: ((Int32) -> Void)? = nil) {
         guard !isRunning else { return }
         isRunning = true
         currentTitle = title
@@ -1780,10 +1780,34 @@ final class InAppTaskRunner: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let proc = Process()
             proc.executableURL = URL(fileURLWithPath: "/bin/zsh")
-            proc.arguments = ["-lc", "export PATH=\"$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; " + shellCommand]
+            proc.arguments = ["-lc", "export PYTHONUNBUFFERED=1 PATH=\"$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; " + shellCommand]
             let pipe = Pipe()
             proc.standardOutput = pipe
             proc.standardError = pipe
+            let lineQueue = DispatchQueue(label: "shytokryto.task.lines")
+            var lineBuf = ""
+            let emitChunk: (String, Bool) -> Void = { chunk, flushTail in
+                lineQueue.async {
+                    lineBuf += chunk
+                    let parts = lineBuf.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
+                    if parts.count > 1 {
+                        lineBuf = parts.last ?? ""
+                        for raw in parts.dropLast() {
+                            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !trimmed.isEmpty {
+                                DispatchQueue.main.async { onOutputLine?(trimmed) }
+                            }
+                        }
+                    }
+                    if flushTail {
+                        let tailLine = lineBuf.trimmingCharacters(in: .whitespacesAndNewlines)
+                        lineBuf = ""
+                        if !tailLine.isEmpty {
+                            DispatchQueue.main.async { onOutputLine?(tailLine) }
+                        }
+                    }
+                }
+            }
             pipe.fileHandleForReading.readabilityHandler = { fh in
                 let data = fh.availableData
                 if data.isEmpty {
@@ -1791,6 +1815,7 @@ final class InAppTaskRunner: ObservableObject {
                     return
                 }
                 if let chunk = String(data: data, encoding: .utf8) {
+                    emitChunk(chunk, false)
                     DispatchQueue.main.async {
                         self?.outputLog += chunk
                     }
@@ -1809,9 +1834,12 @@ final class InAppTaskRunner: ObservableObject {
             }
             pipe.fileHandleForReading.readabilityHandler = nil
             let tail = pipe.fileHandleForReading.readDataToEndOfFile()
-            if !tail.isEmpty, let chunk = String(data: tail, encoding: .utf8) {
+            let tailChunk = String(data: tail, encoding: .utf8) ?? ""
+            emitChunk(tailChunk, true)
+            lineQueue.sync {}
+            if !tailChunk.isEmpty {
                 DispatchQueue.main.async {
-                    self?.outputLog += chunk
+                    self?.outputLog += tailChunk
                 }
             }
             DispatchQueue.main.async {
