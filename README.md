@@ -207,10 +207,10 @@ python3 scripts/build.py --dmg            # Сборка подписанног�
 
 Планируемые направления развития (подробный чеклист — в [TODO.md](TODO.md)):
 
-### v0.2.0 · Кроссплатформенный порт (Flutter)
+### v0.2.0 · Кроссплатформенный порт (Flutter + поэтапная унификация на Go)
 
-- **Десктоп Windows 10/11 и Linux на Flutter** *(нативное Swift-приложение на macOS сохраняется; сам Flutter UI разрабатывается и проверяется локально на macOS, Windows и Linux)*: готовые сборки **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`) и **Any Linux** (`.AppImage` `amd64`/`arm64`), единый Python-бэкенд и лёгкий системный сервис на Go (`WFP` / `nftables` Kill Switch, автозапуск, политики браузеров).
-- **Собственный Android-клиент** *(этап 2 после десктопа на той же Flutter-базе)*: Kotlin `VpnService` + ядра `mihomo`/`sing-box` (`.aar`), 1-тап `БС`, маршруты и синхронизация с VPS/Mac.
+- **Десктоп Windows 10/11 и Linux на Flutter** *(нативное Swift-приложение на macOS сохраняется; сам Flutter UI разрабатывается и проверяется локально на macOS, Windows и Linux)*: готовые сборки **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`) и **Any Linux** (`.AppImage` `amd64`/`arm64`), системный сервис на **Go** (`WFP` / `nftables` Kill Switch, автозапуск, политики браузеров) поверх существующего Python-бэкенда на старте.
+- **Унификация бэкенда на Go + собственный Android-клиент** *(этап 2 после десктопа)*: перенос `subgen`/`rules_sync`/`CLI`/`diag`/`MCP` в единый бинарник **Go** (без зависимости от Python на ПК и VPS) и в общий `.aar` (`gomobile` вместе с ядрами `mihomo`/`sing-box`) + Kotlin `VpnService` на той же Flutter-базе (1-тап `БС`, маршруты и автономная работа).
 
 ### v0.3.0 · Новые возможности
 

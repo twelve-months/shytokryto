@@ -207,10 +207,10 @@ python3 scripts/build.py --dmg            # Build signed dist/shytokryto.dmg + S
 
 Planned upcoming milestones (full checklist in [TODO.md](TODO.md)):
 
-### v0.2.0 · Cross-Platform Port (Flutter)
+### v0.2.0 · Cross-Platform Port (Flutter + Staged Go Unification)
 
-- **Windows 10/11 & Linux Desktop on Flutter** *(native Swift app stays on macOS; Flutter UI itself is also testable natively on macOS alongside Windows/Linux)*: ready-to-run **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`), and **Any Linux** (`.AppImage` `amd64`/`arm64`) builds sharing the Python engine plus a lightweight Go system daemon (`WFP` / `nftables` Kill Switch, autostart, browser policies).
-- **Dedicated Android Client** *(Phase 2 right after desktop on the shared Flutter codebase)*: Kotlin `VpnService` + `mihomo`/`sing-box` cores (`.aar`), 1-tap `БС`, routes, and VPS/Mac profile sync.
+- **Windows 10/11 & Linux Desktop on Flutter** *(native Swift app stays on macOS; Flutter UI itself is also testable natively on macOS alongside Windows/Linux)*: ready-to-run **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`), and **Any Linux** (`.AppImage` `amd64`/`arm64`) builds with a native **Go** system daemon (`WFP` / `nftables` Kill Switch, autostart, browser policies) launching initially on the shared Python engine.
+- **Go Backend Unification & Dedicated Android Client** *(Phase 2 right after desktop)*: port `subgen`/`rules_sync`/`CLI`/`diag`/`MCP` into a single zero-dependency **Go** binary across desktop & VPS and a unified `gomobile` `.aar` (alongside `mihomo`/`sing-box` cores) + Kotlin `VpnService` sharing the Flutter UI (1-tap `БС`, routes, offline config generation).
 
 ### v0.3.0 · Feature Expansion
 
