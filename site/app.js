@@ -29,7 +29,7 @@
 
   var activeVersion = (function () {
     var m = document.querySelector('meta[name="shytokryto-version"]');
-    return m && m.content ? m.content.trim() : "0.1.4";
+    return m && m.content ? m.content.trim() : "0.1.5";
   })();
 
   var SLIDES = {

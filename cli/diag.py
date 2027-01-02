@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""shytokryto v0.1.4 infrastructure diagnostics (RU / EN).
+"""shytokryto v0.1.5 infrastructure diagnostics (RU / EN).
 
 Audits 5 infrastructure groups (without per-profile route/game noise):
   1. mac_system  — Mac daemons, core TUN, Kill Switch (pf), LuLu, file & API security, clock skew
@@ -271,7 +271,7 @@ def check_clock_skew():
     )
     for url in date_urls:
         try:
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "shytokryto/0.1.4"})
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "shytokryto/0.1.5"})
             with urllib.request.urlopen(req, timeout=3.5) as resp:
                 dh = resp.headers.get("Date")
         except urllib.error.HTTPError as he:
@@ -1403,7 +1403,7 @@ def check_vps_from_rf(ip, port, ms_unit):
     if not ip:
         return None
     try:
-        req_n = urllib.request.Request("https://check-host.net/nodes/hosts", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
+        req_n = urllib.request.Request("https://check-host.net/nodes/hosts", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.5"})
         with urllib.request.urlopen(req_n, timeout=4.0) as r:
             nodes_map = json.loads(r.read().decode("utf-8")).get("nodes") or {}
         ru_nodes = []
@@ -1416,7 +1416,7 @@ def check_vps_from_rf(ip, port, ms_unit):
             return None
         ru_nodes = ru_nodes[:4]
         qs = urllib.parse.urlencode([("host", f"{ip}:{port}")] + [("node", n) for n, _ in ru_nodes])
-        req_c = urllib.request.Request(f"https://check-host.net/check-tcp?{qs}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
+        req_c = urllib.request.Request(f"https://check-host.net/check-tcp?{qs}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.5"})
         with urllib.request.urlopen(req_c, timeout=4.0) as r:
             rid = json.loads(r.read().decode("utf-8")).get("request_id")
         if not rid:
@@ -1424,7 +1424,7 @@ def check_vps_from_rf(ip, port, ms_unit):
         res_data = {}
         for _ in range(4):
             time.sleep(0.9)
-            req_r = urllib.request.Request(f"https://check-host.net/check-result/{rid}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
+            req_r = urllib.request.Request(f"https://check-host.net/check-result/{rid}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.5"})
             with urllib.request.urlopen(req_r, timeout=4.0) as r:
                 res_data = json.loads(r.read().decode("utf-8")) or {}
             if all(res_data.get(n) is not None for n, _ in ru_nodes):
@@ -1449,7 +1449,7 @@ def check_sni_cert_dns_and_headers(domain, expected_ip):
         f"https://sky.rethinkdns.com/dns-query?name={domain}&type=A",
     ):
         try:
-            req = urllib.request.Request(doh, headers={"Accept": "application/dns-json", "User-Agent": "shytokryto/0.1.4"})
+            req = urllib.request.Request(doh, headers={"Accept": "application/dns-json", "User-Agent": "shytokryto/0.1.5"})
             with urllib.request.urlopen(req, timeout=3.5) as r:
                 ans = json.loads(r.read().decode("utf-8")).get("Answer") or []
                 ips = [str(a.get("data")) for a in ans if a.get("type") == 1 and a.get("data")]
@@ -2843,7 +2843,7 @@ def main():
         "info": (C, t("○ Инфо    ", "○ Info    ")),
     }
     line = "─" * 74
-    _dv = "0.1.4"
+    _dv = "0.1.5"
     for _vp in (_HERE.parent / "VERSION", _HERE / "VERSION", SUPPORT_DIR / "VERSION"):
         if _vp.exists():
             try:

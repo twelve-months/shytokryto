@@ -1,4 +1,4 @@
-# Инструкции для ИИ-ассистента — `shytokryto` (`v0.1.4`)
+# Инструкции для ИИ-ассистента — `shytokryto` (`v0.1.5`)
 
 > **Приватность и секреты (строго):** ключи (`uuid`, `publicKey`/`privateKey`, `shortId`, `hy2Password`, `vpnSubUrl`, `subUrlsById`, `panel3xuiPath`, `panel3xuiUsername`/`Password`, `clashApiSecret`, `githubUpdateToken`, `remoteSingBoxUrl`), реальные IP, домены и домашние пути **никогда** не коммитятся в git, не пишутся в `config_state.json` в открытом виде и не выводятся в ответы или логи.
 > Секреты хранятся в `SecretsVault` (`~/Library/Application Support/shytokryto/secrets.vault`, `AES-256-GCM`, ключ `~/.config/shytokryto/vault.key` `0600`, зеркало `secrets_runtime.json` `0600`). В примерах используй только RFC 5737 (`198.51.100.0/24`, `203.0.113.0/24`), страну `DE` и `example.com`.

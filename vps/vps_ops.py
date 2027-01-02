@@ -213,7 +213,7 @@ def _collect_telemetry(res):
         res["caddyVersion"] = m.group(1) if m else ""
     def _gh_tag(repo):
         try:
-            rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4"})
+            rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.5"})
             with _ur.urlopen(rq, timeout=3.5) as rp:
                 tg = str(_j.loads(rp.read().decode("utf-8", errors="ignore")).get("tag_name") or "")
                 m = _r.search(r"(\d+\.\d+(?:\.\d+)?)", tg)
