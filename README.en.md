@@ -37,7 +37,7 @@
 | :--- | :--- |
 | **Modes & Profiles** | `Dual · VPN + VPS`, `VPS Only`, and `VPN Only` (zero-server mode); independent profiles with multi-Mac VPS isolation |
 | **Countries `RU / BY / AZ`** | Concurrent directions with `Forbid DIRECT` locks, `Strict VPS IP Lock`, and sanitized multi-source GeoIP without IP checkers |
-| **Whitelist (БС), Calls & Games** | Auto-failover `EU → Reserve → БС` (`WS 101` / `VLESS XHTTP`), 1-hop `Звонки Авто`, Real-IP gaming above `QUIC REJECT`, 3-tier DoH |
+| **Whitelist (БС), Calls & Games** | 10 protocols (`VLESS/XHTTP`, `AnyTLS`, `WireGuard/AWG`, etc.), `EU → Reserve → БС` (`WS 101` + `XHTTP`), 1-hop `Звонки Авто`, Real-IP gaming |
 | **Browsers & Leak Test** | One-click privacy policies (`DoH`, geo, `WebRTC`), `Spoof Timezone` / `WebRTC Leak Prevent` / `uBlock` queue, built-in leak test |
 | **Phones, TV & Routers** | QR subscriptions and offline `.zip`/`.yaml`/`.json` bundles for **RabbitHole**, **Clash Mi**, **sing-box**, **OpenWrt**, and **Keenetic** |
 | **Zero Telemetry & Security** | Zero analytics or cloud accounts, `SecretsVault` (`AES-256-GCM` + **Touch ID**), `No-Logs` VPS, `pf` Kill Switch, Captive Wi‑Fi pause |
@@ -46,7 +46,7 @@
 <summary>Technical details: pools, routing & security</summary>
 
 - **Modes & Multi-Mac Sync:** `VPN Only` strips all VPS secrets and domains; multiple Macs sharing one VPS isolate configs under `/etc/shytokryto/profiles/<instanceId>__<profileId>.json` without overwriting each other.
-- **Failover Guard (`20s`):** Selects across `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (live `TLS + WS 101` and `VLESS + XHTTP` probes), and 4-tier `VPS` fallback while enforcing `Strict VPS IP Lock · Anti-Fraud`.
+- **Failover Guard (`20s`):** 10 supported protocols (`VLESS` incl. `XHTTP`, `Trojan`, `Hysteria2`, `TUIC`, `Shadowsocks`, `VMess`, `AnyTLS`, `WireGuard` / `AmneziaWG` in `mihomo`, `SOCKS5`, `HTTP`), `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (isolates subscription `БС` relays with live `TLS + WS 101` probes and `VLESS + XHTTP` support), and 4-tier `VPS` fallback while enforcing `Strict VPS IP Lock · Anti-Fraud`.
 - **Voice & Video WebRTC:** Dedicated 1-hop **`Звонки Авто`** pool for Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Figma, Miro, Teams, and Webex preserves ephemeral WebRTC UDP sockets while limiting browser `UDP/443 QUIC` to lightweight control/real-time traffic.
 - **Gaming, Torrents & DNS:** 8 built-in game presets (`Steam`, `Roblox`, `MLBB`, `Riot Games`, `Epic Games`, `Battle.net`, `EA`, `Supercell`) bypass `Fake-IP` over **Real-IP DNS** with battle UDP/TCP ports placed above `QUIC REJECT` and `STUN`; **`🧲 Торренты`** covers 6 BitTorrent/DHT/eMule layers, pinned DoH runs **Control D** → **RethinkDNS** → **БС** (IPv6 off), and `ru-blocked-ip` (`runetfreedom`) + multi-source GeoIP fall back via `cdn.jsdelivr.net`.
 - **Hardening:** Mobile Clash Mi omits unauthenticated `mixed-port: 7890` against local port probing, local Clash API requires a 256-bit Bearer token + CORS, and `pfctl` (`com.apple/shytokryto`) fails closed on drops with a 5-minute Captive Wi‑Fi pause.
@@ -170,7 +170,7 @@ For **Claude Desktop**, **Claude Code**, **Grok Build**, **Antigravity**, **Code
 | `macos/daemons/` | Root `LaunchDaemon` scripts (`shytokryto-cored.sh`, `shytokryto-killswitch.sh`, `pf` anchor) |
 | `cli/` | CLI controller (`shytokryto.py`), local MCP server (`shytokryto_mcp.py`), config generator (`apply.py`), diagnostics (`diag.py`), `rules_sync.py`, `_common.py` |
 | `vps/` | Provisioner (`setup-vps.sh`), subscription & mobile config generator (`shytokryto-subgen.py`), `vps_ops.py` |
-| `tests/` (`8` suites) | Static/doc gates, 3×3×3 routing matrix, 6-protocol parser tests, sandbox CLI/daemon gates, onboarding/discovery tests & failover chaos stress tests |
+| `tests/` (`8` suites) | Static/doc gates, 3×3×3 routing matrix, 10-protocol parser tests (incl. `AnyTLS`, `WireGuard`/`AWG`, `SOCKS5`, `HTTP`), sandbox CLI/daemon gates, onboarding/discovery tests & failover chaos stress tests |
 | `docs/` & `docs/en/` (`00..12.md`) | Bilingual built-in guides covering scenarios, mobile clients, routers, DoH/anti-fraud, CLI/MCP & comparisons |
 | `scripts/` | `install.sh`, `doctor.sh`, `build.py` (compile, `--secrets-only`, `--check`, `--screenshots`, `--dmg`), `build_site.py` |
 | `Casks/shytokryto.rb`, `.github/workflows/ci.yml` | Homebrew Cask formula and GitHub Actions CI workflows (Linux + macOS) |
