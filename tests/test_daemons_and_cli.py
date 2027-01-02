@@ -576,12 +576,37 @@ def test_direct_install_and_no_mise_regression() -> None:
     assert "category: .killSwitchFreeze" in app_bd_src and "importance: .critical" in app_bd_src, "Kill Switch freeze alert must carry explicit .critical importance"
 
 
+def test_dep_update_reliability_invariants() -> None:
+    cli_src = (ROOT / "cli" / "shytokryto.py").read_text(encoding="utf-8")
+    assert "def _dep_log(" in cli_src, "cli/shytokryto.py missing _dep_log helper"
+    assert "signal.SIGPIPE" in cli_src, "cmd_update must guard against SIGPIPE"
+    assert "_read_brew_available_version(brew, token, _brew_env(auto_update=False), is_cask=is_cask)" in cli_src, (
+        "_update_single_dep must pass auto_update=False after brew update"
+    )
+    single_dep_block = cli_src.split("def _update_single_dep(", 1)[1].split("def cmd_update(", 1)[0]
+    assert "coreEngine" in single_dep_block and "token == active_engine" in single_dep_block, (
+        "_update_single_dep must restart core only when updating the active engine"
+    )
+
+    ui_src = (ROOT / "macos" / "Sources" / "UIComponents.swift").read_text(encoding="utf-8")
+    assert "PYTHONUNBUFFERED=1" in ui_src, "runBackgroundCommand must set PYTHONUNBUFFERED=1"
+    assert "onOutputLine: ((String) -> Void)? = nil" in ui_src, (
+        "runBackgroundCommand must expose onOutputLine callback"
+    )
+
+    menu_src = (ROOT / "macos" / "Sources" / "MenubarApp.swift").read_text(encoding="utf-8")
+    dep_fn_block = menu_src.split("func updateDependencyInApp(", 1)[1].split("func applyConfigStoreToClashMi(", 1)[0]
+    assert "updateEngineStage(lockId" in dep_fn_block, "updateDependencyInApp must update EngineLock stage live"
+    assert "extendEngineLock(lockId" in dep_fn_block, "updateDependencyInApp must extend EngineLock timeout on output"
+
+
 def run_all() -> bool:
     test_common_module_and_sandbox_isolation()
     test_sandboxed_cli_lifecycle()
     test_mcp_stdio_server()
     test_daemon_shell_invariants()
     test_direct_install_and_no_mise_regression()
+    test_dep_update_reliability_invariants()
     print("[OK] CLI sandbox lifecycle, MCP stdio server, _common isolation, and daemon invariants passed")
     return True
 
