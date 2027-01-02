@@ -24,7 +24,8 @@
    - 4 пути:
      - **в одну команду (`curl`):** `curl -fsSL https://raw.githubusercontent.com/twelve-months/shytokryto/main/install.sh | sh` (проверяет macOS 15+ и Python 3.9+, качает Universal DMG `arm64+x86_64`, сверяет `SHA256SUMS`, снимает карантин, ставит `.app`, обёртку `~/.local/bin/shytokryto` и `mihomo`);
      - **Homebrew Cask:** `brew tap twelve-months/shytokryto https://github.com/twelve-months/shytokryto && brew trust twelve-months/shytokryto 2>/dev/null || true && brew install --cask shytokryto` (для ad-hoc может понадобиться `xattr -cr /Applications/shytokryto.app`);
-     - **из исходников:** `bash scripts/install.sh --with-deps --no-ks` (`mihomo`, `sing-box`, `LuLu` через `brew` или GitHub Releases SHA-256; опционально `mise run bootstrap`).
+     - **из исходников:** `bash scripts/install.sh --with-deps --no-ks` (`mihomo`, `sing-box`, `LuLu` через `brew` или GitHub Releases SHA-256; опционально `mise run bootstrap`);
+     - **Universal DMG вручную:** скачать [последний релиз](https://github.com/twelve-months/shytokryto/releases/latest) (`arm64 + x86_64`), сверить `SHA256SUMS`, перенести `.app` в `/Applications` и при необходимости снять карантин (`xattr -cr /Applications/shytokryto.app`).
 4. **SSH, VPS, подписки, базы и переезд:**
    - При отсутствии ключа создай `ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519` (`-o BatchMode=yes -o IdentityAgent=none -o IdentitiesOnly=yes`). Если сервер ждёт пароль — дай команду `ssh-copy-id -i ~/.ssh/id_ed25519.pub [-p <PORT>] root@<VPS_IP>`.
    - Для `Self-SNI` проверь `dig +short A <DOMAIN>`, залей `vps/setup-vps.sh vps/shytokryto-subgen.py vps/vps_ops.py cli/_common.py cli/rules_sync.py` в `/root/` и запусти `/root/setup-vps.sh [--domain <DOMAIN>] [--ssh-port <PORT>]`.
@@ -78,3 +79,4 @@
 - UI и документация ведутся строго на **RU (по умолчанию)** и **EN**.
 - При ответах про мобильных/роутерных клиентов, DNS/SNI, провайдеров, диагностику или CLI/MCP всегда сверяйся со «Справкой» ([docs/](docs)).
 - Меняя поведение, CLI/MCP, UI или сайт, в том же коммите синхронизируй `docs/`, `docs/en/`, [README.md](README.md), [README.en.md](README.en.md), профильные `*/AGENTS.md`, `ai-prompt-{ru,en}.md` и `site/` (`python3 scripts/build_site.py --sync`).
+- **Редактура пользовательских текстов:** прогоняй правки в `site/`, `README*.md` и `docs/` через три локальных скилла проекта в `.agents/skills/` (`humanizer-ru-en`, `stop-slop`, `antislop-copywriting`) без установки в глобальные каталоги — убирай канцелярит, AI-штампы и декоративные тире-паузы, сохраняя все факты без выдумок.

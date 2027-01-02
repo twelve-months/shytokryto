@@ -12,11 +12,11 @@ Beyond `shytokryto.app`, you can inspect, configure, diagnose, and automate ever
 
 | Command | Usage & Purpose |
 | :--- | :--- |
-| `status` | `shytokryto status [--no-ip] [--json]` — inspect active core, `utun`, Kill Switch, `LuLu Firewall`, `thirdPartyVpn`, active profile, routes & settings |
+| `status` | `shytokryto status [--no-ip] [--json]` — inspect active core, `utun`, Kill Switch, `LuLu Firewall`, `thirdPartyVpn`, skipped-node counters (`skippedNodes` / `engineSkipped`), active profile, routes & settings |
 | `on` | `shytokryto on` — start the local routing core and arm `pf` Kill Switch |
 | `off` | `shytokryto off [--all]` — stop tunnel (`--all` also disarms Kill Switch for pure `DIRECT`) |
 | `reconnect` | `shytokryto reconnect` — restart active core and clear stale sockets |
-| `apply` | `shytokryto apply` — rebuild `mihomo`/`sing-box` configs and apply cleanly (use `shytokryto sub refresh` to refresh subscriptions) |
+| `apply` | `shytokryto apply` — rebuild `mihomo`/`sing-box` configs and apply (use `shytokryto sub refresh` to refresh subscriptions) |
 | `engine` | `shytokryto engine [mihomo\|sing-box] [--json]` — inspect or switch macOS routing core in one command |
 | `ks` | `shytokryto ks <on\|off\|status>` — arm, disarm, or inspect strict `pf` Kill Switch |
 | `captive` | `shytokryto captive <on\|off\|status> [--json]` — 5-minute pause for hotel/airport captive Wi‑Fi portals |
@@ -41,7 +41,7 @@ Beyond `shytokryto.app`, you can inspect, configure, diagnose, and automate ever
 | Command | Usage & Purpose |
 | :--- | :--- |
 | `profile` | `shytokryto profile <list\|use\|create\|rename\|subs\|import\|delete> [--json]` — manage independent profiles and subscription links |
-| `sub` | `shytokryto sub <list\|add\|enable\|disable\|remove\|refresh> [--json]` — manage commercial VPN subscriptions (never prints secret URLs) |
+| `sub` | `shytokryto sub <list\|add\|enable\|disable\|remove\|refresh> [--json]` — manage commercial VPN subscriptions and inspect `skippedNodes` / `skippedReasons` telemetry (never prints secret URLs) |
 | `get` | `shytokryto get [key] [--json]` — read non-secret profile and app settings |
 | `set` | `shytokryto set <key> <value> [--json]` — update settings (`mode`, `directions`, `forbid-direct-ru\|by\|az`, `transport`, `lan-bypass`, `auto-fallback`, `vpn-fallback-vps`, `strict-vps-ip-lock`, `auto-refresh-sub`, `live-ping`, `tab-ping`, `open-on-launch`, `auto-generate-profile-name`, `always-show-qr`, `desktop-notifications`, `in-app-notifications`, `live-ping-interval`, `lang`, `menubar-tint-mode`, `appearance`, `presence`, `rules-sync-hours`) |
 | `migrate` | `shytokryto migrate [--json]` — upgrade config to Schema v2 and seal keys into `SecretsVault` |
@@ -57,12 +57,12 @@ Beyond `shytokryto.app`, you can inspect, configure, diagnose, and automate ever
 | Command | Usage & Purpose |
 | :--- | :--- |
 | `browser` | `shytokryto browser <list\|policy\|webrtc\|ext> [...] [--json]` — configure Chromium/Gecko privacy policies, WebRTC protection & extensions (`tz`, `ub`, `rtc`, `all`) |
-| `diag` | `shytokryto diag [--json] [--fix <id\|all>]` — run full infrastructure diagnostics (incl. SHA-256 daemon & VPS script drift checks) and auto-remediate issues |
+| `diag` | `shytokryto diag [--json] [--fix <id\|all>]` — run full infrastructure diagnostics (incl. SHA-256 daemon/VPS script drift checks & `sub_<id>` / `subs_engine_skipped` skipped-node telemetry) and auto-remediate issues |
 | `updates` | `shytokryto updates [--json]` — check available versions for app, `mihomo`, `sing-box`, and `LuLu` |
 | `update` | `shytokryto update <app\|sing-box\|mihomo\|lulu\|rules_sync\|deps\|all>` — safely upgrade managed components |
 | `backup` | `shytokryto backup <export\|import> <path> [--password <pass>]` — password-protected `AES-256-GCM` full system backup |
 | `reset` | `shytokryto reset [--yes]` — reset local Mac configuration and revoke only this Mac's profiles on VPS |
-| `uninstall` | `shytokryto uninstall [--yes]` — cleanly remove `shytokryto`, daemons, `pf` anchor, and `brew pin` locks (leaves VPS intact) |
+| `uninstall` | `shytokryto uninstall [--yes]` — remove `shytokryto`, daemons, `pf` anchor, and `brew pin` locks from Mac (leaves VPS intact) |
 
 ### AI Agents, Docs & App UI (`3` commands)
 
@@ -76,7 +76,7 @@ Beyond `shytokryto.app`, you can inspect, configure, diagnose, and automate ever
 
 ## Local `stdio` MCP Server (`31` Safe Tools)
 
-Spawned on demand by your AI client over `stdio` JSON-RPC 2.0 and exited cleanly when the session ends (zero idle CPU/RAM). All inputs are strictly validated and any accidental URI/token patterns are redacted automatically.
+Spawned on demand by your AI client over `stdio` JSON-RPC 2.0 and stopped when the session ends (zero idle CPU/RAM). All inputs are validated and any accidental URI/token patterns (across all 12 schemes) are redacted automatically.
 
 ### Safety Boundaries & Zero-Drop Continuity
 
@@ -97,7 +97,7 @@ Spawned on demand by your AI client over `stdio` JSON-RPC 2.0 and exited cleanly
 
 ## Top 6 1-Click AI Clients & Other Model Runners
 
-Register `~/.local/bin/shytokryto` cleanly (preserving sibling entries) in **Settings → CLI, MCP & AI Assistants** or via `shytokryto mcp connect <id>` (aliases `agy` / `gemini` / `gemini-cli` map to `antigravity`, and legacy entries in `~/.gemini/antigravity/mcp_config.json` are pruned automatically):
+Register `~/.local/bin/shytokryto` (preserving sibling entries) in **Settings → CLI, MCP & AI Assistants** or via `shytokryto mcp connect <id>` (aliases `agy` / `gemini` / `gemini-cli` map to `antigravity`, and legacy entries in `~/.gemini/antigravity/mcp_config.json` are pruned automatically):
 
 | AI Client | CLI ID | Configuration File |
 | :--- | :--- | :--- |
