@@ -42,7 +42,7 @@
     ],
     en: [
       ["Routes", "Auto VPN → VPS chains, RU/BY/AZ directions, and latency checks"],
-      ["Setup", "QR subscriptions and offline files for RabbitHole and Clash Mi"],
+      ["Setup", "QR subscriptions and offline bundles for RabbitHole, Clash Mi, and sing-box"],
       ["Rules", "Exceptions, countries, blocklists, games, and batch-saved rules"],
       ["Browsers", "Privacy policies, WebRTC protection, and extensions in 1 click"],
       ["Settings", "Appearance, menu bar tint, QR privacy, Touch ID, and autostart"]
@@ -84,170 +84,170 @@
       items: {
         amn: {
           name: "Amnezia (свой VPS)",
-          shortAltText: "Если нужен один личный VPS по 1-хоп схеме (AmneziaWG / XRay) без транзитной подписки, 3-ярусного БС, слоёв звонков/игр и нескольких профилей.",
-          shortShyText: "Если требуется 2-хоп цепь VPN → VPS со статичным IP, автопроверка БС и синхронизация правил на Mac, телефоны и роутеры.",
+          shortAltText: "Подходит для одного личного сервера по 1-хоп схеме (AmneziaWG / Xray) без транзитных подписок, 3-ярусного БС и отдельных слоёв звонков или игр.",
+          shortShyText: "Когда нужна 2-хоп цепь VPN → VPS со статичным IP, автопроверка БС (включая ShadowTLS и Mieru) и синхронизация правил на Mac, телефоны и роутеры.",
           whenAlt: [
-            "Нужен быстрый 1-хоп клиент AmneziaWG / XRay под свой один сервер",
-            "Не требуется цепочка VPN → VPS для банков и ИИ-аккаунтов",
-            "Достаточно базовых списков сайтов без слоев VoIP/игр"
+            "Хватает 1-хоп клиента AmneziaWG / Xray для одного своего сервера",
+            "Банки и ИИ-сервисы не требуют прятать IP сервера за цепочкой VPN → VPS",
+            "Устраивают ручные списки сайтов без отдельных слоёв для VoIP и игр"
           ],
           whenShy: [
-            "Нужен статичный IP личного VPS за транзитным VPN + Запретить DIRECT",
-            "Требуется автотест БС (TLS + WS 101 / XHTTP) и пул Звонки Авто",
-            "Нужен экспорт в RabbitHole, Clash Mi, sing-box и OpenWrt"
+            "Нужен статичный IP личного VPS за транзитным VPN с тумблером Запретить DIRECT",
+            "Важен автотест БС (TLS + WS 101 / XHTTP) и 1-хоп пул Звонки Авто",
+            "Нужен экспорт по QR и архивами для RabbitHole, Clash Mi, sing-box и OpenWrt"
           ],
           rows: [
-            [["shy", "Связка VPN + VPS, только VPS или только VPN"], ["ok", "Быстрое развёртывание одного своего VPS (AmneziaWG / XRay)"]],
-            [["shy", "Одновременные RU / BY / AZ и запрет DIRECT"], ["mid", "Ручные списки раздельного туннелирования"]],
-            [["shy", "Статичный IP VPS скрыт за транзитным VPN"], ["mid", "Один IP сервера напрямую от провайдера"]],
-            [["shy", "L7-проверка WS 101, VLESS XHTTP и каскад БС → VPS"], ["no", "Без выделенного 3-ярусного пула под БС-узлы"]],
-            [["shy", "1-хоп Звонки Авто + игры в Real-IP DNS"], ["no", "Нет отдельного слоя VoIP и игр"]],
-            [["shy", "QR и архивы под RabbitHole, Clash Mi, OpenWrt"], ["mid", "Собственное приложение без профилей Clash/Mihomo"]],
-            [["shy", "pfctl Kill Switch, SecretsVault и Touch ID"], ["mid", "Базовый Kill Switch без шифрованного хранилища связок"]]
+            ["Связка VPN + VPS, только VPS или только VPN", ["ok", "Установка одного личного VPS в 1 клик (AmneziaWG / Xray)"]],
+            ["Одновременные RU / BY / AZ и запрет DIRECT", ["mid", "Ручные списки раздельного туннелирования"]],
+            ["Статичный IP VPS скрыт за транзитным VPN", ["mid", "Один IP сервера виден напрямую от провайдера"]],
+            ["Проба WS 101, VLESS XHTTP и каскад БС → VPS", ["no", "Нет 3-ярусного пула под БС-узлы"]],
+            ["1-хоп Звонки Авто + Звонки (БС) и игры в Real-IP DNS", ["no", "Нет отдельных слоёв для VoIP и игр"]],
+            ["QR и архивы под RabbitHole, Clash Mi, sing-box и OpenWrt", ["mid", "Свой клиент без экспорта профилей Clash или Mihomo"]],
+            ["pfctl Kill Switch, SecretsVault и Touch ID", ["mid", "Базовый Kill Switch без шифрованного хранилища ключей"]]
           ]
         },
         amp: {
           name: "Amnezia Premium",
-          shortAltText: "Если нужна готовая платная подписка в одном приложении без аренды своего VPS, 2-хоп связки и сложной маршрутизации по странам.",
-          shortShyText: "Если нужен бесплатный контроллер (PolyForm Strict), выбор любых 2+ подписок и своего VPS со статичным IP, автотест БС и профили для iOS/Android/OpenWrt.",
+          shortAltText: "Готовая платная подписка в одном приложении без аренды сервера, 2-хоп цепочки и правил по нескольким странам.",
+          shortShyText: "Нужен бесплатный контроллер (PolyForm Strict) с выбором 2+ любых подписок и своего VPS со статичным IP, автотестом БС и экспортом на iOS, Android и OpenWrt.",
           whenAlt: [
-            "Нужна одна готовая подписка внутри фирменного клиента Amnezia",
-            "Не требуются личный VPS, 2-хоп цепь и выбор независимых провайдеров",
-            "Общие серверные IP не вызывают блокировок в банках и ИИ-сервисах"
+            "Устраивает одна платная подписка внутри приложения Amnezia",
+            "Не нужны личный VPS, 2-хоп цепь и независимые провайдеры",
+            "Общие серверные IP не вызывают блокировок в банках и ИИ-аккаунтах"
           ],
           whenShy: [
-            "Бесплатный контроллер с 2+ любыми подписками и статичным IP VPS",
-            "Одновременные RU / BY / AZ с Запретить DIRECT, Звонки Авто и играми в Real-IP",
-            "QR и архивы в RabbitHole, Clash Mi, sing-box, OpenWrt и pfctl Kill Switch"
+            "Бесплатный контроллер с 2+ любыми подписками и статичным IP вашего VPS",
+            "Одновременные RU / BY / AZ с Запретить DIRECT, Звонками Авто и играми в Real-IP",
+            "QR и архивы для RabbitHole, Clash Mi, sing-box, OpenWrt и pfctl Kill Switch"
           ],
           rows: [
-            [["shy", "Бесплатно (личное использование): связка любых подписок и свой VPS"], ["mid", "Платная подписка на провайдера Amnezia"]],
-            [["shy", "Одновременные RU / BY / AZ и запрет DIRECT"], ["mid", "Базовый сплит сайтов без жёстких правил стран"]],
-            [["shy", "Статичный IP своего VPS за транзитным VPN"], ["no", "Общие IP серверов подписки видны антифроду"]],
-            [["shy", "Резервный пул БС по 2+ провайдерам (WS 101 + XHTTP)"], ["mid", "Привязка только к обфускации и узлам Amnezia"]],
-            [["shy", "1-хоп Звонки Авто + игры в Real-IP DNS"], ["no", "Нет отдельного слоя VoIP и игр выше QUIC REJECT"]],
-            [["shy", "QR и архивы под RabbitHole, Clash Mi, sing-box и OpenWrt"], ["no", "Закрыто в приложении Amnezia без Mihomo/OpenWrt"]],
-            [["shy", "Изолированный pfctl Kill Switch и SecretsVault"], ["mid", "Базовый Kill Switch внутри закрытого клиента"]]
+            ["Бесплатно (личное использование): любые подписки и свой VPS", ["mid", "Платная подписка на провайдера Amnezia"]],
+            ["Одновременные RU / BY / AZ и запрет DIRECT", ["mid", "Базовый сплит сайтов без жёстких правил стран"]],
+            ["Статичный IP своего VPS за транзитным VPN", ["no", "Общие IP серверов подписки видны антифроду"]],
+            ["Резерв БС по 2+ провайдерам (12 протоколов, WS 101 и XHTTP)", ["mid", "Привязка к узлам и обфускации самой Amnezia"]],
+            ["1-хоп Звонки Авто + Звонки (БС) и игры в Real-IP DNS", ["no", "Нет слоёв VoIP и игр выше QUIC REJECT"]],
+            ["QR и архивы под RabbitHole, Clash Mi, sing-box и OpenWrt", ["no", "Закрыто внутри клиента Amnezia без Mihomo/OpenWrt"]],
+            ["Изолированный pfctl Kill Switch и SecretsVault", ["mid", "Встроенный Kill Switch внутри закрытого клиента"]]
           ]
         },
         happ: {
           name: "Happ / Hiddify / Karing",
-          shortAltText: "Если у вас одна готовая коммерческая подписка и устраивают правила маршрутизации, которые зашил провайдер.",
-          shortShyText: "Если хотите сами управлять маршрутами RU/BY/AZ, собирать 2-хоп цепь с VPS и защищать систему через pf Kill Switch.",
+          shortAltText: "У вас одна готовая подписка, и правила маршрутизации провайдера полностью устраивают.",
+          shortShyText: "Хотите сами задавать маршруты RU/BY/AZ, собирать 2-хоп цепь с VPS и закрывать утечки через pf Kill Switch.",
           whenAlt: [
-            "Достаточно одного клиента для готовой ссылки от провайдера",
+            "Хватает одного клиента для готовой ссылки от провайдера",
             "Не нужно поднимать личный VPS и 2-хоп антифрод-цепочку",
-            "Не критичны прыжки общего IP при работе в сервисах"
+            "Смена общего IP между узлами не мешает вашим сервисам"
           ],
           whenShy: [
-            "Вы объединяете несколько подписок и свой VPS в одном профиле",
-            "Нужны стабильный IP, Real-IP DNS для игр и отдельный пул звонков",
+            "Объединяете несколько подписок и свой VPS в одном профиле",
+            "Важны постоянный IP, Real-IP DNS для игр и отдельный пул звонков",
             "Нужен системный Kill Switch на pfctl и единый центр на Mac"
           ],
           rows: [
-            [["shy", "Контроллер для Mac, VPS, iOS, Android и роутеров"], ["ok", "Клиентская оболочка для готовых подписок"]],
-            [["shy", "Свои профили с одновременными RU / BY / AZ"], ["mid", "Зависит от правил внешней подписки"]],
-            [["shy", "Статичный IP VPS с блокировкой смены IP"], ["no", "Общие IP подписки меняются между узлами"]],
-            [["shy", "Активный тест WS 101 / XHTTP на своих узлах"], ["mid", "Полагается на список, отданный сервером"]],
-            [["shy", "1-хоп Звонки Авто + игры выше QUIC REJECT"], ["no", "Нет выделенных правил для игр и WebRTC"]],
-            [["shy", "Выдаёт подписки и архивы для разных клиентов"], ["ok", "Работает как конечный клиент на устройстве"]],
-            [["shy", "Изолированный pfctl якорь и SecretsVault AES-256"], ["no", "Без системного Kill Switch macOS и оркестратора VPS"]]
+            ["Контроллер для Mac, VPS, iOS, Android и роутеров", ["ok", "Клиентская оболочка для готовых подписок"]],
+            ["Свои профили с одновременными RU / BY / AZ", ["mid", "Зависит от правил внешней подписки"]],
+            ["Статичный IP VPS с блокировкой смены IP", ["no", "Общие IP подписки меняются между узлами"]],
+            ["Активный тест WS 101 / XHTTP и счётчик пропущенных узлов", ["mid", "Полагается на список, отданный сервером"]],
+            ["1-хоп Звонки Авто + Звонки (БС) и игры выше QUIC REJECT", ["no", "Нет выделенных правил для игр и WebRTC"]],
+            ["Выдаёт подписки и архивы для разных клиентов", ["ok", "Работает как конечный клиент на устройстве"]],
+            ["Изолированный pfctl якорь и SecretsVault AES-256", ["no", "Без системного Kill Switch macOS и оркестратора VPS"]]
           ]
         },
         rcv: {
           name: "RoscomVPN Routing",
-          shortAltText: "Если нужен готовый файл правил или диплинк под Happ/INCY без собственного VPS, 2-хоп цепочки и раздельных политик по странам.",
-          shortShyText: "Если нужны 2-хоп VPN → VPS со статичным IP, раздельные RU/BY/AZ с запретом DIRECT, чистые IP-чекеры, пул звонков и pf Kill Switch.",
+          shortAltText: "Нужен готовый файл правил или диплинк под Happ/INCY без личного VPS, 2-хоп цепочки и раздельных политик по странам.",
+          shortShyText: "Нужна 2-хоп цепь VPN → VPS со статичным IP, раздельные RU/BY/AZ с запретом DIRECT, чистые IP-чекеры, пул звонков и pf Kill Switch.",
           whenAlt: [
-            "Нужен быстрый диплинк с готовыми правилами для Happ или INCY",
-            "Устраивает объединённый DIRECT для РФ/РБ и торрентов",
-            "Не требуется 2-хоп цепочка VPN → VPS и macOS Kill Switch"
+            "Хватает быстрого диплинка с готовыми правилами для Happ или INCY",
+            "Подходит объединённый DIRECT для РФ/РБ и торрентов",
+            "Не нужны 2-хоп цепочка VPN → VPS и macOS Kill Switch"
           ],
           whenShy: [
-            "Нужны раздельные направления RU / BY / AZ и тумблер Запретить DIRECT",
-            "Важно не отправлять IP-чекеры (ipify, 2ip) в RU и держать статичный IP VPS",
-            "Нужны 1-хоп Звонки Авто, Real-IP DNS для игр, SecretsVault и pfctl Kill Switch"
+            "Нужны раздельные RU / BY / AZ и тумблер Запретить DIRECT",
+            "IP-чекеры (ipify, 2ip) не должны уходить в RU мимо туннеля",
+            "Важны 1-хоп Звонки Авто, Real-IP DNS для игр, SecretsVault и pfctl Kill Switch"
           ],
           rows: [
-            [["shy", "Контроллер для Mac, VPS, iOS, Android и роутеров"], ["ok", "Готовые диплинки и рулсеты для Happ, INCY и Mihomo"]],
-            [["shy", "Раздельные RU / BY / AZ и тумблер Запретить DIRECT"], ["mid", "Склеенный direct РФ+РБ, торренты жёстко в DIRECT"]],
-            [["shy", "2-хоп VPN → VPS, IP-чекеры исключены из RU"], ["no", "Без 2-хоп цепочки; ipify и 2ip зашиты в category-ru"]],
-            [["shy", "Живой 3-ярусный тест TLS + WS 101 и XHTTP каждые 20 с"], ["mid", "Отдельный профиль WHITELIST без живого пробинга"]],
-            [["shy", "1-хоп Звонки Авто + игры в Real-IP выше QUIC REJECT"], ["mid", "Есть списки игр, но без пула звонков и Real-IP слоёв"]],
-            [["shy", "QR и офлайн-архивы для RabbitHole, Clash Mi, OpenWrt"], ["ok", "Диплинки routing.help для Happ/INCY и шаблон Mihomo"]],
-            [["shy", "pfctl Kill Switch, SecretsVault AES-256 и 3-ярусный DoH"], ["no", "Только правила; в Mihomo DNS через Яндекс 77.88.8.8"]]
+            ["Контроллер для Mac, VPS, iOS, Android и роутеров", ["ok", "Готовые диплинки и рулсеты для Happ, INCY и Mihomo"]],
+            ["Раздельные RU / BY / AZ и тумблер Запретить DIRECT", ["mid", "Склеенный direct РФ+РБ, торренты жёстко в DIRECT"]],
+            ["2-хоп VPN → VPS, IP-чекеры исключены из RU", ["no", "Без 2-хоп цепочки; ipify и 2ip зашиты в category-ru"]],
+            ["Живой 3-ярусный тест TLS + WS 101 и XHTTP каждые 20 с", ["mid", "Отдельный профиль WHITELIST без живого пробинга"]],
+            ["1-хоп Звонки Авто + Звонки (БС) и игры выше QUIC REJECT", ["mid", "Есть списки игр, но без пула звонков и Real-IP слоёв"]],
+            ["QR и офлайн-архивы для RabbitHole, Clash Mi, sing-box, OpenWrt", ["ok", "Диплинки routing.help для Happ/INCY и шаблон Mihomo"]],
+            ["pfctl Kill Switch, SecretsVault AES-256 и 3-ярусный DoH", ["no", "Только правила; в Mihomo DNS через Яндекс 77.88.8.8"]]
           ]
         },
         zap: {
           name: "zapret / ByeDPI / bypass-rkn-blocks",
-          shortAltText: "Если нужно локально обходить DPI на ПК или роутере без шифрованного туннеля и без скрытия домашнего IP-адреса.",
-          shortShyText: "Если нужен полноценный шифрованный туннель, доступ к сервисам с геоблоком и постоянный IP личного сервера.",
+          shortAltText: "Подходит для локального обхода DPI на ПК или роутере без шифрованного туннеля и скрытия домашнего IP.",
+          shortShyText: "Нужен шифрованный туннель, доступ к заблокированным по гео сервисам и постоянный IP личного сервера.",
           whenAlt: [
-            "Нужен локальный разрез пакетов DPI без смены IP",
-            "Не требуются зарубежные сервисы, банки и ИИ-платформы",
-            "Удобно поддерживать правила под обновления ТСПУ вручную"
+            "Достаточно локальной нарезки пакетов DPI без смены IP",
+            "Не нужны зарубежные банки, ИИ-сервисы и сайты с геоблоком",
+            "Удобно вручную править правила под обновления ТСПУ"
           ],
           whenShy: [
-            "Нужен шифрованный туннель со скрытием IP домашнего провайдера",
-            "Требуется стабильный доступ к ИИ, рабочим и геоблокированным сайтам",
-            "Нужна автоматическая замена каналов и клиенты для iOS / Android"
+            "Нужен шифрованный туннель, скрывающий IP домашнего провайдера",
+            "Требуется постоянный доступ к ИИ и зарубежным рабочим сервисам",
+            "Нужно автопереключение каналов и профили для iOS / Android"
           ],
           rows: [
-            [["shy", "Полный VPN/VPS-контроллер + раздельная маршрутизация"], ["ok", "Локальная фрагментация DPI без туннеля"]],
-            [["shy", "Шифрованный туннель для мира, прямой канал для дома"], ["mid", "Весь трафик идет напрямую без туннеля"]],
-            [["shy", "Внешние сайты видят чистый статичный IP VPS"], ["no", "Домашний IP провайдера виден любому серверу"]],
-            [["shy", "3-ярусный резерв + БС-пул XHTTP / WS"], ["mid", "Чувствителен к смене правил DPI провайдера"]],
-            [["shy", "1-хоп звонки и разделение игровых портов"], ["ok", "Прямой пинг без туннеля на доступных узлах"]],
-            [["shy", "iOS, Android, ТВ, OpenWrt, Keenetic и Mac"], ["mid", "В основном ПК и скрипты на роутерах"]],
-            [["shy", "Защита от утечек pfctl и шифрование ключей"], ["no", "Туннельного шифрования и Kill Switch нет"]]
+            ["VPN/VPS-контроллер + раздельная маршрутизация", ["ok", "Локальная фрагментация DPI без туннеля"]],
+            ["Шифрованный туннель для мира, прямой канал для дома", ["mid", "Весь трафик идёт напрямую без туннеля"]],
+            ["Внешние сайты видят чистый статичный IP VPS", ["no", "Домашний IP провайдера виден любому серверу"]],
+            ["3-ярусный резерв + БС-пул XHTTP / WS", ["mid", "Ломается при смене правил DPI провайдера"]],
+            ["1-хоп звонки и разделение игровых портов", ["ok", "Прямой пинг без туннеля на доступных узлах"]],
+            ["iOS, Android, ТВ, OpenWrt, Keenetic и Mac", ["mid", "В основном ПК и скрипты на роутерах"]],
+            ["Защита от утечек pfctl и шифрование ключей", ["no", "Нет туннельного шифрования и Kill Switch"]]
           ]
         },
         vpn: {
           name: "Обычный коммерческий VPN",
-          shortAltText: "Если нужно изредка зайти на заблокированный сайт с общего узла без тонкой настройки под банки, игры и звонки.",
-          shortShyText: "Если общие IP вызывают капчи и блокировки аккаунтов, а местные сервисы и игры ломаются под общим туннелем.",
+          shortAltText: "Годится для редких заходов на заблокированный сайт с общего узла без правил под банки, игры и звонки.",
+          shortShyText: "Общие IP вызывают капчи и блокировки аккаунтов, а местные сервисы и игры тормозят в общем туннеле.",
           whenAlt: [
             "Не нужно делить трафик по странам, звонкам и играм",
-            "Аккаунты не блокируются из-за сотен соседей на одном IP",
-            "Подходит закрытое клиентское приложение"
+            "Ваши аккаунты не банятся из-за сотен соседей на одном IP",
+            "Устраивает закрытое приложение одного сервиса"
           ],
           whenShy: [
-            "Нужен чистый личный IP без капч и фрода в банках и ИИ",
-            "Важно оставлять RU/BY/AZ сервисы и игры на прямом или быстром пути",
-            "Нужны открытые ядра mihomo / sing-box и свои роутеры"
+            "Банкам и ИИ нужен чистый личный IP без капч и проверок",
+            "Местные сервисы и игры должны идти напрямую или по быстрому пути",
+            "Нужны открытые конфиги mihomo / sing-box и настройка роутеров"
           ],
           rows: [
-            [["shy", "Управление своими подписками и личным VPS"], ["ok", "Готовый сервис без настройки узлов"]],
-            [["shy", "Отдельные маршруты по странам, звонкам, играм, P2P"], ["no", "Весь трафик уходит в общий узел"]],
-            [["shy", "Индивидуальный IP личного VPS + Запретить DIRECT"], ["no", "Массовые общие IP, частые капчи и баны"]],
-            [["shy", "Пул БС-узлов из подписок (WS 101 + XHTTP) каждые 20 с"], ["no", "Без выделенного резервного пула БС"]],
-            [["shy", "Отдельный пул звонков и Real-IP для игр"], ["no", "Местные сервисы и игры тормозят в общем VPN"]],
-            [["shy", "Единые профили для Mac, iOS, Android, ТВ и OpenWrt"], ["mid", "Привязано к лимиту устройств проприетарного клиента"]],
-            [["shy", "Локальные конфиги, pfctl и Touch ID без облачной привязки"], ["mid", "Зависит от закрытого клиента сервиса"]]
+            ["Управление своими подписками и личным VPS", ["ok", "Готовый сервис без настройки узлов"]],
+            ["Отдельные маршруты по странам, звонкам, играм и P2P", ["no", "Весь трафик уходит в общий узел"]],
+            ["Личный IP своего VPS + Запретить DIRECT", ["no", "Массовые общие IP, частые капчи и баны"]],
+            ["Пул БС-узлов (WS 101 + XHTTP) с проверкой каждые 20 с", ["no", "Без выделенного резервного пула БС"]],
+            ["Отдельный пул звонков и Real-IP для игр", ["no", "Местные сервисы и игры тормозят в общем VPN"]],
+            ["Единые профили для Mac, iOS, Android, ТВ и OpenWrt", ["mid", "Ограничено числом слотов закрытого клиента"]],
+            ["Локальные конфиги, pfctl и Touch ID без облачной привязки", ["mid", "Зависит от закрытого клиента сервиса"]]
           ]
         },
         free: {
           name: "Бесплатные конфиги",
-          shortAltText: "Только для разовой проверки без требований к приватности, стабильности в звонках и безопасности данных.",
-          shortShyText: "Для повседневной работы без обрывов, с собственными проверенными узлами, шифрованием ключей и Kill Switch.",
+          shortAltText: "Только для разовой проверки без требований к приватности, качеству звонков и сохранности аккаунтов.",
+          shortShyText: "Для ежедневной работы без обрывов, на проверенных своих узлах, с шифрованием ключей и Kill Switch.",
           whenAlt: [
-            "Задача разовая и без авторизации в личных аккаунтах",
-            "Готовы перебирать падающие списки вручную каждый день",
-            "Не критичны потери пакетов и риск утечек DNS"
+            "Разовая проверка без входа в личные аккаунты",
+            "Не лень перебирать падающие списки вручную каждый день",
+            "Не пугают потери пакетов и утечки DNS"
           ],
           whenShy: [
             "Важна приватность без чужих публичных релеев",
-            "Нужна стабильная связь в рабочих звонках, банках и играх",
-            "Нужен полный аудит правил и защита pf Kill Switch"
+            "Нужна ровная связь в рабочих звонках, банках и играх",
+            "Нужен аудит правил и защита pf Kill Switch"
           ],
           rows: [
-            [["shy", "Контролируемая инфраструктура на своих ключах и VPS"], ["mid", "Публичные релеи неизвестного происхождения"]],
-            [["shy", "Детерминированные правила RU / BY / AZ и категорий"], ["no", "Плоский список без изоляции направлений"]],
-            [["shy", "Личный статичный IP VPS и запрет утечек"], ["no", "Забаненные IP и риск перехвата трафика"]],
-            [["shy", "Стабильный 3-ярусный фоллбек под нагрузкой"], ["no", "Узлы перегружаются и отваливаются днем"]],
-            [["shy", "Без потерь пакетов в Telegram, Zoom и играх"], ["no", "Высокий джиттер и разрывы голосовых каналов"]],
-            [["shy", "Автообновляемые профили по QR и оффлайн-пакеты"], ["no", "Ручное добавление обрывков в клиент"]],
-            [["shy", "SecretsVault AES-256-GCM и строгий pfctl Kill Switch"], ["no", "Нет гарантий безопасности и контроля утечек"]]
+            ["Свои подписки и личный сервер без чужих прокси", ["mid", "Публичные релеи неизвестного происхождения"]],
+            ["Чёткие правила RU / BY / AZ и категорий трафика", ["no", "Плоский список без разделения направлений"]],
+            ["Личный статичный IP VPS и запрет утечек", ["no", "Забаненные IP и риск перехвата трафика"]],
+            ["3-ярусный резерв с проверкой каждые 20 с", ["no", "Узлы перегружаются и отваливаются днём"]],
+            ["Звонки в Telegram/Zoom и игры без лишних скачков пинга", ["no", "Высокий джиттер и разрывы голосовых каналов"]],
+            ["Автообновляемые QR-профили и офлайн-пакеты", ["no", "Ручной перебор и вставка коротких строк в клиент"]],
+            ["SecretsVault AES-256-GCM и строгий pfctl Kill Switch", ["no", "Нет гарантий приватности и защиты от утечек"]]
           ]
         }
       }
@@ -265,170 +265,170 @@
       items: {
         amn: {
           name: "Amnezia (Self-Hosted)",
-          shortAltText: "Best if you want a quick 1-hop personal VPS (AmneziaWG / XRay) without transit chaining, 3-tier БС probing, or multi-layer rules.",
-          shortShyText: "When you need a 2-hop VPN → VPS chain with a static VPS IP, live БС probing, and synced profiles across Mac, phones, and routers.",
+          shortAltText: "Best for a single 1-hop personal VPS (AmneziaWG / Xray) without transit chaining, 3-tier БС probing, or multi-layer rules.",
+          shortShyText: "When you need a 2-hop VPN → VPS chain with a static VPS IP, live БС checks (including ShadowTLS and Mieru), and synced profiles for Mac, phones, and routers.",
           whenAlt: [
-            "You only need a simple 1-hop AmneziaWG / XRay installer for one VPS",
-            "You do not need VPN → VPS masking for banking or AI accounts",
-            "Basic IP/domain routing without VoIP or gaming layers suffices"
+            "A 1-hop AmneziaWG / Xray installer for one VPS covers your needs",
+            "Banking or AI tools do not require hiding your VPS IP behind a transit VPN",
+            "Basic site rules without separate VoIP or gaming layers are enough"
           ],
           whenShy: [
-            "You want a static VPS IP behind a transit VPN + Forbid DIRECT",
-            "You rely on live TLS + WS 101 / XHTTP probing and 1-hop Calls Auto",
+            "You want a static VPS IP behind a transit VPN with Forbid DIRECT",
+            "You rely on live TLS + WS 101 / XHTTP checks and 1-hop Calls Auto",
             "You export configs to RabbitHole, Clash Mi, sing-box, and OpenWrt"
           ],
           rows: [
-            [["shy", "Dual VPN + VPS, VPS Only, or VPN Only per profile"], ["ok", "Fast 1-click setup for one self-hosted VPS (AmneziaWG / XRay)"]],
-            [["shy", "Concurrent RU / BY / AZ with Forbid DIRECT locks"], ["mid", "Manual custom domain and IP exception lists"]],
-            [["shy", "Static VPS IP hidden behind encrypted transit VPN"], ["mid", "Single server IP directly exposed to ISP hop"]],
-            [["shy", "Live TLS + WS 101 probes, VLESS XHTTP & БС → VPS chain"], ["no", "No 3-tier БС failover pool"]],
-            [["shy", "1-hop Calls Auto + Real-IP DNS for gaming"], ["no", "No separate VoIP or Real-IP gaming layers"]],
-            [["shy", "QR and bundles for RabbitHole, Clash Mi, OpenWrt"], ["mid", "Uses its own client app without Clash/Mihomo profiles"]],
-            [["shy", "pfctl Kill Switch, SecretsVault, and Touch ID"], ["mid", "Basic Kill Switch without encrypted credential vault"]]
+            ["Dual VPN + VPS, VPS Only, or VPN Only per profile", ["ok", "1-click setup for one self-hosted VPS (AmneziaWG / Xray)"]],
+            ["Concurrent RU / BY / AZ with Forbid DIRECT locks", ["mid", "Manual domain and IP exception lists"]],
+            ["Static VPS IP hidden behind encrypted transit VPN", ["mid", "Single server IP visible directly to ISP"]],
+            ["Live TLS + WS 101 probes, VLESS XHTTP & БС → VPS chain", ["no", "No 3-tier БС failover pool"]],
+            ["1-hop Calls Auto + Calls (БС) & Real-IP gaming", ["no", "No separate VoIP or Real-IP gaming layers"]],
+            ["QR and bundles for RabbitHole, Clash Mi, sing-box, OpenWrt", ["mid", "Uses its own client app without Clash/Mihomo exports"]],
+            ["pfctl Kill Switch, SecretsVault, and Touch ID", ["mid", "Basic Kill Switch without encrypted credential vault"]]
           ]
         },
         amp: {
           name: "Amnezia Premium",
-          shortAltText: "Useful if you prefer a paid turnkey subscription in one app without your own VPS, 2-hop anti-fraud chain, or multi-country routing.",
-          shortShyText: "When you want a free controller (PolyForm Strict) combining 2+ independent providers and your VPS IP, БС auto-failover, and OpenWrt/mobile exports.",
+          shortAltText: "Good if you prefer one paid subscription inside a single app without your own VPS, 2-hop chaining, or multi-country locks.",
+          shortShyText: "When you want a free controller (PolyForm Strict) combining 2+ any providers and your VPS IP, БС failover, and OpenWrt/mobile exports.",
           whenAlt: [
-            "One bundled commercial subscription inside the Amnezia app is enough",
+            "One bundled commercial subscription inside the Amnezia app suffices",
             "You do not need a personal VPS or provider-independent failover",
-            "Shared commercial exit IPs do not trigger banking or AI lockouts"
+            "Shared exit IPs do not trigger banking or AI lockouts"
           ],
           whenShy: [
-            "Free source-available stack pairing 2+ subscriptions with a static personal VPS IP",
-            "Concurrent RU / BY / AZ with Forbid DIRECT, Calls Auto & Real-IP games",
-            "QR and offline packs for RabbitHole, Clash Mi, OpenWrt + pfctl Kill Switch"
+            "Free stack pairing 2+ subscriptions with a static personal VPS IP",
+            "Concurrent RU / BY / AZ with Forbid DIRECT, Calls Auto, and Real-IP games",
+            "QR and offline packs for RabbitHole, Clash Mi, sing-box, OpenWrt, plus pfctl"
           ],
           rows: [
-            [["shy", "Free (personal use): mix any subscriptions and your own VPS"], ["mid", "Paid commercial subscription tied to Amnezia servers"]],
-            [["shy", "Concurrent RU / BY / AZ with Forbid DIRECT locks"], ["mid", "Basic site split without multi-country fail-closed locks"]],
-            [["shy", "Dedicated VPS static IP behind transit VPN"], ["no", "Shared subscription IPs trigger anti-fraud checks"]],
-            [["shy", "Isolates БС relays across 2+ subs (WS 101 + XHTTP)"], ["mid", "Locked to Amnezia's own obfuscation and node pool"]],
-            [["shy", "1-hop Calls Auto + gaming in Real-IP DNS"], ["no", "No isolated VoIP or Real-IP gaming rules above QUIC"]],
-            [["shy", "QR & offline bundles for Mihomo, sing-box, OpenWrt"], ["no", "Locked inside Amnezia app without Mihomo/OpenWrt exports"]],
-            [["shy", "Isolated pfctl Kill Switch and SecretsVault"], ["mid", "Built-in app Kill Switch without open vault architecture"]]
+            ["Free (personal use): mix any subscriptions and your own VPS", ["mid", "Paid commercial subscription tied to Amnezia servers"]],
+            ["Concurrent RU / BY / AZ with Forbid DIRECT locks", ["mid", "Basic site split without multi-country fail-closed locks"]],
+            ["Dedicated VPS static IP behind transit VPN", ["no", "Shared subscription IPs trigger anti-fraud checks"]],
+            ["БС pool across 2+ subs (12 protocols, WS 101 + XHTTP)", ["mid", "Tied to Amnezia's own obfuscation and node pool"]],
+            ["1-hop Calls Auto + Calls (БС) & Real-IP gaming", ["no", "No isolated VoIP or Real-IP gaming rules above QUIC"]],
+            ["QR & offline bundles for RabbitHole, Clash Mi, sing-box, OpenWrt", ["no", "Locked inside Amnezia app without Mihomo/OpenWrt exports"]],
+            ["Isolated pfctl Kill Switch and SecretsVault", ["mid", "Built-in app Kill Switch without open vault storage"]]
           ]
         },
         happ: {
           name: "Happ / Hiddify / Karing",
-          shortAltText: "Good if you use a single commercial subscription and accept the routing rules bundled by that provider.",
-          shortShyText: "When you want full control over RU/BY/AZ directions, 2-hop VPS chaining, and a macOS pf Kill Switch.",
+          shortAltText: "Fits a single commercial subscription when you accept the routing rules bundled by that provider.",
+          shortShyText: "When you want control over RU/BY/AZ routes, 2-hop VPS chaining, and a macOS pf Kill Switch.",
           whenAlt: [
             "One client rendering a provider link meets your needs",
             "You do not need a personal VPS or 2-hop anti-fraud lock",
-            "Shared exit IP rotation does not break your accounts"
+            "Rotating shared exit IPs do not break your accounts"
           ],
           whenShy: [
             "You combine multiple subscriptions with a personal VPS",
-            "You need Real-IP gaming, crisp calls, and static IP locking",
-            "You want an isolated macOS pfctl Kill Switch"
+            "You need Real-IP gaming, steady voice calls, and static IP locking",
+            "You want a system macOS pfctl Kill Switch"
           ],
           rows: [
-            [["shy", "Full orchestrator for Mac, VPS, phones, TV, and routers"], ["ok", "Client wrapper rendering external provider links"]],
-            [["shy", "Custom profiles with concurrent RU / BY / AZ"], ["mid", "Bounded by whatever rules your provider ships"]],
-            [["shy", "Dedicated static VPS IP with IP-lock guard"], ["no", "Shared subscription IPs change across servers"]],
-            [["shy", "Active TLS + WS 101 / XHTTP liveness checks"], ["mid", "Depends solely on upstream subscription nodes"]],
-            [["shy", "1-hop Calls Auto + gaming above QUIC REJECT"], ["no", "No dedicated VoIP or Real-IP gaming isolation"]],
-            [["shy", "Generates synced subscriptions and offline packs"], ["ok", "Runs directly as the end-device client"]],
-            [["shy", "Isolated pfctl anchor and SecretsVault AES-256"], ["no", "No system pf Kill Switch or VPS lifecycle manager"]]
+            ["Controller for Mac, VPS, iOS, Android, TV, and routers", ["ok", "Client wrapper rendering external provider links"]],
+            ["Custom profiles with concurrent RU / BY / AZ", ["mid", "Bounded by whatever rules your provider ships"]],
+            ["Dedicated static VPS IP with IP-lock guard", ["no", "Shared subscription IPs change across servers"]],
+            ["Active TLS + WS 101 / XHTTP probes & skipped-node metrics", ["mid", "Depends on the list pushed by the upstream provider"]],
+            ["1-hop Calls Auto + Calls (БС) & gaming above QUIC REJECT", ["no", "No dedicated VoIP or Real-IP gaming isolation"]],
+            ["Builds synced subscriptions and offline archives", ["ok", "Runs directly as the end-device client"]],
+            ["Isolated pfctl anchor and SecretsVault AES-256", ["no", "No system pf Kill Switch or VPS lifecycle manager"]]
           ]
         },
         rcv: {
           name: "RoscomVPN Routing",
-          shortAltText: "Useful when you only want ready-made Happ or INCY deeplink rulesets without a personal VPS, 2-hop chain, or split country locks.",
+          shortAltText: "Fits ready-made Happ or INCY deeplink rulesets when you do not need a personal VPS, 2-hop chain, or country locks.",
           shortShyText: "When you want 2-hop VPN → VPS with a static exit IP, isolated RU/BY/AZ with Forbid DIRECT, clean IP checks, 1-hop calls, and pf Kill Switch.",
           whenAlt: [
-            "You just want a quick deeplink ruleset for Happ or INCY",
-            "Merged RU+BY direct lists and direct torrents are acceptable",
+            "A quick deeplink ruleset for Happ or INCY covers your setup",
+            "Merged RU+BY direct lists and direct torrents are fine",
             "You do not need a 2-hop VPN → VPS chain or macOS Kill Switch"
           ],
           whenShy: [
-            "You need independent RU / BY / AZ directions with Forbid DIRECT",
-            "IP checkers (ipify, 2ip) must follow your real tunnel instead of DIRECT",
+            "You need separate RU / BY / AZ directions with Forbid DIRECT",
+            "IP checkers (ipify, 2ip) must follow your tunnel instead of DIRECT",
             "You want 1-hop Calls Auto, Real-IP gaming, SecretsVault, and pf Kill Switch"
           ],
           rows: [
-            [["shy", "Controller for Mac, VPS, iOS, Android, TV, and routers"], ["ok", "Ready-made deeplinks and rulesets for Happ, INCY, and Mihomo"]],
-            [["shy", "Isolated RU / BY / AZ with Forbid DIRECT locks"], ["mid", "Merges RU+BY direct lists; sends torrents straight to DIRECT"]],
-            [["shy", "2-hop VPN → VPS; IP checkers excluded from RU rules"], ["no", "No 2-hop VPS chain; embeds ipify and 2ip inside category-ru"]],
-            [["shy", "Live 3-tier TLS + WS 101 & XHTTP probing every 20s"], ["mid", "Separate static WHITELIST profile without live backend probing"]],
-            [["shy", "1-hop Calls Auto + Real-IP gaming above QUIC REJECT"], ["mid", "Ships game domain lists without VoIP or Real-IP port layers"]],
-            [["shy", "QR profiles & archives for RabbitHole, Clash Mi, OpenWrt"], ["ok", "One-tap routing.help deeplinks for Happ/INCY and Mihomo YAML"]],
-            [["shy", "pfctl Kill Switch, SecretsVault AES-256, and 3-tier DoH"], ["no", "Rulesets only; Mihomo template resolves via Yandex DNS 77.88.8.8"]]
+            ["Controller for Mac, VPS, iOS, Android, TV, and routers", ["ok", "Ready-made deeplinks and rulesets for Happ, INCY, and Mihomo"]],
+            ["Isolated RU / BY / AZ with Forbid DIRECT locks", ["mid", "Merges RU+BY direct lists; sends torrents straight to DIRECT"]],
+            ["2-hop VPN → VPS; IP checkers excluded from RU rules", ["no", "No 2-hop VPS chain; embeds ipify and 2ip inside category-ru"]],
+            ["Live 3-tier TLS + WS 101 & XHTTP probing every 20s", ["mid", "Separate static WHITELIST profile without live backend probing"]],
+            ["1-hop Calls Auto + Calls (БС) & games above QUIC REJECT", ["mid", "Ships game domain lists without VoIP or Real-IP port layers"]],
+            ["QR profiles & archives for RabbitHole, Clash Mi, sing-box, OpenWrt", ["ok", "One-tap routing.help deeplinks for Happ/INCY and Mihomo YAML"]],
+            ["pfctl Kill Switch, SecretsVault AES-256, and 3-tier DoH", ["no", "Rulesets only; Mihomo template resolves via Yandex DNS 77.88.8.8"]]
           ]
         },
         zap: {
           name: "zapret / ByeDPI / bypass-rkn-blocks",
-          shortAltText: "Helpful when local packet/SNI desync without an encrypted tunnel or IP masking covers what you visit.",
-          shortShyText: "When you need an encrypted tunnel, access to geo-restricted AI/SaaS, and a clean static exit IP.",
+          shortAltText: "Works when local packet/SNI desync without an encrypted tunnel or IP masking covers what you open.",
+          shortShyText: "When you need an encrypted tunnel, geo-restricted AI/SaaS access, and a clean static exit IP.",
           whenAlt: [
-            "Local DPI packet desync without hiding your IP is enough",
-            "You do not use geo-restricted AI tools or foreign SaaS",
-            "Maintaining router/desktop scripts manually is fine"
+            "Local DPI packet desync without hiding your IP suffices",
+            "You do not open geo-restricted AI tools or foreign SaaS",
+            "Maintaining router or desktop scripts by hand is fine"
           ],
           whenShy: [
-            "You need an encrypted tunnel masking your home ISP IP",
-            "You need reliable access to AI platforms and blocked services",
+            "You need an encrypted tunnel hiding your home ISP IP",
+            "You need steady access to AI platforms and blocked work services",
             "You want synced iOS, Android, TV, and router profiles"
           ],
           rows: [
-            [["shy", "Full VPN/VPS routing controller across devices"], ["ok", "Local packet desync without an encrypted tunnel"]],
-            [["shy", "Encrypted tunnel globally, clean direct local paths"], ["mid", "All traffic travels direct through ISP"]],
-            [["shy", "External sites see your static VPS IP"], ["no", "Home ISP IP stays visible to every server"]],
-            [["shy", "3-tier failover + live XHTTP / WS pools"], ["mid", "Breaks when ISP changes DPI signatures"]],
-            [["shy", "1-hop call pool and separated game ports"], ["ok", "Direct ping on unblocked regional hosts"]],
-            [["shy", "iOS, Android, TV, OpenWrt, Keenetic, and Mac"], ["mid", "Mostly desktop binaries or router scripts"]],
-            [["shy", "pfctl leak lock and encrypted key storage"], ["no", "No tunnel encryption or Kill Switch"]]
+            ["VPN/VPS controller with split routing across devices", ["ok", "Local packet desync without an encrypted tunnel"]],
+            ["Encrypted tunnel abroad, direct local paths at home", ["mid", "All traffic goes directly through your ISP"]],
+            ["External sites see your static VPS IP", ["no", "Home ISP IP remains visible to every host"]],
+            ["3-tier failover + live XHTTP / WS pools", ["mid", "Breaks when your ISP updates DPI filters"]],
+            ["1-hop call pool and separated game ports", ["ok", "Direct ping on reachable regional hosts"]],
+            ["iOS, Android, TV, OpenWrt, Keenetic, and Mac", ["mid", "Mostly desktop binaries or router scripts"]],
+            ["pfctl leak lock and encrypted key vault", ["no", "No tunnel encryption or Kill Switch"]]
           ]
         },
         vpn: {
           name: "Generic Commercial VPN",
-          shortAltText: "Workable for occasional browsing when shared datacenter IPs do not trigger CAPTCHAs or break local banking.",
-          shortShyText: "When shared VPN exits lock accounts and degrade ping for regional apps, calls, and games.",
+          shortAltText: "Okay for occasional browsing when crowded datacenter IPs do not trigger CAPTCHAs or break local banking.",
+          shortShyText: "When shared VPN exits lock accounts and slow down local apps, voice calls, and games.",
           whenAlt: [
-            "No split-tunneling needed for local banking, calls, or games",
-            "Websites you use tolerate crowded shared VPN IPs",
-            "A closed proprietary desktop/mobile app is fine"
+            "Local banking, calls, and games do not need separate routes",
+            "Sites you visit tolerate crowded shared VPN IPs",
+            "A closed proprietary desktop or mobile app is fine"
           ],
           whenShy: [
-            "Work, banks, and AI tools require a clean static personal IP",
-            "Regional services and games must stay fast and reliable",
-            "You want transparent mihomo / sing-box configs across devices"
+            "Banks, work logins, and AI tools expect a clean static IP",
+            "Regional services and games must stay fast and reachable",
+            "You want inspectable mihomo / sing-box configs on routers too"
           ],
           rows: [
-            [["shy", "Manages your own subscriptions and personal VPS"], ["ok", "Turnkey commercial service without server setup"]],
-            [["shy", "Per-country, calls, gaming, and P2P routing layers"], ["no", "Sends all traffic through one datacenter exit"]],
-            [["shy", "Dedicated VPS IP + Forbid DIRECT fail-closed lock"], ["no", "Crowded shared IPs trigger CAPTCHAs and bans"]],
-            [["shy", "Isolates & probes subscription БС relays every 20s"], ["no", "No dedicated БС failover pool"]],
-            [["shy", "1-hop voice/video calls and Real-IP gaming"], ["no", "Breaks local banking and increases game latency"]],
-            [["shy", "Unified profiles for Mac, iOS, Android, TV, OpenWrt"], ["mid", "Limited to vendor's proprietary client slots"]],
-            [["shy", "Local configs, pfctl, and Touch ID security"], ["mid", "Controlled by closed vendor app"]]
+            ["Runs your own subscriptions and personal VPS", ["ok", "Commercial subscription with managed exit nodes"]],
+            ["Per-country, calls, gaming, and P2P routing layers", ["no", "Sends all traffic through one datacenter exit"]],
+            ["Dedicated VPS IP + Forbid DIRECT fail-closed lock", ["no", "Crowded shared IPs trigger CAPTCHAs and bans"]],
+            ["Sub БС pool (WS 101 + XHTTP) probed every 20s", ["no", "No dedicated БС failover pool"]],
+            ["1-hop voice/video calls and Real-IP gaming", ["no", "Breaks local banking and raises game ping"]],
+            ["Unified profiles for Mac, iOS, Android, TV, OpenWrt", ["mid", "Limited to vendor's proprietary client slots"]],
+            ["Local configs, pfctl, and Touch ID security", ["mid", "Controlled by closed vendor client"]]
           ]
         },
         free: {
           name: "Free Config Lists",
-          shortAltText: "Only for disposable checks without privacy, stable call quality, or account safety requirements.",
-          shortShyText: "For dependable daily work on vetted nodes, encrypted secrets, and verified leak protection.",
+          shortAltText: "Only for throwaway checks with no privacy, call stability, or account-safety requirements.",
+          shortShyText: "For reliable daily work on trusted nodes, encrypted secrets, and verified leak protection.",
           whenAlt: [
-            "Testing throwaway connections with no personal accounts",
-            "Replacing broken nodes manually every day is acceptable",
-            "DNS leaks and packet loss do not matter"
+            "One-off check without logging into personal accounts",
+            "Replacing broken free strings by hand every day is fine",
+            "Packet loss and DNS leaks do not matter"
           ],
           whenShy: [
-            "Privacy matters and public untrusted relays are unacceptable",
-            "Voice calls, banking, and gaming must stay steady",
-            "You require audited rules and a system pf Kill Switch"
+            "You will not trust unknown public relays with your traffic",
+            "Voice calls, banking, and gaming must hold steady",
+            "You want audited rules and a system pf Kill Switch"
           ],
           rows: [
-            [["shy", "Controlled infrastructure using your keys and VPS"], ["mid", "Unvetted public relays from open repositories"]],
-            [["shy", "Deterministic RU / BY / AZ and app categories"], ["no", "Flat proxy list with no traffic isolation"]],
-            [["shy", "Clean dedicated VPS IP without blacklisting"], ["no", "Abused IPs and interception risks"]],
-            [["shy", "3-tier failover tested under failure"], ["no", "Overloaded hosts dropping during peak hours"]],
-            [["shy", "Zero call degradation and steady game ping"], ["no", "Heavy jitter and voice dropouts"]],
-            [["shy", "Auto-updating QR links and offline archives"], ["no", "Manual copy-paste of short-lived strings"]],
-            [["shy", "SecretsVault AES-256-GCM and pfctl Kill Switch"], ["no", "Zero privacy or leak guarantees"]]
+            ["Your own subscriptions and VPS without public relays", ["mid", "Unknown public relays from open repositories"]],
+            ["Explicit RU / BY / AZ rules and traffic categories", ["no", "Flat proxy list with no route isolation"]],
+            ["Dedicated static VPS IP with strict leak locks", ["no", "Blacklisted IPs and traffic inspection risks"]],
+            ["3-tier failover checked every 20 seconds", ["no", "Overloaded hosts dropping during peak hours"]],
+            ["Steady voice calls and games without random ping spikes", ["no", "Heavy jitter and frequent call drops"]],
+            ["Auto-updating QR links and offline archives", ["no", "Manual copy-paste of short-lived strings"]],
+            ["SecretsVault AES-256-GCM and pfctl Kill Switch", ["no", "No privacy or leak-protection guarantees"]]
           ]
         }
       }
@@ -438,11 +438,11 @@
   var I18N = {
     ru: {
       pageTitle: "shytokryto — раздельное туннелирование, резерв под БС и свой VPN для macOS",
-      pageDesc: "Каскадный VPN и раздельное туннелирование для macOS, личного VPS, iOS, Android и роутеров на mihomo и sing-box: без переключений для банков и карт, статичный IP для ChatGPT и Claude, резерв БС-узлов для белых списков, 1-хоп звонки и Real-IP для игр.",
+      pageDesc: "Раздельное туннелирование и каскадный VPN на mihomo и sing-box: местные банки и карты напрямую, один постоянный IP для ChatGPT и Claude, резерв БС для белых списков, звонки, пуши и игры в Real-IP. Для macOS, VPS, iOS, Android и роутеров.",
       ogTitle: "shytokryto — каскадный VPN, раздельное туннелирование и свой VPS",
-      ogDesc: "Раздельное туннелирование для macOS, VPS, iOS, Android и роутеров: резерв для белых списков (БС), статичный IP для ChatGPT и Claude, 1-хоп звонки, Real-IP игры и Self-SNI.",
+      ogDesc: "Раздельное туннелирование на mihomo и sing-box: резерв для белых списков (БС), постоянный IP VPS для ChatGPT и Claude, 1-хоп звонки, пуши, игры в Real-IP и Self-SNI.",
       twTitle: "shytokryto — каскадный VPN, раздельное туннелирование и свой VPS",
-      twDesc: "Без ручного переключения VPN: местные банки и карты напрямую, статичный IP VPS для ИИ, резервный пул БС для белых списков, Kill Switch на pf и профили QR для iOS/Android.",
+      twDesc: "Местные банки и карты напрямую, постоянный IP VPS для ИИ и работы, резерв БС для белых списков, пуши, pf Kill Switch и профили QR для iOS/Android.",
       navAria: "Основная навигация",
       langAria: "Язык сайта",
       menuOpenAria: "Открыть меню",
@@ -460,7 +460,7 @@
       altSlide0: "Маршруты shytokryto: цепочки VPN → VPS, направления RU/BY/AZ и пинги",
       altSlide1: "Установки shytokryto: профили QR и архивы для RabbitHole, Clash Mi и sing-box",
       altSlide2: "Правила shytokryto: исключения, страны, блокировка, игры и переключатели правил",
-      altSlide3: "Браузеры shytokryto: политики приватности, WebRTC-защита и расширения для Chrome, Firefox и Safari",
+      altSlide3: "Браузеры shytokryto: политики приватности, WebRTC-защита и расширения для Safari, Chrome, Edge и Firefox",
       altSlide4: "Настройки shytokryto: оформление, цвет иконки, QR-маска, Touch ID и автозапуск",
       altSetupShot: "Вкладка Установки shytokryto для телефонов и роутеров",
       navModes: "Режимы",
@@ -476,70 +476,80 @@
       mobMobileTitle: "iOS и Android",
       mobAiSub: "Для агентов, MCP и CLI",
       heroStatic: "Раздельное туннелирование",
-      heroSubtitle: "Хватит выключать VPN ради карт, банков, ChatGPT и Claude: местные сайты, резерв для белых списков (БС), звонки и игры разделяются сами, а ИИ видят один статичный IP. Для macOS, VPS, iOS, Android и роутеров.",
+      heroSubtitle: "Местные банки, карты и сервисы открываются по своим прямым маршрутам, звонки, пуши и игры работают без сбоев, а ChatGPT, Claude и рабочие аккаунты видят один постоянный IP. Настраивает macOS, личный VPS, резерв под белые списки (БС), iOS, Android и роутеры.",
       ctaHeroInstall: "Установить",
       ctaDownload: "Скачать для macOS",
       spec1: "Бесплатно · PolyForm Strict",
       spec2: "macOS 15+ · mihomo & sing-box",
       spec3: "Без аккаунтов и телеметрии",
-      bentoHeading: "Настройка маршрутов, звонков и устройств в одном окне",
+      bentoHeading: "Маршруты, обход БС и устройства",
       uiChainRoute: "VPN Авто → VPS",
+      uiStateReady: "Готов",
+      uiGuardTitle: "Контроль резерва",
       uiFastEu: "Быстрый EU",
+      uiStateActive: "Активен",
       uiBsWs: "БС XHTTP / WS",
+      uiStateStandby: "В резерве",
       uiCallsAuto: "Звонки Авто",
       uiAboveQuic: "Выше QUIC REJECT · 24 ms",
       uiFastDeNl: "Быстрый EU (DE > NL)",
       uiResBsXhttp: "Резерв EU → БС XHTTP",
       uiVpsIpLock: "Защита IP VPS",
+      uiStateLocked: "Зафиксирован",
       uiBrowsersHead: "Браузеры · Политики",
+      uiBrowserPolicyRow: "DoH выкл · Гео выкл · WebRTC",
       uiUblockTest: "uBlock Origin · Тест утечек",
       uiDiagHead: "Диагностика · LuLu",
+      uiStateAuto: "Авто",
+      uiDiagLine1: "Службы LaunchDaemons · pf Kill Switch · OK",
+      uiDiagLine2: "LuLu Firewall · расширение сети активно",
+      uiDiagLine3: "VPS SSH · Подписки · 0 проблем",
       b1Title: "Двойной · VPN + VPS",
-      b1Text: "Провайдер видит канал до транзитного VPN, а сайты и банки — только постоянный IP вашего VPS.",
+      b1Text: "Домашний провайдер видит шифрованный канал до транзитного VPN. Банки и рабочие сайты видят только статичный IP вашего VPS.",
       b2Title: "Три режима на профиль",
-      b2Text: "Работает со своим сервером или только на коммерческих подписках без аренды VPS.",
+      b2Text: "Запускается со своим сервером или на одних коммерческих подписках без аренды VPS.",
       segDual: "Двойной",
       segVps: "Только VPS",
       segVpn: "Только VPN",
       b3Title: "Резерв для белых списков (БС)",
-      b3Text: "Выделяет БС-узлы из подписок в 3-й пул: L7-проверка WS 101, VLESS XHTTP и каскад БС → VPS.",
+      b3Text: "Поддерживает 12 протоколов вплоть до ShadowTLS и Mieru. Выделяет БС-узлы в отдельный резерв с проверкой WS 101 и VLESS XHTTP.",
       uiForbidDirect: "Запретить DIRECT",
       b4Title: "Направления RU, BY и AZ",
-      b4Text: "Включаются одновременно с очищенными базами ru-blocked-ip и блокировкой DIRECT.",
+      b4Text: "Работают одновременно, с очищенными списками заблокированных сайтов и запретом утечки в DIRECT.",
       b5Title: "Голосовые звонки и WebRTC",
-      b5Text: "Отдельный 1-хоп пул для мессенджеров и рабочих созвонов с защитой эфемерных UDP-портов.",
+      b5Text: "Отдельный 1-хоповый пул (Звонки Авто и Звонки БС в sing-box) для голоса, видео и эфемерных UDP-портов WebRTC.",
       b6Title: "Игровой трафик в Real-IP",
-      b6Text: "Игровые домены и боевые порты идут мимо Fake-IP выше STUN и блокировки QUIC.",
+      b6Text: "Игровые домены и боевые порты идут мимо Fake-IP выше STUN и блокировки QUIC, сохраняя единый IP лобби и матча.",
       b7Title: "Kill Switch и SecretsVault",
-      b7Text: "Блокировка сети при обрыве, ключи в AES-256-GCM под Touch ID, без телеметрии и облака.",
+      b7Text: "При обрыве туннеля pfctl режет внешнюю сеть. Ключи зашифрованы в AES-256-GCM под Touch ID, аккаунтов и телеметрии нет.",
       b8Title: "Телефоны, ТВ и роутеры",
-      b8Text: "Подписки QR и архивы .zip/.yaml/.json для iOS, Android, ТВ, OpenWrt и Keenetic.",
+      b8Text: "Готовые QR-ссылки и офлайн-файлы .zip, .yaml и .json для iPhone, iPad, Android, ТВ, OpenWrt и Keenetic.",
       b9Title: "Правила и 3-ярусный DoH",
-      b9Text: "Правки применяются одним сохранением. Control D → RethinkDNS → БС закрывают утечки DNS.",
+      b9Text: "Правки правил применяются одним сохранением без лишних рестартов ядра. DNS идёт по 3-ярусному DoH (Control D, RethinkDNS, БС).",
       hlHeading: "Автоматизация, браузеры и диагностика",
       hl1Title: "CLI, локальный MCP и ИИ-агенты",
-      hl1Text: "34 команды CLI с --json, локальный stdio MCP-сервер (31 инструмент без секретов и нагрузки в простое) и AGENTS.md / CLAUDE.md для автонастройки рантаймов.",
+      hl1Text: "34 команды CLI с --json и встроенный stdio MCP-сервер (31 инструмент без доступа к секретам и нагрузки в простое). Агенты проверяют маршруты и ставят приложение по AGENTS.md.",
       hl2Title: "Переключение при сбое узла",
-      hl2Text: "Страж проверяет каналы каждые 20 секунд и переводит транзит на резерв или БС, не меняя выходной IP там, где включена блокировка.",
+      hl2Text: "Фоновая проверка каждые 20 секунд переводит сбойный транзит на резерв или БС. Выходной IP вашего VPS не меняется, пока включена блокировка IP.",
       hl3Title: "Политики и расширения браузеров",
-      hl3Text: "В один клик закрывает сторонний DoH, геолокацию и WebRTC в Chrome, Brave, Arc и Firefox, ставит Spoof Timezone, WebRTC Leak Prevent и uBlock, плюс запускает тест утечек.",
+      hl3Text: "В один клик отключает встроенный DoH, геолокацию, HTTP/3 QUIC и утечки WebRTC в Chrome, Brave, Arc, Edge, Vivaldi, Opera, Firefox и Zen (плюс Safari), ставит 3 расширения и проверяет утечки локально.",
       hl4Title: "Диагностика и LuLu Firewall",
-      hl4Text: "Живая проверка служб, якоря Kill Switch, подписок, SSH до VPS и статуса LuLu Firewall в одном окне или через diag --json с быстрыми исправлениями.",
+      hl4Text: "Проверяет LaunchDaemons, pf Kill Switch, подписки (счётчик пропущенных узлов без раскрытия ключей), SHA-256 дрейф демонов/VPS, SSH и LuLu Firewall, предлагая автоисправление.",
       devHeading: "Общие правила для Mac, iOS, Android и роутеров",
-      devDesc: "Профили нескольких Mac на одном VPS не перезаписывают друг друга, а для клиентов сразу готовятся QR-ссылки и оффлайн-архивы.",
+      devDesc: "Правила с Mac сразу готовы для телефонов, ТВ и роутеров по QR или файлу. Несколько компьютеров Mac на одном VPS не перезаписывают профили друг друга.",
       devPill1: "Нативный SwiftUI",
       devPill2: "SecretsVault AES-256-GCM",
       devPill3: "Изоляция Multi-Mac",
       devPill4: "Без телеметрии",
       compareTitle: "Сравнение с другими инструментами",
-      compareDisclaimer: "Сопоставление по архитектуре, работе при БС и разделению трафика",
+      compareDisclaimer: "Чем отличается архитектура маршрутов, обход БС и защита IP",
       cmpShowFull: "Показать подробное сравнение",
       cmpHideFull: "Скрыть подробное сравнение",
       tabCmpAmn: "Amnezia (свой VPS)",
       tabCmpAmp: "Amnezia Premium",
       tabCmpVpn: "Обычный VPN",
       tabCmpFree: "Бесплатные конфиги",
-      installDesc: "Установка в одну команду, готовый .dmg, Homebrew Cask, сборка из исходников (<code>bash</code> / <code>mise</code>) или настройка через ИИ и MCP.",
+      installDesc: "Выберите удобный способ для macOS 15+: установщик, Homebrew Cask, сборка из кода или ИИ-агент.",
       installOr: "или через терминал и ИИ",
       tabInstall: "Установка",
       tabSource: "Исходники",
@@ -550,46 +560,48 @@
       instHeadMise: "mise · альтернатива",
       copyBtn: "Копировать",
       copiedBtn: "Скопировано",
-      brewNote: "Universal macOS 15+ (<code>arm64</code> + <code>x86_64</code>): однострочный <code>install.sh</code> проверяет рабочий <code>Python 3.9+</code> (Homebrew или <code>xcode-select</code>), сверяет SHA-256, снимает карантин, ставит CLI и <code>mihomo</code> без Homebrew/<code>mise</code>/Xcode. Для ручного <code>.dmg</code> или Cask: <code>xattr -cr /Applications/shytokryto.app</code>",
-      sourceNote: "Достаточно <code>xcode-select --install</code> и рабочего Python <code>3.9+</code> (полный Xcode, <code>mise</code> и Homebrew не обязательны — ядра скачаются по SHA-256)",
+      brewNote: "Однострочный <code>install.sh</code> проверяет рабочий Python 3.9+, сверяет SHA-256, снимает карантин и ставит CLI с <code>mihomo</code> на Apple Silicon и Intel без Homebrew или Xcode. При ручной установке <code>.dmg</code> или Cask выполните <code>xattr -cr /Applications/shytokryto.app</code>.",
+      sourceNote: "Достаточно <code>xcode-select --install</code> и рабочего Python <code>3.9+</code>. Полный Xcode, <code>mise</code> и Homebrew не обязательны: ядра скачаются по SHA-256.",
       aiPromptCode: "Прочитай Раздел 0 в https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md: установи shytokryto (через install.sh, Homebrew Cask, scripts/install.sh или mise), проверь активный сторонний VPN, спроси режим (VPN + VPS / VPS / Только VPN), направления (RU/BY/AZ) и параметры VPS (без паролей и ссылок подписок в чат), подключи shytokryto mcp в текущий клиент, спроси нужно ли добавить остальные найденные клиенты и проверь через shytokryto diag --json. Если позже попрошу удалить — выполни чек-лист удаления оттуда же.",
-      aiNote: "Локальный stdio MCP (31 безопасный инструмент без секретов) запускается самим клиентом по требованию с нулевой нагрузкой в простое; подключите его в Настройках для Claude, Grok Build, Antigravity, Codex и Qwen Code.",
+      aiNote: "Подключите в 1 клик в Настройках для Claude Desktop, Claude Code, Grok Build, Antigravity, Codex и Qwen Code. Сервер на 31 инструмент запускается по запросу без доступа к секретам.",
       vpsSummary: "Опционально: развёртывание личного VPS (Ubuntu 22.04+ / Debian 12+)",
       faqTitle: "Частые вопросы",
       faq1Q: "Нужен ли свой VPS-сервер для работы shytokryto?",
       faq1A: "Нет. В режиме «Только VPN» приложение работает на одной или нескольких подписках без аренды сервера, а все ключи и домены VPS вырезаются из конфигов.",
       faq2Q: "Как работает резерв для белых списков (БС) и переключение каналов?",
-      faq2A: "Жёсткие L3 IP-белые списки (ACL) нельзя обойти протоколом до зарубежного VPS напрямую — нужны БС-релеи внутри разрешённых сетей или CDN в вашей подписке. shytokryto выделяет такие узлы (WS / VLESS XHTTP) в 3-й резервный пул «VPN (БС) Авто», проверяет WS-бэкенды пробой TLS + WebSocket 101 и строит каскад БС → VPS (проверка каждые 20 секунд).",
+      faq2A: "Жёсткие L3 IP-белые списки (ACL) не обходятся сменой протокола до зарубежного VPS напрямую: здесь нужны БС-релеи внутри разрешённых сетей или CDN из вашей подписки. Генератор поддерживает 12 протоколов (включая ShadowTLS и Mieru), выносит БС-узлы (WS / VLESS XHTTP) в 3-й резервный пул «VPN (БС) Авто», проверяет WS-бэкенды пробой TLS + WebSocket 101, строит каскад БС → VPS с проверкой каждые 20 секунд и добавляет 1-тап селектор Звонки (БС) в sing-box.",
       faq3Q: "Чем shytokryto отличается от Amnezia (свой VPS и Premium), Happ, RoscomVPN Routing и zapret?",
-      faq3A: "zapret и ByeDPI работают без туннеля и не скрывают IP провайдера; Amnezia (свой VPS) даёт 1-хоп к одному серверу через AmneziaWG/XRay; Amnezia Premium и Happ привязывают к общим серверам или правилам одной подписки; RoscomVPN Routing склеивает РФ+РБ без 2-хоп VPS. shytokryto объединяет 2-хоп связку VPN → VPS, защиту IP VPS, 3-ярусный БС, слои звонков и игр, pf Kill Switch и выгрузку на клиенты.",
+      faq3A: "zapret и ByeDPI работают без туннеля и не скрывают IP провайдера. Amnezia (свой VPS) поднимает 1-хоп туннель к одному серверу через AmneziaWG или Xray. Amnezia Premium и Happ привязаны к общим серверам или правилам провайдера, а RoscomVPN Routing объединяет РФ и РБ без 2-хоп VPS. shytokryto сочетает связку VPN → VPS, защиту IP сервера, 3-ярусный резерв БС, отдельные слои звонков и игр, pf Kill Switch и выгрузку на клиенты.",
       faq4Q: "Какие телефоны, ТВ и роутеры поддерживаются?",
-      faq4A: "Вкладка «Установки» собирает QR-ссылки и оффлайн-архивы .zip/.yaml/.json для iOS (iPhone и iPad: RabbitHole, Clash Mi mips, sing-box SFI), Android и Android TV (Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash) и Keenetic.",
-      faq5Q: "Как разделяются звонки и онлайн-игры?",
-      faq5A: "Голос и видео в Telegram, WhatsApp, FaceTime, Zoom, Google Meet, Slack/Chime, Figma и Miro идут через 1-хоп пул «Звонки Авто» с защитой эфемерного WebRTC. Игровые домены и боевые порты (MLBB, Steam и др.) работают в Real-IP DNS мимо Fake-IP выше QUIC REJECT.",
+      faq4A: "Вкладка «Установки» собирает QR-ссылки и офлайн-архивы .zip, .yaml и .json для iOS (iPhone и iPad: RabbitHole, Clash Mi mips, sing-box MT), Android и Android TV (RabbitHole, Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash) и Keenetic.",
+      faq5Q: "Как разделяются звонки, пуши и онлайн-игры?",
+      faq5A: "Голос и видео в Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Teams, Webex, Figma и Miro идут через 1-хоп пул «Звонки Авто» (и «Звонки (БС)» в sing-box) с защитой эфемерного WebRTC. Пуш-сервисы (APNs, FCM, vkpns, oneme) получают Real-IP DNS, а игры (MLBB, Steam и др.) вынесены в Real-IP мимо Fake-IP выше QUIC REJECT.",
       faq6Q: "Собирается ли телеметрия и как хранятся ключи с одним VPS?",
-      faq6A: "Телеметрии, аналитики и облачных аккаунтов нет: всё работает локально на Mac (SecretsVault AES-256-GCM под Touch ID), Kill Switch pfctl режет утечки, ядра пишут только ошибки (log-level: error, Fake-IP в RAM без записи на диск и 1-клик очистка логов в Настройках), личный VPS работает в режиме No-Logs, а несколько Mac изолируют профили по instance.id.",
+      faq6A: "Телеметрии, аналитики и облачных аккаунтов нет. Ключи лежат локально в SecretsVault (AES-256-GCM под Touch ID), pfctl блокирует утечки при обрыве, ядра пишут только ошибки (Fake-IP хранится в RAM и не пишется на диск, очистка логов доступна в Настройках), свой VPS работает в режиме No-Logs, а несколько Mac изолируют профили по instance.id.",
       faq7Q: "Куда ставится приложение и как подключить CLI, MCP и ИИ-агента?",
-      faq7A: "Однострочный install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask и сборка из исходников ставят /Applications/shytokryto.app и POSIX-обёртку ~/.local/bin/shytokryto (34 команды с --json, живой Python 3.9+). Для Claude, Grok Build, Antigravity, Codex и Qwen Code есть встроенный локальный stdio MCP-сервер (shytokryto mcp, 31 безопасный инструмент без доступа к секретам и нагрузки в простое — вкл. поиск доменов и чтение Справки), подключение в 1 клик в Настройках, а также AGENTS.md и CLAUDE.md.",
+      faq7A: "Однострочный install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask и сборка из исходников ставят /Applications/shytokryto.app и обёртку ~/.local/bin/shytokryto (34 команды с --json). Локальный stdio MCP-сервер (31 инструмент без доступа к секретам, включая поиск доменов и Справку) запускается по запросу и подключается в Настройках для Claude Desktop, Claude Code, Grok Build, Antigravity, Codex и Qwen Code.",
       faq8Q: "Сколько стоит shytokryto?",
-      faq8A: "Само приложение, CLI, скрипты для VPS и генератор профилей бесплатны для личного (некоммерческого) использования под лицензией PolyForm Strict 1.0.0 — код открыт для аудита, без триалов и аккаунтов (модификация, ребрендинг, распространение и коммерческое использование запрещены без лицензии автора). Вы оплачиваете только свой VPN или VPS напрямую у выбранного провайдера.",
-      faq9Q: "Почему каскадный VPN защищает ChatGPT и Claude, чем Self-SNI лучше чужих доменов и как изолируются торренты?",
-      faq9A: "В режиме «Двойной · VPN + VPS» каскад «транзит → свой VPS» скрывает факт VPN от оператора, а ChatGPT, Claude и банки всегда видят один и тот же выделенный IP VPS с защитой strictVpsIpLock. Свой поддомен с Caddy (Self-SNI на VLESS Reality + XHTTP) заменяет заблокированные чужие SNI вроде Microsoft, а P2P/торренты выделяются в отдельный пул «VPN Торренты», не подставляя под бан обычные узлы.",
+      faq8A: "Приложение, CLI, скрипты VPS и генератор профилей бесплатны для личного (некоммерческого) использования по лицензии PolyForm Strict 1.0.0. Код открыт для аудита без триалов и аккаунтов; модификация, ребрендинг, распространение и коммерческое использование без разрешения автора запрещены. Вы оплачиваете только свой VPN или VPS напрямую выбранному провайдеру.",
+      faq9Q: "Почему каскад защищает ChatGPT и Claude, чем Self-SNI лучше чужих доменов и как изолируются торренты?",
+      faq9A: "В режиме «Двойной · VPN + VPS» цепь «транзит → свой VPS» скрывает факт VPN от оператора, а ChatGPT, Claude и банки видят один постоянный IP вашего VPS под защитой strictVpsIpLock. Свой поддомен с Caddy (Self-SNI на VLESS Reality + XHTTP) заменяет заблокированные чужие SNI вроде Microsoft. Торренты и P2P вынесены в отдельный пул «VPN Торренты», поэтому обычные узлы не банятся.",
+      faq10Q: "Есть ли версии для Windows, Linux и Android и что планируется дальше?",
+      faq10A: "В дорожной карте v0.2.0 запланированы десктопные клиенты для Windows 10/11 (.exe, .msi, portable.zip) и Linux (.deb, .rpm, .AppImage) на Flutter с системным демоном на Go (WFP / nftables Kill Switch), затем перенос бэкенда на Go и собственный Android-клиент (нативное приложение для macOS на Swift сохраняется). На этапе v0.3.0 добавятся несколько VPS (Multi-VPS), новые страны (KZ, TR, UZ, GE), гостевые приглашения без SSH и список узлов прямо в подписке.",
       docsTitle: "Подробные руководства",
       docsDesc: "Встроены прямо в приложение и открыты в репозитории GitHub.",
       docsList: [
         ["Как пользоваться: профили и маршруты", "Быстрый старт, переключение профилей и настройка направлений."],
-        ["Архитектура, ядра mihomo/sing-box и DNS", "Устройство туннеля, Fake-IP, Real-IP и трехъярусный DoH."],
+        ["Архитектура, ядра mihomo/sing-box и DNS", "Устройство туннеля, 12 протоколов, Fake-IP и трёхъярусный DoH."],
         ["Сценарии работы: Двойной, VPS, Только VPN", "Выбор схемы под ваши подписки и наличие личного сервера."],
-        ["Телефоны и планшеты (RabbitHole, Clash Mi, sing-box)", "Импорт по QR, оффлайн-архивы и настройки клиентов iOS/Android."],
+        ["Телефоны и планшеты (RabbitHole, Clash Mi, sing-box)", "Импорт по QR, офлайн-архивы и настройки клиентов iOS/Android."],
         ["Роутеры OpenWrt / Keenetic, ТВ и другие ПК", "Настройка HomeProxy, PassWall2, podkop, nikki и Apple TV."],
         ["Защита от утечек, Kill Switch и LuLu", "Якорь pfctl, пауза для Captive Wi-Fi и шифрование SecretsVault."],
-        ["Браузеры, политики и режим разработки", "Политики DoH/WebRTC, Spoof Timezone, WebRTC Leak Prevent, uBlock и тест утечек."],
-        ["Обслуживание VPS, Self-SNI и частые решения", "Обновление узлов, XHTTP fallback, Multi-Mac и диагностика."],
-        ["Тесты на утечки IP, DNS и WebRTC", "Проверка выходного IP, изоляции DNS и отсутствия утечек WebRTC."],
-        ["Словарь терминов", "Краткие пояснения протоколов, режимов, БС и терминов маршрутизации."],
+        ["Браузеры, политики и режим разработки", "Политики для 9 браузеров, Spoof Timezone, WebRTC Leak Prevent, uBlock и тест утечек."],
+        ["Обслуживание VPS, Self-SNI и частые решения", "Обновление узлов, XHTTP fallback, Multi-Mac и восстановление доступа."],
+        ["Тесты на утечки IP, DNS и WebRTC", "Проверка выходного IP, изоляции DNS, пушей и отсутствия утечек WebRTC."],
+        ["Словарь терминов", "Краткие пояснения 12 протоколов, режимов, БС и терминов маршрутизации."],
         ["Сравнение подходов и решений", "Архитектурные компромиссы против других клиентов и DPI-утилит."],
-        ["Выбор VPN-провайдера и проверка совместимости", "На что смотреть при выборе транзитных подписок под БС и звонки."],
-        ["CLI, локальный MCP и ИИ-ассистенты", "Полный справочник по всем 34 командам CLI, 31 инструменту MCP и топ-6 клиентам."]
+        ["Выбор VPN-провайдера и проверка совместимости", "На что смотреть при выборе транзитных подписок под БС, звонки и игры."],
+        ["CLI, локальный MCP и ИИ-ассистенты", "Полный справочник по 34 командам CLI, 31 инструменту MCP и 6 клиентам."]
       ],
       ctaBottomTitle: "Установить " + CTA_INLINE_ICON_HTML + " на\u00A0macOS",
       footerTagline: "Раздельное туннелирование и маршрутизация для macOS, VPS и мобильных.",
@@ -599,19 +611,19 @@
       ftColProj: "Проект",
       ftCmpAmn: "vs Amnezia (свой VPS)",
       ftCmpAmp: "vs Amnezia Premium",
-      cmpVpnName: "Обычный VPN",
-      ftAllComp: "Бесплатные конфиги",
+      cmpVpnName: "vs Обычный VPN",
+      ftAllComp: "vs Бесплатные конфиги",
       ftLicense: "PolyForm Strict 1.0.0",
       footerReleases: "Релизы",
       footerContributing: "Правила"
     },
     en: {
       pageTitle: "shytokryto — split-tunneling controller for macOS, VPS & mobile",
-      pageDesc: "Cascade VPN and split-tunneling controller for macOS, personal VPS, iOS, Android, and routers powered by mihomo and sing-box: stop toggling for local banks and maps, keep one static IP for ChatGPT & Claude, bypass БС whitelists, 1-hop calls, and Real-IP gaming.",
+      pageDesc: "Cascade VPN and split-tunneling controller for macOS, personal VPS, iOS, Android, and routers powered by mihomo and sing-box: keep local banks and maps direct, hold one static IP for ChatGPT & Claude, bypass БС whitelists, and run 1-hop calls, push, and Real-IP gaming.",
       ogTitle: "shytokryto — cascade VPN, split tunneling & whitelist bypass",
-      ogDesc: "Split tunneling for macOS, VPS, iOS, Android & routers: БС whitelist bypass, static VPS IP for ChatGPT & Claude, 1-hop VoIP, Real-IP gaming & Self-SNI.",
+      ogDesc: "Split tunneling for macOS, VPS, iOS, Android & routers: БС whitelist bypass, static VPS IP for ChatGPT & Claude, 1-hop VoIP, push, Real-IP gaming & Self-SNI.",
       twTitle: "shytokryto — cascade VPN, split tunneling & personal VPS",
-      twDesc: "Stop toggling your VPN for local banks or AI chats: whitelists, calls & Real-IP games split automatically while pf Kill Switch protects Mac, iOS & Android.",
+      twDesc: "Keep local banks and maps direct while holding one static IP for AI and work: whitelists, push, calls & Real-IP games split automatically with pf Kill Switch across Mac, iOS & Android.",
       navAria: "Primary navigation",
       langAria: "Site language",
       menuOpenAria: "Open menu",
@@ -629,7 +641,7 @@
       altSlide0: "shytokryto Routes: VPN → VPS chains, RU/BY/AZ directions, and live pings",
       altSlide1: "shytokryto Setup: QR subscriptions and offline bundles for RabbitHole, Clash Mi, and sing-box",
       altSlide2: "shytokryto Rules: exceptions, country rules, blocklists, games, and rule toggles",
-      altSlide3: "shytokryto Browsers: privacy policies, WebRTC protection, and extensions for Chrome, Firefox, and Safari",
+      altSlide3: "shytokryto Browsers: privacy policies, WebRTC protection, and extensions for Safari, Chrome, Edge, and Firefox",
       altSlide4: "shytokryto Settings: appearance, menu bar tint, QR privacy, Touch ID, and autostart",
       altSetupShot: "shytokryto Setup tab for phones, TVs, and routers",
       navModes: "Modes",
@@ -645,70 +657,80 @@
       mobMobileTitle: "iOS & Android",
       mobAiSub: "For agents, MCP & CLI",
       heroStatic: "Split-tunneling",
-      heroSubtitle: "Stop toggling your VPN for local banks, maps, ChatGPT, or Claude: БС whitelist reserves, 1-hop calls, push, and Real-IP games split automatically while remote services see one static IP. Built for macOS, VPS, iOS, Android, and routers.",
+      heroSubtitle: "Local banks, maps, and regional services open over their direct paths, voice calls, push, and games stay responsive, and ChatGPT, Claude, and work accounts see one steady IP. Configures macOS, personal VPS, БС whitelist reserves, iOS, Android, and routers.",
       ctaHeroInstall: "Install",
       ctaDownload: "Download for Mac",
       spec1: "Free · PolyForm Strict",
       spec2: "macOS 15+ · mihomo & sing-box",
       spec3: "No accounts or telemetry",
-      bentoHeading: "Routes, voice calls, and client devices in one place",
+      bentoHeading: "Routes, БС bypass, and client devices",
       uiChainRoute: "VPN Auto → VPS",
+      uiStateReady: "Ready",
+      uiGuardTitle: "Failover Guard",
       uiFastEu: "Fast EU",
+      uiStateActive: "Active",
       uiBsWs: "БС XHTTP / WS",
+      uiStateStandby: "Standby",
       uiCallsAuto: "Calls Auto",
       uiAboveQuic: "Above QUIC REJECT · 24 ms",
       uiFastDeNl: "Fast EU (DE > NL)",
       uiResBsXhttp: "Reserve EU → БС XHTTP",
       uiVpsIpLock: "VPS IP Lock",
+      uiStateLocked: "Locked",
       uiBrowsersHead: "Browsers · Policies",
+      uiBrowserPolicyRow: "DoH off · Geo off · WebRTC",
       uiUblockTest: "uBlock Origin · Leak test",
       uiDiagHead: "Diagnostics · LuLu",
+      uiStateAuto: "Auto",
+      uiDiagLine1: "LaunchDaemons · pfctl Kill Switch · OK",
+      uiDiagLine2: "LuLu Firewall · Network Extension Active",
+      uiDiagLine3: "VPS SSH · Subscriptions · 0 issues",
       b1Title: "Dual · VPN + VPS",
-      b1Text: "Your ISP sees only encrypted transit traffic while banks and SaaS see solely your static VPS IP.",
+      b1Text: "Your ISP sees an encrypted tunnel to the transit VPN. Banks and SaaS see only your static VPS IP.",
       b2Title: "Three Modes Per Profile",
-      b2Text: "Runs either with your personal VPS or purely on commercial subscriptions with zero server.",
+      b2Text: "Runs with your personal VPS or purely on commercial subscriptions without renting a server.",
       segDual: "Dual",
       segVps: "VPS Only",
       segVpn: "VPN Only",
       b3Title: "Whitelist (БС) Failover",
-      b3Text: "Isolates subscription БС relays into Tier-3 reserve with live TLS + WebSocket 101 probing, VLESS XHTTP, and БС → VPS chaining.",
+      b3Text: "Supports 12 protocols including ShadowTLS and Mieru. Moves БС relays to Tier-3 reserve with live TLS + WebSocket 101 probes and VLESS XHTTP.",
       uiForbidDirect: "Forbid DIRECT",
       b4Title: "RU, BY & AZ Directions",
-      b4Text: "Concurrent country directions with sanitized ru-blocked-ip sets and DIRECT lockouts.",
+      b4Text: "Concurrent country directions with sanitized blocked-site lists and DIRECT leak locks.",
       b5Title: "Voice Calls & WebRTC",
-      b5Text: "Dedicated 1-hop pool for Telegram, Zoom, Meet, and Slack protecting ephemeral UDP.",
+      b5Text: "Dedicated 1-hop pool (Calls Auto and Calls БС in sing-box) for voice, video, and ephemeral WebRTC UDP ports.",
       b6Title: "Real-IP Gaming",
-      b6Text: "Battle UDP/TCP ports sit above STUN and QUIC REJECT outside Fake-IP for steady ping.",
+      b6Text: "Game domains and battle ports route outside Fake-IP above STUN and QUIC REJECT so lobby and match share one IP.",
       b7Title: "Kill Switch & Vault",
-      b7Text: "Instant lockdown on drop, local AES-256-GCM keys behind Touch ID, zero telemetry or cloud.",
+      b7Text: "On tunnel drop, pfctl blocks external traffic. Local AES-256-GCM keys sit behind Touch ID with no accounts or telemetry.",
       b8Title: "Mobile, TV & Routers",
-      b8Text: "QR links and offline .zip/.yaml/.json bundles for iOS, Android, TV, OpenWrt, and Keenetic.",
+      b8Text: "Ready QR links and offline .zip, .yaml, and .json bundles for iPhone, iPad, Android, TV, OpenWrt, and Keenetic.",
       b9Title: "Staged Rules & 3-Tier DoH",
-      b9Text: "Batch-apply rule toggles cleanly; Control D → RethinkDNS → БС block DNS leaks.",
+      b9Text: "Apply rule edits in one save without unnecessary core restarts. 3-tier DoH (Control D, RethinkDNS, БС) prevents DNS leaks.",
       hlHeading: "Automation, browsers, and diagnostics",
       hl1Title: "CLI, local MCP & AI agents",
-      hl1Text: "34 JSON-ready CLI commands, an on-demand local stdio MCP server (31 safe tools, zero secret access, zero idle load), and AGENTS.md / CLAUDE.md runtime auto-setup.",
+      hl1Text: "34 JSON CLI commands and a built-in stdio MCP server (31 tools with no secret access or idle load). AI agents check routes and deploy via AGENTS.md.",
       hl2Title: "Automatic route failover",
-      hl2Text: "A guard checks channels every 20 seconds and switches cleanly across EU, Reserve, and БС while locking exit IP shifts.",
+      hl2Text: "Background checks every 20 seconds move failed transit links to Reserve or БС. Your VPS exit IP does not change while IP lock stays on.",
       hl3Title: "Browser policies & extensions",
-      hl3Text: "One-click privacy policies block custom DoH, geolocation, and WebRTC across Chrome, Brave, Arc, and Firefox, queue Spoof Timezone, WebRTC Leak Prevent, and uBlock, and run a local leak test.",
+      hl3Text: "One click turns off custom DoH, geolocation, HTTP/3 QUIC, and WebRTC leaks in Chrome, Brave, Arc, Edge, Vivaldi, Opera, Firefox, and Zen (plus Safari), installs 3 extensions, and checks leaks locally.",
       hl4Title: "Diagnostics & LuLu Firewall",
-      hl4Text: "Live checks for LaunchDaemons, pf Kill Switch, subscriptions, VPS SSH, and LuLu Firewall in one view or via diag --json with quick fixes.",
+      hl4Text: "Checks LaunchDaemons, pf Kill Switch, subscriptions (skipped-node counts without exposing keys), daemon/VPS SHA-256 drift, SSH, and LuLu Firewall, offering one-click fixes.",
       devHeading: "Shared rules for Mac, iOS, Android, and routers",
-      devDesc: "Multiple Macs sharing one VPS isolate profiles cleanly and export ready QR links and offline packages.",
+      devDesc: "Rules from Mac export straight to phones, TVs, and routers via QR or archive. Multiple Macs on one VPS keep separate profiles without overwriting each other.",
       devPill1: "Native SwiftUI",
       devPill2: "SecretsVault AES-256-GCM",
       devPill3: "Multi-Mac Isolation",
-      devPill4: "Zero telemetry",
+      devPill4: "No telemetry",
       compareTitle: "How shytokryto compares",
-      compareDisclaimer: "Side-by-side comparison by routing architecture, БС resilience, and IP protection",
+      compareDisclaimer: "How routing layers, whitelist bypass, and IP protection differ",
       cmpShowFull: "Show full comparison",
       cmpHideFull: "Hide full comparison",
       tabCmpAmn: "Amnezia (Self-Hosted)",
       tabCmpAmp: "Amnezia Premium",
       tabCmpVpn: "Commercial VPN",
       tabCmpFree: "Free Configs",
-      installDesc: "One-line <code>install.sh</code>, ready-to-use .dmg, Homebrew Cask, source build (<code>bash</code> / <code>mise</code>), or setup via AI &amp; MCP.",
+      installDesc: "Pick your install method for macOS 15+: one-line installer, Homebrew Cask, source build, or AI agent.",
       installOr: "or via terminal & AI",
       tabInstall: "Install",
       tabSource: "Source",
@@ -719,46 +741,48 @@
       instHeadMise: "mise · optional",
       copyBtn: "Copy",
       copiedBtn: "Copied",
-      brewNote: "Universal macOS 15+ (<code>arm64</code> + <code>x86_64</code>): one-line <code>install.sh</code> verifies working <code>Python 3.9+</code> (Homebrew or <code>xcode-select</code>) &amp; SHA-256, clears quarantine, and installs the CLI &amp; <code>mihomo</code> without Homebrew/<code>mise</code>/Xcode. Manual <code>.dmg</code> or Cask may need <code>xattr -cr /Applications/shytokryto.app</code>",
-      sourceNote: "<code>xcode-select --install</code> and working Python <code>3.9+</code> suffice (full Xcode, <code>mise</code>, and Homebrew are optional — cores download with SHA-256 verification)",
+      brewNote: "One-line <code>install.sh</code> checks for working Python 3.9+, verifies SHA-256, clears quarantine, and installs the CLI with <code>mihomo</code> on Apple Silicon and Intel without Homebrew or Xcode. For manual <code>.dmg</code> or Cask installs, run <code>xattr -cr /Applications/shytokryto.app</code>.",
+      sourceNote: "<code>xcode-select --install</code> and working Python <code>3.9+</code> suffice. Full Xcode, <code>mise</code>, and Homebrew are optional: cores download with SHA-256 verification.",
       aiPromptCode: "Read Section 0 in https://github.com/twelve-months/shytokryto/blob/main/AGENTS.md: install shytokryto (via install.sh, Homebrew Cask, scripts/install.sh, or mise), check for an active third-party VPN, ask for my mode (VPN + VPS / VPS / VPN Only), directions (RU/BY/AZ), and optional VPS details (never asking for passwords or subscription URLs in chat), connect shytokryto mcp to the current client, ask whether to add other detected clients, and verify with shytokryto diag --json. If I ask to uninstall later, follow the uninstall checklist from the same section.",
-      aiNote: "Local stdio MCP (31 safe tools, zero secrets) launches on demand with zero idle overhead; connect it in 1 click under Settings for Claude, Grok Build, Antigravity, Codex, and Qwen Code.",
+      aiNote: "Connect in 1 click under Settings for Claude Desktop, Claude Code, Grok Build, Antigravity, Codex, and Qwen Code. The 31-tool server launches on demand without access to secrets.",
       vpsSummary: "Optional: personal VPS setup (Ubuntu 22.04+ / Debian 12+)",
       faqTitle: "Frequently asked questions",
       faq1Q: "Do I need a personal VPS server to use shytokryto?",
-      faq1A: "No. VPN Only mode runs solely on one or multiple commercial VPN subscriptions and strips all VPS keys and domains from generated configs.",
+      faq1A: "No. VPN Only mode runs on one or more commercial VPN subscriptions without renting a server, and strips all VPS keys and domains from generated configs.",
       faq2Q: "How does whitelist (БС) failover and pool probing work?",
-      faq2A: "Hard L3 IP-whitelists cannot be pierced directly by changing protocols to a foreign VPS — they require БС relay nodes inside allowed IP/CDN networks from your subscription. shytokryto isolates those subscription nodes (WS / VLESS XHTTP) into Tier-3 pool «VPN (БС) Авто», filters broken CDN backends with live TLS + WebSocket 101 probes, and chains БС → VPS (health checked every 20s).",
+      faq2A: "Hard L3 IP whitelists (ACL) cannot be bypassed directly by switching protocols to a foreign VPS: they require БС relay nodes inside allowed networks or CDNs from your subscription. The generator supports 12 protocols (including ShadowTLS and Mieru), isolates БС nodes (WS / VLESS XHTTP) into Tier-3 pool \"VPN (БС) Авто\", verifies WS backends with TLS + WebSocket 101 probes, chains БС → VPS every 20 seconds, and adds a 1-tap Calls (БС) selector in sing-box.",
       faq3Q: "How is shytokryto different from Amnezia (Self-Hosted & Premium), Happ, RoscomVPN Routing, or zapret?",
-      faq3A: "zapret and ByeDPI run without an encrypted tunnel and expose your ISP IP; Amnezia (Self-Hosted) focuses on 1-hop AmneziaWG/XRay setup for one VPS; Amnezia Premium and Happ tie you to shared server IPs or single-provider rules; RoscomVPN Routing merges RU and BY without a 2-hop VPS. shytokryto combines a 2-hop VPN → VPS chain, static VPS IP protection, 3-tier БС probing, isolated VoIP/gaming layers, pf Kill Switch, and universal client exports.",
+      faq3A: "zapret and ByeDPI run without an encrypted tunnel and expose your ISP IP. Amnezia (Self-Hosted) sets up a 1-hop tunnel to one server via AmneziaWG or Xray. Amnezia Premium and Happ tie you to shared servers or provider rules, while RoscomVPN Routing merges RU and BY without a 2-hop VPS. shytokryto pairs a VPN → VPS cascade, exit-IP protection, 3-tier БС failover, separate VoIP and gaming layers, pf Kill Switch, and client exports.",
       faq4Q: "Which phones, TVs, and routers are supported?",
-      faq4A: "The Setup tab builds QR subscriptions and offline .zip/.yaml/.json archives for iOS (iPhone & iPad: RabbitHole, Clash Mi mips, sing-box SFI), Android and Android TV (Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash), and Keenetic.",
-      faq5Q: "How are voice calls and online games separated?",
-      faq5A: "Voice and video calls on Telegram, WhatsApp, FaceTime, Zoom, Google Meet, Slack/Chime, Figma, and Miro route via the 1-hop Calls Auto pool with ephemeral WebRTC protection. Game domains and battle ports run on Real-IP DNS outside Fake-IP above QUIC REJECT.",
+      faq4A: "The Setup tab builds QR subscriptions and offline .zip, .yaml, and .json archives for iOS (iPhone and iPad: RabbitHole, Clash Mi mips, sing-box MT), Android and Android TV (RabbitHole, Clash Mi, sing-box SFA gvisor), Apple TV, OpenWrt (HomeProxy, PassWall2, podkop, nikki, OpenClash), and Keenetic.",
+      faq5Q: "How are voice calls, push notifications, and online games separated?",
+      faq5A: "Voice and video calls on Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Teams, Webex, Figma, and Miro route via the 1-hop Calls Auto pool (plus Calls (БС) in sing-box) with ephemeral WebRTC protection. Push services (APNs, FCM, vkpns, oneme) receive Real-IP DNS, while games (MLBB, Steam, and others) stay on Real-IP outside Fake-IP above QUIC REJECT.",
       faq6Q: "Is there any telemetry and how are keys & Multi-Mac setups secured?",
-      faq6A: "There is zero telemetry, analytics, or cloud account: everything runs locally on Mac (SecretsVault AES-256-GCM behind Touch ID), pfctl fails closed on drops, cores log errors only (log-level: error, RAM-only Fake-IP via store-fake-ip: false, 1-click clear in Settings), self-hosted VPS deploys in No-Logs mode, and multiple Macs namespace profiles cleanly via instance.id.",
+      faq6A: "There is no telemetry, analytics, or cloud account. Secrets stay locally on Mac in SecretsVault (AES-256-GCM behind Touch ID), pfctl blocks leaks on drops, cores log errors only (Fake-IP stays in RAM with no disk persistence, and log clearing is available in Settings), self-hosted VPS deploys in No-Logs mode, and multiple Macs isolate profiles via instance.id.",
       faq7Q: "Where is the app installed and how do CLI, MCP, and AI agents work?",
-      faq7A: "One-line install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask, and source installs deploy /Applications/shytokryto.app and the POSIX Python-resolving wrapper ~/.local/bin/shytokryto (34 commands with --json, Python 3.9+). For Claude, Grok Build, Antigravity, Codex, and Qwen Code, shytokryto ships an on-demand local stdio MCP server (shytokryto mcp, 31 safe tools, zero secret access, zero idle load — incl. domain discovery & Guide reader) with 1-click Settings setup plus AGENTS.md and CLAUDE.md.",
+      faq7A: "One-line install.sh, Universal DMG (arm64 + x86_64), Homebrew Cask, and source installs deploy /Applications/shytokryto.app and ~/.local/bin/shytokryto (34 commands with --json). The local stdio MCP server (31 tools without secret access, including domain discovery and Guide reader) launches on demand and connects in Settings for Claude Desktop, Claude Code, Grok Build, Antigravity, Codex, and Qwen Code.",
       faq8Q: "How much does shytokryto cost?",
-      faq8A: "The macOS app, CLI, VPS scripts, and profile generator are free for personal noncommercial use under the PolyForm Strict 1.0.0 source-available license — open for security audit with no trials or accounts (modification, rebranding, redistribution, and commercial use require a separate license from the author). You only pay for your own VPN subscription or VPS directly with your chosen provider.",
+      faq8A: "The app, CLI, VPS scripts, and profile generator are free for personal noncommercial use under PolyForm Strict 1.0.0. Source is open for audit with no trials or accounts; modification, rebranding, redistribution, and commercial use without the author's permission are prohibited. You only pay your chosen VPN or VPS provider directly.",
       faq9Q: "How does cascade VPN protect ChatGPT and Claude, why use Self-SNI, and how are torrents isolated?",
-      faq9A: "In Dual · VPN + VPS mode, the transit → personal VPS cascade hides VPN usage from your ISP while ChatGPT, Claude, and banks always see one static VPS IP locked by strictVpsIpLock. Self-SNI with your own subdomain + Caddy on VLESS Reality & XHTTP avoids blocked third-party SNIs like Microsoft, while P2P traffic stays isolated inside the dedicated Torrent pool so everyday nodes aren't banned.",
+      faq9A: "In Dual · VPN + VPS mode, the transit → personal VPS cascade hides VPN traffic from your ISP while ChatGPT, Claude, and banks always see one static VPS IP guarded by strictVpsIpLock. A custom subdomain with Caddy (Self-SNI on VLESS Reality + XHTTP) avoids blocked third-party SNIs such as Microsoft. Torrents and P2P sit in the separate Torrent pool so everyday nodes stay unbanned.",
+      faq10Q: "Are Windows, Linux, and Android versions planned?",
+      faq10A: "The v0.2.0 roadmap schedules desktop clients for Windows 10/11 (.exe, .msi, portable.zip) and Linux (.deb, .rpm, .AppImage) built in Flutter with a Go system daemon (WFP / nftables Kill Switch), followed by porting the Python backend to Go and building a dedicated Android client (keeping the native Swift macOS app). Stage v0.3.0 adds Multi-VPS, extra countries (KZ, TR, UZ, GE), guest invites without SSH, and node browsing inside subscriptions.",
       docsTitle: "Detailed guides",
       docsDesc: "Available directly inside the app's Help section and on GitHub.",
       docsList: [
         ["How to Use: Profiles & Routes", "First launch, switching profiles, and setting country directions."],
-        ["Architecture, mihomo/sing-box & DNS", "How the TUN pipeline, Fake-IP, Real-IP, and 3-tier DoH work."],
+        ["Architecture, mihomo/sing-box & DNS", "How the TUN pipeline, 12 protocols, Fake-IP, and 3-tier DoH work."],
         ["Operating Modes: Dual, VPS Only, VPN Only", "Choosing a setup with a self-hosted server or subscriptions alone."],
         ["Phones & Tablets (RabbitHole, Clash Mi, sing-box)", "QR subscriptions, offline archives, and required iOS/Android settings."],
         ["OpenWrt / Keenetic Routers, TV & Other PCs", "Configuring HomeProxy, PassWall2, podkop, nikki, and Apple TV."],
         ["Leak Protection, Kill Switch & LuLu", "pfctl anchor rules, Captive Wi-Fi pause, and SecretsVault Touch ID."],
-        ["Browsers, Policies & Development Setup", "Privacy policies, Spoof Timezone, WebRTC Leak Prevent, uBlock, and built-in leak test."],
+        ["Browsers, Policies & Development Setup", "Privacy policies for 9 browsers, Spoof Timezone, WebRTC Leak Prevent, uBlock, and leak test."],
         ["VPS Operations, Self-SNI & Common Fixes", "Updating nodes, XHTTP fallback, Multi-Mac isolation, and recovery."],
-        ["IP, DNS & WebRTC Leak Tests", "Verifying exit IPs, DNS containment, and ephemeral WebRTC safety."],
-        ["Glossary of Terms", "Plain definitions of protocols, БС whitelists, and routing groups."],
+        ["IP, DNS & WebRTC Leak Tests", "Verifying exit IPs, DNS containment, push delivery, and ephemeral WebRTC safety."],
+        ["Glossary of Terms", "Plain definitions of 12 protocols, БС whitelists, and routing groups."],
         ["Architecture Decisions & Comparisons", "Why the two-hop controller is built this way vs alternatives."],
-        ["Choosing a VPN Provider", "What to verify in transit subscriptions for БС and voice calls."],
-        ["CLI, Local MCP & AI Assistants", "Complete reference for all 34 CLI commands, 31 MCP tools, and top 6 clients."]
+        ["Choosing a VPN Provider", "What to verify in transit subscriptions for БС, voice calls, and gaming."],
+        ["CLI, Local MCP & AI Assistants", "Complete reference for all 34 CLI commands, 31 MCP tools, and 6 clients."]
       ],
       ctaBottomTitle: "Install " + CTA_INLINE_ICON_HTML + " on\u00A0macOS",
       footerTagline: "Split-tunneling and routing controller for macOS, VPS & mobile.",
@@ -768,8 +792,8 @@
       ftColProj: "Project",
       ftCmpAmn: "vs Amnezia (Self-Hosted)",
       ftCmpAmp: "vs Amnezia Premium",
-      cmpVpnName: "Commercial VPN",
-      ftAllComp: "Free Configs",
+      cmpVpnName: "vs Commercial VPN",
+      ftAllComp: "vs Free Configs",
       ftLicense: "PolyForm Strict 1.0.0",
       footerReleases: "Releases",
       footerContributing: "Contributing"
@@ -945,8 +969,7 @@
     var headAlt = document.createElement("div");
     headAlt.className = "cmp-head is-alt";
     var hAlt = document.createElement("h3");
-    hAlt.textContent = fixWidows("Выбирайте " + active.name, lang);
-    if (lang === "en") hAlt.textContent = fixWidows("Choose " + active.name, lang);
+    hAlt.textContent = fixWidows((lang === "en" ? "Choose " : "Выбирайте ") + active.name, lang);
     headAlt.appendChild(hAlt);
     cols.appendChild(headAlt);
 
@@ -1036,7 +1059,7 @@
       var shyRow = document.createElement("div");
       shyRow.className = "cmp-cell";
       shyRow.innerHTML = '<span class="cmp-icon is-shy">' + ICONS.check + '</span><span></span>';
-      shyRow.querySelector("span:last-child").textContent = fixWidows(pair[0][1], lang);
+      shyRow.querySelector("span:last-child").textContent = fixWidows(pair[0], lang);
       cellShy.appendChild(shyRow);
       cols.appendChild(cellShy);
     });
@@ -1288,9 +1311,7 @@
       var target = ((nextIdx % count) + count) % count;
       if (target === currentSlide) return;
       var prev = currentSlide;
-      var dir = nextIdx > prev ? 1 : (nextIdx < prev ? -1 : 1);
-      if (target === 0 && prev === count - 1 && nextIdx === count) dir = 1;
-      if (target === count - 1 && prev === 0 && nextIdx === -1) dir = -1;
+      var dir = nextIdx > prev ? 1 : -1;
 
       var outgoing = slides[prev];
       var incoming = slides[target];
@@ -1421,15 +1442,6 @@
   }
 
   function setupScrollTopLinks() {
-    if (window.location.hash === "#top") {
-      window.scrollTo(0, 0);
-      try {
-        if (window.history && typeof window.history.replaceState === "function") {
-          window.history.replaceState(null, "", window.location.pathname + window.location.search);
-        }
-      } catch (_) {}
-    }
-
     document.querySelectorAll("[data-scroll-top]").forEach(function (link) {
       link.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
