@@ -942,7 +942,7 @@ struct RoutesUnifiedView: View {
         switch rawName {
         case "🌍 Мир": return "globe"
         case "🇷🇺 РФ", "🇧🇾 РБ", "🇦🇿 АЗ": return "mappin.and.ellipse"
-        case "📞 Звонки": return "phone.connection"
+        case "📞 Звонки", "Звонки (БС)": return "phone.connection"
         case "🎮 Игры": return "gamecontroller"
         case "🔔 Push": return "bell"
         case "🧲 Торренты": return "arrow.up.arrow.down.circle"

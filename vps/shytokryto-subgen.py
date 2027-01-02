@@ -422,8 +422,11 @@ PUSH_DOMAINS = [
 RU_PUSH_DOMAINS = [
     "push.vk.com",
     "pns.vk.com",
+    "vkpns.vk.com",
+    "vkpns.vk.ru",
     "push.my.com",
     "vkpns-topics.rustore.ru",
+    "vkpns.rustore.ru",
     "push.rustore.ru",
     "push.yandex.net",
 ]
@@ -432,6 +435,7 @@ PUSH_IP_CIDRS = [
     "17.57.144.0/22",
     "17.188.128.0/18",
     "17.188.192.0/19",
+    "17.242.216.0/21",
     "17.248.128.0/18",
     "17.249.0.0/16",
     "17.250.0.0/16",
@@ -715,6 +719,7 @@ RU_VOIP_DOMAINS = [
     "trueconf.com",
     "dion.vc",
     "max.ru",
+    "oneme.ru",
 ]
 
 WORLD_VOIP_DOMAINS = [
@@ -1567,6 +1572,7 @@ def mobile_display_tag_map(cc: str) -> dict:
         "🇧🇾 РБ": "Беларусь",
         "🇦🇿 АЗ": "Азербайджан",
         "Звонки Авто": "Звонки Авто",
+        "Звонки (БС)": "Звонки (БС)",
         "VPS Доступ Авто": "VPS Доступ Авто",
         "🎮 Игры": "Игры",
         "🔔 Push": "Push",
@@ -4956,7 +4962,7 @@ def build_singbox_config(
         "VPN РФ", "VPN РФ Авто",
         "VPN РБ", "VPN РБ Авто",
         "VPN АЗ", "VPN АЗ Авто",
-        "VPS (Звонки)", "Звонки Авто", "VPS Доступ Авто",
+        "VPS (Звонки)", "Звонки Авто", "Звонки (БС)", "VPS Доступ Авто",
         "🌍 Мир", "🇷🇺 РФ", "🇧🇾 РБ", "🇦🇿 АЗ", "📞 Звонки", "🎮 Игры", "🔔 Push", "🧲 Торренты", "⭐ Исключения",
     ] + list(LEGACY_ROUTE_TAG_MAP.keys()) + list(tag_map.values())
     used_tags = set(reserved)
@@ -5576,6 +5582,17 @@ def build_singbox_config(
     else:
         calls_target = "DIRECT"
 
+    has_wl_auto_sb = bool(use_vpn and has_normal_non_ru and show_wl_pool and wl_pool_nodes)
+    if has_wl_auto_sb and calls_target not in ("DIRECT", "REJECT", "VPN (БС) Авто"):
+        manual_groups.append({
+            "type": "selector",
+            "tag": "Звонки (БС)",
+            "outbounds": [calls_target, "VPN (БС) Авто"],
+            "default": calls_target,
+            "interrupt_exist_connections": True,
+        })
+        calls_target = "Звонки (БС)"
+
     if use_vps and use_vpn and vps_hosts:
         vps_access_hops = [t for t in fast_pool_nodes if t not in {"REJECT", "DIRECT"}][:4 if mobile else 6]
         vps_access_members = list(dict.fromkeys([
@@ -5615,7 +5632,6 @@ def build_singbox_config(
 
     sb_dir_auto_dirs = [d for d in enabled_directions if dir_matched_tags[d]]
     has_wl_chain_sb = bool(use_vps and use_vpn and has_normal_non_ru and (wl_chain_tags if mobile else (wl_chain_tags or (show_wl_pool and wl_pool_nodes))))
-    has_wl_auto_sb = bool(use_vpn and has_normal_non_ru and show_wl_pool and wl_pool_nodes)
     choices = _base_route_choices(
         use_vps,
         use_vpn,
@@ -8555,6 +8571,22 @@ def build_mihomo_config(
         "  skip-domain:\n"
         '    - "Mijia Cloud"\n'
         '    - "+.push.apple.com"\n'
+        '    - "+.courier-push-apple.com.akadns.net"\n'
+        '    - "+.push-apple.com.akadns.net"\n'
+        '    - "mtalk.google.com"\n'
+        '    - "+.mtalk.google.com"\n'
+        '    - "mtalk4.google.com"\n'
+        '    - "alt1-mtalk.google.com"\n'
+        '    - "alt2-mtalk.google.com"\n'
+        '    - "alt3-mtalk.google.com"\n'
+        '    - "alt4-mtalk.google.com"\n'
+        '    - "alt5-mtalk.google.com"\n'
+        '    - "alt6-mtalk.google.com"\n'
+        '    - "alt7-mtalk.google.com"\n'
+        '    - "alt8-mtalk.google.com"\n'
+        '    - "mobile-gtalk.l.google.com"\n'
+        '    - "+.mobile-gtalk.l.google.com"\n'
+        '    - "mtalk.l.google.com"\n'
         '    - "cloudflare-ech.com"\n'
         "  skip-dst-address:\n"
         "    - 127.0.0.0/8\n"

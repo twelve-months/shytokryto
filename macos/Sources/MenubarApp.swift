@@ -851,6 +851,7 @@ final class AppState: ObservableObject {
         case "VPS (Hysteria2)": return "VPS \(vpsCountryCode) · Hysteria2"
         case "VPS (Звонки)": return tr("VPS \(vpsCountryCode) · Звонки Авто", "VPS \(vpsCountryCode) · Calls Auto")
         case "Звонки Авто": return tr("Звонки Авто", "Calls Auto")
+        case "Звонки (БС)": return tr("Звонки (БС)", "Calls (WL)")
         default: return stripLeadingEmojis(raw)
         }
     }

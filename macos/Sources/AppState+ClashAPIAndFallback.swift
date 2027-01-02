@@ -732,7 +732,7 @@ extension AppState {
             "VPN (БС) Авто → VPS", "VPN → VPS (БС) #1", "VPN → VPS (БС) #2", "VPN → VPS (БС) #3",
             "VPN Ручной → VPS", "VPN Ручной → VPS · Основной", "VPN Ручной → VPS (Fallback SNI)",
             "VPN Быстрый Авто", "VPN Резерв Авто", "VPN (БС) Авто", "VPN Белые списки Авто", "VPN Авто", "VPN Авто (VPS)",
-            "VPN Игры Авто", "VPN Торренты Авто", "VPN РФ Авто", "VPN РБ Авто", "VPN АЗ Авто", "Звонки Авто",
+            "VPN Игры Авто", "VPN Торренты Авто", "VPN РФ Авто", "VPN РБ Авто", "VPN АЗ Авто", "Звонки Авто", "Звонки (БС)",
             "VPN Ручной", "VPN Игры", "VPN Торренты", "VPN РФ", "VPN РБ", "VPN АЗ"
         ]
         var seenLeaves = Set<String>()

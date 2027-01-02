@@ -21,7 +21,8 @@
 - **Отказоустойчивость `БС`, изоляция `P2P`, звонки и игры:**
   - Парсер 10 протоколов (`vless`/`xhttp`, `trojan`, `hysteria2`, `tuic`, `ss`, `vmess`, `anytls`, `wireguard` [`amnezia-wg-option` в Mihomo, `endpoints[]` в `sing-box 1.14+`], `socks5`, `http`) фильтрует заглушки (и в кэше), проверяет WS `БС` через `probe_wl_ws_liveness` (TLS + WS `101`) и держит `VPN (БС) Авто` в `type: fallback` с 1-тап пресетами.
   - Все `Torrent`/`P2P`-узлы изолированы исключительно в `🧲 Торренты` (`VPN Торренты Авто` / `VPN Торренты` скрываются при 0 P2P-узлов с откатом в `REJECT`), не попадая ни в какие другие пулы.
-  - Голос/видео идут через 1-хоп пул `Звонки Авто` (`49152–65535/udp` + релеи выше игр и `UDP/443 REJECT`); игры (`MLBB`, `Steam` и др.), `Push`, `VoIP`, `Дзен` и `Магнит` держат Real-IP DNS вне `Fake-IP`. Полные матрицы проверяются в [test_routing_gates.py](../tests/test_routing_gates.py) и [docs/01-architecture.md](../docs/01-architecture.md).
+  - Голос/видео идут через 1-хоп пул `Звонки Авто` (`49152–65535/udp` + релеи выше игр и `UDP/443 REJECT`; в `sing-box` при наличии `БС`-узлов поверх него ставится 1-тап селектор `Звонки (БС)` `[Звонки Авто / VPN Авто, VPN (БС) Авто]`).
+  - Игры (`MLBB`, `Steam` и др.), `Push` (вкл. EU APNs `17.242.216.0/21`, `vkpns.*`, `oneme.ru`), `VoIP`, `Дзен` и `Магнит` держат Real-IP DNS вне `Fake-IP`, а `sniffer.skip-domain` в `Mihomo` защищает реальные CNAME APNs (`akadns.net`) и Google FCM (`mtalk.*` / `mobile-gtalk.l.google.com`). Полные матрицы — в [test_routing_gates.py](../tests/test_routing_gates.py) и [docs/01-architecture.md](../docs/01-architecture.md).
 
 ## 3. Сервер VPS (`vps/setup-vps.sh`) и Caddy
 

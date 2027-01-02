@@ -1911,20 +1911,33 @@ def gate_b22_wave_invariants(mod) -> bool:
 
         sb_and = mod.build_singbox_config(b21_state, b21_nodes["SUBA"] + b21_nodes["SUBB"], mobile=True, ios=False)
         for _vlbl, _vobj, _gm_tag in (("desktop", sb_desk, "🎮 Игры"), ("android", sb_and, "Игры"), ("ios", sb_ios, "Игры")):
+            _vo = {o.get("tag"): o for o in (_vobj.get("outbounds") or []) if isinstance(o, dict)}
+            _zc_bs = _vo.get("Звонки (БС)") or {}
+            _zc_auto = _vo.get("Звонки Авто") or {}
+            if (
+                _zc_bs.get("type") != "selector"
+                or _zc_bs.get("default") != "Звонки Авто"
+                or _zc_bs.get("outbounds") != ["Звонки Авто", "VPN (БС) Авто"]
+                or _zc_bs.get("interrupt_exist_connections") is not True
+                or _zc_auto.get("type") != "urltest"
+                or "VPN (БС) Авто" in (_zc_auto.get("outbounds") or [])
+            ):
+                print(f"[FAIL] Regression gate B22 ({_vlbl}): sing-box Звонки (БС) selector invalid: {_zc_bs}", file=sys.stderr)
+                ok = False
             _vr = (_vobj.get("route") or {}).get("rules") or []
             _iv_gm = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == _gm_tag and "5000:5059" in (r.get("port_range") or [])), -1)
-            _iv_udp = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and r.get("network") == ["udp"] and {596, 1400, 5349, 7882, 22466}.issubset(set(r.get("port") or []))), -1)
-            _iv_tcp = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and r.get("network") == ["tcp"] and {5222, 5349, 7881, 8801, 8802}.issubset(set(r.get("port") or []))), -1)
-            _iv_rng = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and r.get("network") == ["udp"] and "32000:32500" in (r.get("port_range") or [])), -1)
-            _iv_chime = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and "99.77.128.0/18" in (r.get("ip_cidr") or [])), -1)
-            _iv_ft = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and "17.0.0.0/8" in (r.get("ip_cidr") or []) and 16393 in (r.get("port") or [])), -1)
-            _iv_cmh = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and not r.get("network") and "CallsMediaHelper" in (r.get("process_name") or [])), -1)
+            _iv_udp = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and r.get("network") == ["udp"] and {596, 1400, 5349, 7882, 22466}.issubset(set(r.get("port") or []))), -1)
+            _iv_tcp = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and r.get("network") == ["tcp"] and {5222, 5349, 7881, 8801, 8802}.issubset(set(r.get("port") or []))), -1)
+            _iv_rng = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and r.get("network") == ["udp"] and "32000:32500" in (r.get("port_range") or [])), -1)
+            _iv_chime = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and "99.77.128.0/18" in (r.get("ip_cidr") or [])), -1)
+            _iv_ft = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and "17.0.0.0/8" in (r.get("ip_cidr") or []) and 16393 in (r.get("port") or [])), -1)
+            _iv_cmh = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and not r.get("network") and "CallsMediaHelper" in (r.get("process_name") or [])), -1)
             _iv_qrej = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("protocol") == ["quic"] and r.get("action") == "reject"), -1)
             _ru_tcp = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and "geoip-ru" in (r.get("rule_set") or []) and not r.get("port")), -1)
-            _iv_ephem = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("network") == ["udp"] and r.get("port_range") == ["49152:65535"] and r.get("outbound") == "Звонки Авто"), -1)
+            _iv_ephem = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("network") == ["udp"] and r.get("port_range") == ["49152:65535"] and r.get("outbound") == "Звонки (БС)"), -1)
             _unscoped_geo = any(isinstance(r, dict) and any(t in (r.get("rule_set") or []) for t in ("geoip-ru", "geoip-by", "geoip-az")) and not r.get("port") and r.get("network") != ["tcp"] for r in _vr)
             _udp_fb = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("network") == ["udp"] and set(r.keys()) == {"network", "outbound"} and r.get("outbound") == _gm_tag), -1)
-            _iv_proc = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки Авто" and r.get("network") == ["udp"] and ({"Telegram", "Slack", "Figma", "Miro", "MSTeams"}.issubset(set(r.get("process_name") or [])) or {"org.telegram.messenger", "com.Slack", "com.microsoft.teams"}.issubset(set(r.get("package_name") or [])))), -1)
+            _iv_proc = next((i for i, r in enumerate(_vr) if isinstance(r, dict) and r.get("outbound") == "Звонки (БС)" and r.get("network") == ["udp"] and ({"Telegram", "Slack", "Figma", "Miro", "MSTeams"}.issubset(set(r.get("process_name") or [])) or {"org.telegram.messenger", "com.Slack", "com.microsoft.teams"}.issubset(set(r.get("package_name") or [])))), -1)
             if (
                 not (0 <= _iv_udp < _iv_gm and 0 <= _iv_tcp < _iv_gm and 0 <= _iv_rng < _iv_gm and 0 <= _iv_ft < _iv_gm and 0 <= _iv_chime < _iv_gm)
                 or (_vlbl == "desktop" and not (0 <= _iv_cmh < _iv_gm)) or (_vlbl != "desktop" and _iv_cmh >= 0)
@@ -2006,6 +2019,52 @@ def gate_b22_wave_invariants(mod) -> bool:
             or not ("БС-3" in _b22_ios_bs_clean[0] and "БС-4" in _b22_ios_bs_clean[1])
         ):
             print("[FAIL] Regression gate B22: near-reserve / non-EU exclusion / iOS XHTTP БС grouping check failed", file=sys.stderr)
+            ok = False
+
+        # Push & Messenger БС hardening assertions (APNs/FCM skip-domain, RU push/MAX Real-IP, sing-box Звонки (БС))
+        sb_vo_bs = mod.build_singbox_config({**b21_state, "routingMode": "vpn_only"}, b21_nodes["SUBA"] + b21_nodes["SUBB"], mobile=True, ios=True)
+        sb_vo_outs = {o.get("tag"): o for o in (sb_vo_bs.get("outbounds") or []) if isinstance(o, dict)}
+        sb_vo_zc = sb_vo_outs.get("Звонки (БС)") or {}
+        if sb_vo_zc.get("type") != "selector" or sb_vo_zc.get("default") != "VPN Авто" or sb_vo_zc.get("outbounds") != ["VPN Авто", "VPN (БС) Авто"]:
+            print(f"[FAIL] Regression gate B22: vpn_only sing-box Звонки (БС) selector invalid: {sb_vo_zc}", file=sys.stderr)
+            ok = False
+        if "Звонки (БС)" in eu_outs or not any(isinstance(r, dict) and r.get("outbound") == "Звонки Авто" for r in ((eu_sb.get("route") or {}).get("rules") or [])):
+            print("[FAIL] Regression gate B22: no-БС sing-box profile must omit Звонки (БС) and route directly to Звонки Авто", file=sys.stderr)
+            ok = False
+        for _sb_p_lbl, _sb_p_obj in (("ios_dual", sb_ios), ("android_dual", sb_and), ("ios_vpn_only", sb_vo_bs)):
+            _rc_p, _err_p = run_singbox_check(_sb_p_obj, sb_bin)
+            if _rc_p != 0:
+                print(f"[FAIL] Regression gate B22 sing-box check ({_sb_p_lbl}):\n{_err_p}", file=sys.stderr)
+                ok = False
+        for _mh_p_lbl, _mh_p_txt in (("desktop", mh_desk), ("android", mh_and), ("ios", mh_ios)):
+            _skip_blk_p = _mh_p_txt.split("skip-domain:", 1)[1].split("skip-dst-address:", 1)[0]
+            _fk_blk_p = _mh_p_txt.split("fake-ip-filter:", 1)[1].split("default-nameserver:", 1)[0]
+            if "ports: [443, 8443, 5223, 2197, 5228-5230]" not in _mh_p_txt:
+                print(f"[FAIL] Regression gate B22 ({_mh_p_lbl}): sniffer TLS ports altered", file=sys.stderr)
+                ok = False
+            for _req_skip in (
+                "+.courier-push-apple.com.akadns.net", "+.push-apple.com.akadns.net",
+                "mtalk.google.com", "+.mtalk.google.com", "mobile-gtalk.l.google.com",
+                "+.mobile-gtalk.l.google.com", "mtalk.l.google.com",
+            ):
+                if _req_skip not in _skip_blk_p:
+                    print(f"[FAIL] Regression gate B22 ({_mh_p_lbl}): skip-domain missing {_req_skip}", file=sys.stderr)
+                    ok = False
+            for _req_real in ("vkpns.vk.com", "vkpns.vk.ru", "vkpns.rustore.ru", "oneme.ru"):
+                if f"+.{_req_real}" not in _fk_blk_p or f"DOMAIN-SUFFIX,{_req_real}," not in _mh_p_txt:
+                    print(f"[FAIL] Regression gate B22 ({_mh_p_lbl}): missing Real-IP or rule for {_req_real}", file=sys.stderr)
+                    ok = False
+            if "IP-CIDR,17.242.216.0/21,Push,no-resolve" not in _mh_p_txt and "IP-CIDR,17.242.216.0/21,🔔 Push,no-resolve" not in _mh_p_txt:
+                print(f"[FAIL] Regression gate B22 ({_mh_p_lbl}): missing EU APNs IP-CIDR 17.242.216.0/21", file=sys.stderr)
+                ok = False
+        _sb_dns_txt = json.dumps((sb_ios.get("dns") or {}).get("rules") or [], ensure_ascii=False)
+        _sb_rt_txt = json.dumps((sb_ios.get("route") or {}).get("rules") or [], ensure_ascii=False)
+        for _req_sb_real in ("vkpns.vk.com", "vkpns.vk.ru", "vkpns.rustore.ru", "oneme.ru"):
+            if _req_sb_real not in _sb_dns_txt or _req_sb_real not in _sb_rt_txt:
+                print(f"[FAIL] Regression gate B22 (sb_ios): missing Real-IP/route for {_req_sb_real}", file=sys.stderr)
+                ok = False
+        if "17.242.216.0/21" not in _sb_rt_txt:
+            print("[FAIL] Regression gate B22 (sb_ios): missing EU APNs CIDR 17.242.216.0/21", file=sys.stderr)
             ok = False
         if len(mh_ios.encode("utf-8")) > 70 * 1024:
             print(f"[FAIL] Regression gate B22: mihomo-ios.yaml exceeded 70 KB ({len(mh_ios.encode('utf-8'))} B)", file=sys.stderr)
