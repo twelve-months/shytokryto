@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""Unified CLI for shytokryto v0.1.2 (sing-box + mihomo, Schema v2; never prints secrets)."""
+"""Unified CLI for shytokryto v0.1.3 (sing-box + mihomo, Schema v2; never prints secrets)."""
 import argparse
 import base64
 import contextlib
@@ -112,7 +112,7 @@ def _read_cli_version():
                     return v
             except Exception:
                 pass
-    return "0.1.2"
+    return "0.1.3"
 
 
 CLI_VERSION = _read_cli_version()
