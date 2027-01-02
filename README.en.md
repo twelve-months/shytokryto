@@ -203,9 +203,16 @@ python3 scripts/build.py --dmg            # Build signed dist/shytokryto.dmg + S
 | [Choosing a VPN Provider](docs/en/11-vpn-providers.md) | [Выбор VPN-провайдера](docs/11-vpn-providers.md) |
 | [CLI, Local MCP & AI Assistants](docs/en/12-cli-mcp.md) | [CLI, локальный MCP и ИИ-ассистенты](docs/12-cli-mcp.md) |
 
-## Roadmap (`v0.2.0`)
+## Roadmap (`v0.2.0 → v0.3.0`)
 
 Planned upcoming milestones (full checklist in [TODO.md](TODO.md)):
+
+### v0.2.0 · Cross-Platform Port (Flutter)
+
+- **Windows 10/11 & Linux Desktop on Flutter** *(native Swift app stays on macOS; Flutter UI itself is also testable natively on macOS alongside Windows/Linux)*: ready-to-run **Windows** (`.exe`, `.msi`, `portable.zip`), **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`), and **Any Linux** (`.AppImage` `amd64`/`arm64`) builds sharing the Python engine plus a lightweight Go system daemon (`WFP` / `nftables` Kill Switch, autostart, browser policies).
+- **Dedicated Android Client** *(Phase 2 right after desktop on the shared Flutter codebase)*: Kotlin `VpnService` + `mihomo`/`sing-box` cores (`.aar`), 1-tap `БС`, routes, and VPS/Mac profile sync.
+
+### v0.3.0 · Feature Expansion
 
 - **Multi-VPS Support:** Global pool of personal servers across multiple countries, per-profile VPS selection, separate SSH aliases, and `3x-ui` Auto-SSO while preserving `strictVpsIpLock`.
 - **More Regional Directions & Countries:** Additional concurrent country directions (`KZ`, `TR`, `UZ`, `GE`, etc.) backed by separate sanitized `GeoIP`/`Geosite` sets and per-country `Forbid DIRECT` locks.
