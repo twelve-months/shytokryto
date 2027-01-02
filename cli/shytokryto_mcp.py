@@ -468,7 +468,7 @@ def _read_version() -> str:
                     return v
             except Exception:
                 pass
-    return "0.1.3"
+    return "0.1.4"
 
 
 def _find_cli_script() -> pathlib.Path:
