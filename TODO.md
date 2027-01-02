@@ -6,8 +6,11 @@
   - Артефакты релизов в CI: **Windows 10/11** (`setup.exe`, `.msi`, `portable.zip` со встроенным портативным Python embeddable / `python-build-standalone`), **Linux** — **Ubuntu / Debian / Mint** (`.deb` `amd64`/`arm64`), **Fedora / openSUSE** (`.rpm` `x86_64`/`aarch64`), **Any Linux** (`.AppImage` `amd64`/`arm64`).
   - Кроссплатформенная адаптация общего Python-бэкенда (`cli/` + `vps/shytokryto-subgen.py`: пути `%APPDATA%`/XDG, блокировки файлов без Unix-only `fcntl`, единый генератор для всех ОС и VPS).
   - Лёгкий системный сервис-демон на Go и OS-интеграции: `Windows Service` + `WFP`/Windows Firewall Kill Switch + политики браузеров в реестре; Linux `systemd` + `nftables` Kill Switch + `/etc/opt/chrome/policies/managed` и `/etc/firefox/policies/`.
+- [ ] **Поэтапная унификация бэкенда (`Python → Go`, отказ от Python-зависимости у пользователя):**
+  - Этап 1 (вместе с десктопом Windows/Linux): системный демон и Kill Switch (`WFP` / `nftables`) пишутся сразу на **Go** рядом с временно вшитым Python-бэкендом (`embedded Python` в Windows-установщике и `.AppImage`) — чтобы не тормозить первый кроссплатформенный релиз.
+  - Этап 2 (к Android / `v0.2.x`): портирование `subgen`, `rules_sync`, `cli`, `diag` и `mcp` в единый кросс-компилируемый бинарник на **Go** (`darwin`, `windows`, `linux` + VPS) и общий `.aar` через `gomobile` с 1-в-1 сверкой на 8 текущих наборах тестов (`~5–10 мс` старт CLI и 0 зависимостей от Python).
 - [ ] **Собственный Android-клиент (этап 2 после десктопа, на той же Flutter-базе):**
-  - Kotlin-мост к `VpnService` + нативные ядра `mihomo` / `sing-box` (`.aar` через Go `gomobile`), единый интерфейс с маршрутами, 1-тап `БС`, диагностикой и синхронизацией профиля с VPS/Mac (с последующим выносом генератора конфигов на Go для автономного режима без Mac).
+  - Kotlin-мост к `VpnService` + нативные ядра `mihomo` / `sing-box` и Go-генератор в одном `.aar` через `gomobile`, единый интерфейс с маршрутами, 1-тап `БС`, диагностикой и автономной работой без Mac и VPS.
 
 ## v0.3.0
 - [ ] **Multi-VPS support (несколько личных VPS-серверов одновременно):**
