@@ -122,7 +122,6 @@ def resolve_runtime_context(ip_arg, sni_arg, sub_arg):
         "core_engine": "mihomo",
         "vps_cc": "DE",
         "enabled_dirs": [],
-        "forbid_ru_direct": True,
         "forbid_by_dir": {"RU": True, "BY": True, "AZ": True},
         "vision_port": 443,
         "xhttp_port": 8443,
@@ -181,8 +180,6 @@ def resolve_runtime_context(ip_arg, sni_arg, sub_arg):
             elif d.get("secondaryCountryCode") in ("RU", "BY"):
                 ctx["enabled_dirs"] = [str(d["secondaryCountryCode"])]
             fd_map = src.get("forbidDirectByDirection") if isinstance(src.get("forbidDirectByDirection"), dict) else {}
-            if "RU" in fd_map or "ru" in fd_map:
-                ctx["forbid_ru_direct"] = bool(fd_map.get("RU", fd_map.get("ru", True)))
             ctx["forbid_by_dir"] = {
                 dc: bool(fd_map.get(dc, fd_map.get(dc.lower(), True)))
                 for dc in ("RU", "BY", "AZ")
@@ -274,7 +271,7 @@ def check_clock_skew():
     )
     for url in date_urls:
         try:
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "shytokryto/0.1"})
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "shytokryto/0.1.4"})
             with urllib.request.urlopen(req, timeout=3.5) as resp:
                 dh = resp.headers.get("Date")
         except urllib.error.HTTPError as he:
@@ -530,13 +527,18 @@ def check_remote_profile_health(remote_url, remote_mihomo_url="", expected_ip=""
             audit_issues.append(t("sing-box без фоллбека NETWORK,udp в Звонки Авто", "sing-box missing fallback udp rule to Звонки Авто"))
 
         def _count_comm_outbounds(cfg_obj: dict) -> int:
-            return sum(
+            obs_cnt = sum(
                 1 for o in (cfg_obj.get("outbounds") or [])
                 if isinstance(o, dict)
-                and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks")
+                and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks", "anytls", "socks", "http")
                 and str(o.get("tag") or "") not in ("VPS", "VPS · Основной", "VPS (Fallback SNI)", "VPS (Hysteria2)", "VPN Авто → VPS", "VPN Авто → VPS · Основной", "VPN Авто → VPS (Fallback SNI)", "VPN Ручной → VPS")
                 and not str(o.get("tag") or "").startswith(("VPS ", "VPN Авто → VPS", "VPN Ручной → VPS", "VPN → VPS"))
             )
+            eps_cnt = sum(
+                1 for ep in (cfg_obj.get("endpoints") or [])
+                if isinstance(ep, dict) and str(ep.get("type") or "") == "wireguard"
+            )
+            return obs_cnt + eps_cnt
 
         comm_cnt = _count_comm_outbounds(data)
         ob_by_tag = {str(o.get("tag") or ""): o for o in (data.get("outbounds") or []) if isinstance(o, dict)}
@@ -544,7 +546,7 @@ def check_remote_profile_health(remote_url, remote_mihomo_url="", expected_ip=""
         ru_excl_re = re.compile(r"(?i)Россия|Russia|Москва|Moscow|Санкт-Петербург|Saint[\s-]?Petersburg|\bSPB\b|Новосибирск|Екатеринбург|Казань|俄罗斯|🇷🇺|\bRU\b")
         has_tcp_normal_non_ru = any(
             isinstance(o, dict)
-            and str(o.get("type") or "") in ("vless", "vmess", "trojan", "shadowsocks")
+            and str(o.get("type") or "") in ("vless", "vmess", "trojan", "shadowsocks", "anytls", "socks", "http")
             and str(o.get("tag") or "") not in ("VPS", "VPS · Основной", "VPS (Fallback SNI)", "VPS (Hysteria2)", "VPN Авто → VPS", "VPN Авто → VPS · Основной", "VPN Авто → VPS (Fallback SNI)", "VPN Ручной → VPS")
             and not str(o.get("tag") or "").startswith(("VPS ", "VPN Авто → VPS", "VPN Ручной → VPS", "VPN → VPS"))
             and not wl_re.search(str(o.get("tag") or ""))
@@ -593,11 +595,14 @@ def check_remote_profile_health(remote_url, remote_mihomo_url="", expected_ip=""
         tor_re = re.compile(r"(?i)\b(?:torrent|p2p)\b|торрент")
         has_non_torrent_comm = any(
             isinstance(o, dict)
-            and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks")
+            and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks", "anytls", "socks", "http")
             and str(o.get("tag") or "") not in ("VPS", "VPS · Основной", "VPS (Fallback SNI)", "VPS (Hysteria2)", "VPN Авто → VPS", "VPN Авто → VPS · Основной", "VPN Авто → VPS (Fallback SNI)", "VPN Ручной → VPS")
             and not str(o.get("tag") or "").startswith(("VPS ", "VPN Авто → VPS", "VPN Ручной → VPS", "VPN → VPS"))
             and not tor_re.search(str(o.get("tag") or ""))
             for o in (data.get("outbounds") or [])
+        ) or any(
+            isinstance(ep, dict) and str(ep.get("type") or "") == "wireguard" and not tor_re.search(str(ep.get("tag") or ""))
+            for ep in (data.get("endpoints") or [])
         )
         if has_non_torrent_comm:
             for non_tor_grp in (
@@ -619,7 +624,7 @@ def check_remote_profile_health(remote_url, remote_mihomo_url="", expected_ip=""
                 audit_issues.append(t("UDP-узел (Hysteria2/TUIC) попал в VPN Быстрый Авто", "UDP node (hysteria2/tuic) leaked into VPN Быстрый Авто"))
             has_normal_non_ru = any(
                 isinstance(o, dict)
-                and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks")
+                and str(o.get("type") or "") in ("vless", "vmess", "trojan", "hysteria2", "tuic", "shadowsocks", "anytls", "socks", "http")
                 and str(o.get("tag") or "") not in ("VPS", "VPS · Основной", "VPS (Fallback SNI)", "VPS (Hysteria2)", "VPN Авто → VPS", "VPN Авто → VPS · Основной", "VPN Авто → VPS (Fallback SNI)", "VPN Ручной → VPS")
                 and not str(o.get("tag") or "").startswith(("VPS ", "VPN Авто → VPS", "VPN Ручной → VPS", "VPN → VPS"))
                 and not wl_re.search(str(o.get("tag") or ""))
@@ -1398,7 +1403,7 @@ def check_vps_from_rf(ip, port, ms_unit):
     if not ip:
         return None
     try:
-        req_n = urllib.request.Request("https://check-host.net/nodes/hosts", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1"})
+        req_n = urllib.request.Request("https://check-host.net/nodes/hosts", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
         with urllib.request.urlopen(req_n, timeout=4.0) as r:
             nodes_map = json.loads(r.read().decode("utf-8")).get("nodes") or {}
         ru_nodes = []
@@ -1411,7 +1416,7 @@ def check_vps_from_rf(ip, port, ms_unit):
             return None
         ru_nodes = ru_nodes[:4]
         qs = urllib.parse.urlencode([("host", f"{ip}:{port}")] + [("node", n) for n, _ in ru_nodes])
-        req_c = urllib.request.Request(f"https://check-host.net/check-tcp?{qs}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1"})
+        req_c = urllib.request.Request(f"https://check-host.net/check-tcp?{qs}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
         with urllib.request.urlopen(req_c, timeout=4.0) as r:
             rid = json.loads(r.read().decode("utf-8")).get("request_id")
         if not rid:
@@ -1419,7 +1424,7 @@ def check_vps_from_rf(ip, port, ms_unit):
         res_data = {}
         for _ in range(4):
             time.sleep(0.9)
-            req_r = urllib.request.Request(f"https://check-host.net/check-result/{rid}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1"})
+            req_r = urllib.request.Request(f"https://check-host.net/check-result/{rid}", headers={"Accept": "application/json", "User-Agent": "shytokryto/0.1.4"})
             with urllib.request.urlopen(req_r, timeout=4.0) as r:
                 res_data = json.loads(r.read().decode("utf-8")) or {}
             if all(res_data.get(n) is not None for n, _ in ru_nodes):
@@ -1444,7 +1449,7 @@ def check_sni_cert_dns_and_headers(domain, expected_ip):
         f"https://sky.rethinkdns.com/dns-query?name={domain}&type=A",
     ):
         try:
-            req = urllib.request.Request(doh, headers={"Accept": "application/dns-json", "User-Agent": "shytokryto/0.1"})
+            req = urllib.request.Request(doh, headers={"Accept": "application/dns-json", "User-Agent": "shytokryto/0.1.4"})
             with urllib.request.urlopen(req, timeout=3.5) as r:
                 ans = json.loads(r.read().decode("utf-8")).get("Answer") or []
                 ips = [str(a.get("data")) for a in ans if a.get("type") == 1 and a.get("data")]
@@ -2302,6 +2307,37 @@ def main():
                     prov_stat = json.loads(ps_path.read_text(encoding="utf-8"))
                 except Exception:
                     prov_stat = {}
+            def _fmt_skip_reasons(rmap: dict) -> str:
+                if not isinstance(rmap, dict) or not rmap:
+                    return ""
+                labels = {
+                    "excluded_stub": t("инфо-строки", "info stubs"),
+                    "duplicate": t("дубли", "duplicates"),
+                    "mieru": t("Mieru (только mihomo)", "Mieru (mihomo-only)"),
+                    "xhttp": t("XHTTP (только mihomo)", "XHTTP (mihomo-only)"),
+                    "amnezia_wg": t("AmneziaWG (только mihomo)", "AmneziaWG (mihomo-only)"),
+                    "shadowtls_no_inner": t("ShadowTLS без SS", "standalone ShadowTLS"),
+                    "unsupported_transport": t("неподдерж. транспорт", "unsupported transport"),
+                    "invalid_fields": t("битые поля", "invalid fields"),
+                }
+                parts = []
+                for rk, rv in rmap.items():
+                    try:
+                        iv = int(rv or 0)
+                    except Exception:
+                        continue
+                    if iv <= 0:
+                        continue
+                    ks = str(rk)
+                    if ks in labels:
+                        lbl = labels[ks]
+                    elif ks.startswith("unsupported_"):
+                        lbl = ks[12:].upper()
+                    else:
+                        lbl = ks
+                    parts.append(f"{lbl}: {iv}")
+                return ", ".join(parts)
+
             subs_meta = prov_stat.get("subscriptions") if isinstance(prov_stat.get("subscriptions"), dict) else {}
             now_ep = int(time.time())
             for sub in ctx["subs"]:
@@ -2314,27 +2350,44 @@ def main():
                 cnt = int(meta["nodeCount"] if "nodeCount" in meta else (prov_stat.get("nodeCount") or 0))
                 exp_at = int(meta["expireAt"] if "expireAt" in meta else (prov_stat.get("expireAt") or 0))
                 used_cache = bool(meta.get("usedCacheFallback", prov_stat.get("usedCacheFallback", False)))
+                skipped_n = int(meta["skippedNodes"] if "skippedNodes" in meta else (prov_stat.get("skippedNodes") or 0))
+                skipped_r = meta.get("skippedReasons") if isinstance(meta.get("skippedReasons"), dict) else (
+                    prov_stat.get("skippedReasons") if len(ctx["subs"]) == 1 and isinstance(prov_stat.get("skippedReasons"), dict) else {}
+                )
+                skip_rs_s = _fmt_skip_reasons(skipped_r)
+                skip_suffix_ru = f" · пропущено {skipped_n}" + (f" ({skip_rs_s})" if skip_rs_s else "") if skipped_n > 0 else ""
+                skip_suffix_en = f" · {skipped_n} skipped" + (f" ({skip_rs_s})" if skip_rs_s else "") if skipped_n > 0 else ""
                 if exp_at > 0 and now_ep >= exp_at:
                     row(f"sub_{s_id}", "subs_rules", "err", f"{t('Подписка', 'Subscription')}: {s_name}",
                         t("Срок подписки истёк", "Subscription expired"),
                         t("Продли подписку или замени ссылку в «Подписки VPN».", "Renew subscription or update link in VPN Subscriptions."), action="subs")
                 elif not has_phys_net:
                     row(f"sub_{s_id}", "subs_rules", "standby", f"{t('Подписка', 'Subscription')}: {s_name}",
-                        t(f"Оффлайн · в кэше {cnt} серверов", f"Offline · {cnt} cached nodes"))
+                        t(f"Оффлайн · в кэше {cnt} серверов{skip_suffix_ru}", f"Offline · {cnt} cached nodes{skip_suffix_en}"))
                 elif not has_net_probe:
                     row(f"sub_{s_id}", "subs_rules", "standby", f"{t('Подписка', 'Subscription')}: {s_name}",
-                        t(f"Kill Switch · в кэше {cnt} серверов", f"Kill Switch locked · {cnt} cached nodes"))
+                        t(f"Kill Switch · в кэше {cnt} серверов{skip_suffix_ru}", f"Kill Switch locked · {cnt} cached nodes{skip_suffix_en}"))
                 elif cnt == 0 or not reachable:
                     row(f"sub_{s_id}", "subs_rules", "warn" if cnt > 0 else "err", f"{t('Подписка', 'Subscription')}: {s_name}",
-                        t(f"Хост {s_host}:{s_port} недоступен · кэш: {cnt}", f"Host {s_host}:{s_port} unreachable · cached: {cnt}"),
+                        t(f"Хост {s_host}:{s_port} недоступен · кэш: {cnt}{skip_suffix_ru}", f"Host {s_host}:{s_port} unreachable · cached: {cnt}{skip_suffix_en}"),
                         t("Обнови подписки — при блокировке провайдером загрузка пойдёт через туннель.", "Refresh subscriptions (retries through active tunnel)."), action="subs")
                 elif used_cache:
                     row(f"sub_{s_id}", "subs_rules", "warn", f"{t('Подписка', 'Subscription')}: {s_name}",
-                        t(f"Работает сохранённый кэш ({cnt} серверов)", f"Running on cached nodes ({cnt})"),
+                        t(f"Работает сохранённый кэш ({cnt} серверов){skip_suffix_ru}", f"Running on cached nodes ({cnt}){skip_suffix_en}"),
                         t("Попробуй обновить подписку через активный туннель.", "Refresh subscription via tunnel."), action="subs")
                 else:
                     row(f"sub_{s_id}", "subs_rules", "ok", f"{t('Подписка', 'Subscription')}: {s_name}",
-                        t(f"Активна · {cnt} серверов", f"Healthy · {cnt} nodes"))
+                        t(f"Активна · {cnt} серверов{skip_suffix_ru}", f"Healthy · {cnt} nodes{skip_suffix_en}"))
+
+            eng_key = "singbox" if core_engine == "sing-box" else "mihomo"
+            eng_skip_root = prov_stat.get("engineSkipped") if isinstance(prov_stat.get("engineSkipped"), dict) else {}
+            eng_skip_map = eng_skip_root.get(eng_key) if isinstance(eng_skip_root.get(eng_key), dict) else {}
+            eng_skip_total = sum(int(v or 0) for v in eng_skip_map.values()) if eng_skip_map else 0
+            if eng_skip_total > 0:
+                eng_rs_s = _fmt_skip_reasons(eng_skip_map)
+                row("subs_engine_skipped", "subs_rules", "info",
+                    t(f"Пропущено ядром {core_engine}", f"Skipped by {core_engine}"),
+                    t(f"{eng_skip_total} узл." + (f" ({eng_rs_s})" if eng_rs_s else ""), f"{eng_skip_total} node(s)" + (f" ({eng_rs_s})" if eng_rs_s else "")))
 
         if routing_mode in ("dual", "vpn_only") and any(d in ctx["enabled_dirs"] for d in ("RU", "BY", "AZ")):
             pc_files = []
@@ -2379,7 +2432,7 @@ def main():
             except Exception:
                 cached_dir_counts = {"RU": 0, "BY": 0, "AZ": 0}
 
-            forbid_by_dir = ctx.get("forbid_by_dir") or {"RU": ctx["forbid_ru_direct"], "BY": True, "AZ": True}
+            forbid_by_dir = ctx.get("forbid_by_dir") or {"RU": True, "BY": True, "AZ": True}
             if "RU" in ctx["enabled_dirs"]:
                 ru_cnt = cached_dir_counts["RU"]
                 if ru_cnt == 0:

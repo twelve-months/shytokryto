@@ -1080,7 +1080,7 @@ def detect_lulu():
 def fetch_external_ip():
     for url in ("https://api4.ipify.org", "https://ipv4.icanhazip.com", "https://api.ipify.org"):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "shytokryto/0.1"})
+            req = urllib.request.Request(url, headers={"User-Agent": f"shytokryto/{CLI_VERSION}"})
             with urllib.request.urlopen(req, timeout=3.5) as resp:
                 ip = resp.read().decode("utf-8", errors="ignore").strip()
                 if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", ip):
@@ -1219,6 +1219,9 @@ def _read_subscription_timestamps():
     last_chk = 0
     used_cache = False
     cnt = 0
+    skipped_nodes = 0
+    skipped_reasons = {}
+    engine_skipped = {}
     ps_p = SUPPORT_DIR / "provider_status.json"
     if ps_p.exists():
         try:
@@ -1227,6 +1230,11 @@ def _read_subscription_timestamps():
             last_chk = max(last_chk, int(ps.get("updatedAt") or 0))
             used_cache = bool(ps.get("usedCacheFallback"))
             cnt = int(ps.get("nodeCount") or 0)
+            skipped_nodes = int(ps.get("skippedNodes") or 0)
+            if isinstance(ps.get("skippedReasons"), dict):
+                skipped_reasons = {str(k): int(v) for k, v in ps["skippedReasons"].items() if int(v or 0) > 0}
+            if isinstance(ps.get("engineSkipped"), dict):
+                engine_skipped = ps["engineSkipped"]
         except Exception:
             pass
     for p in (SUPPORT_DIR / "provider_cache.json", SUPPORT_DIR / "providers/vpn.yaml", SUPPORT_DIR / "providers/vpn_0.yaml"):
@@ -1243,6 +1251,9 @@ def _read_subscription_timestamps():
                 pass
     return {
         "cached_nodes": cnt,
+        "skipped_nodes": skipped_nodes,
+        "skipped_reasons": skipped_reasons,
+        "engine_skipped": engine_skipped,
         "last_updated_at": last_live,
         "last_updated_formatted": _fmt_ts(last_live),
         "last_checked_at": last_chk,
@@ -1380,9 +1391,10 @@ def cmd_status(args):
     if third_party.get("detected"):
         tp_list = ", ".join(str(x) for x in (third_party.get("items") or []))
         print(f"{tr('Сторонний VPN:', 'Third-Party VPN:')} {tp_list}")
-    if mode != "vps_only" and sub_meta["cached_nodes"] > 0:
+    if mode != "vps_only" and (sub_meta["cached_nodes"] > 0 or sub_meta["skipped_nodes"] > 0):
         ts_txt = f" ({sub_meta['last_updated_formatted']})" if sub_meta["last_updated_formatted"] else ""
-        print(f"Subscription:   {sub_meta['cached_nodes']} nodes{ts_txt}")
+        skip_txt = f" ({tr('пропущено', 'skipped')}: {sub_meta['skipped_nodes']})" if sub_meta["skipped_nodes"] > 0 else ""
+        print(f"Subscription:   {sub_meta['cached_nodes']} nodes{ts_txt}{skip_txt}")
     if cats:
         print(f"\n{tr('Категории:', 'Categories:')}")
         for c, info in cats.items():
@@ -2588,7 +2600,7 @@ def _read_app_version(app_name):
 
 def _fetch_github_latest(repo):
     url = f"https://api.github.com/repos/{repo}/releases/latest"
-    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "shytokryto/0.1"})
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": f"shytokryto/{CLI_VERSION}"})
     try:
         with urllib.request.urlopen(req, timeout=6.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -7427,6 +7439,8 @@ def cmd_sub(args):
                 "enabled": bool(s.get("enabled", True)),
                 "hasUrl": bool(u),
                 "nodeCount": int(meta.get("nodeCount") or 0),
+                "skippedNodes": int(meta.get("skippedNodes") or 0),
+                "skippedReasons": meta.get("skippedReasons") if isinstance(meta.get("skippedReasons"), dict) else {},
                 "ok": meta.get("ok") if "ok" in meta else None,
                 "usedCacheFallback": bool(meta.get("usedCacheFallback", False)),
                 "expireAt": int(meta.get("expireAt") or 0),
@@ -7440,6 +7454,8 @@ def cmd_sub(args):
                 "enabled": True,
                 "hasUrl": True,
                 "nodeCount": int(ps_doc.get("nodeCount") or 0),
+                "skippedNodes": int(ps_doc.get("skippedNodes") or 0),
+                "skippedReasons": ps_doc.get("skippedReasons") if isinstance(ps_doc.get("skippedReasons"), dict) else {},
                 "ok": ps_doc.get("ok") if "ok" in ps_doc else None,
                 "usedCacheFallback": bool(ps_doc.get("usedCacheFallback", False)),
                 "expireAt": int(ps_doc.get("expireAt") or 0),
@@ -7454,7 +7470,8 @@ def cmd_sub(args):
         for it in items:
             state_s = tr("вкл", "on") if it["enabled"] else tr("выкл", "off")
             nodes_s = f"{it['nodeCount']} nodes" if it["nodeCount"] else "0 nodes"
-            print(f"  #{it['index']:2d}  [{state_s:3}]  {it['name']:20}  {nodes_s:10}  id={it['id']}")
+            skip_s = f"  ({tr('пропуск', 'skip')}: {it['skippedNodes']})" if it["skippedNodes"] > 0 else ""
+            print(f"  #{it['index']:2d}  [{state_s:3}]  {it['name']:20}  {nodes_s:10}  id={it['id']}{skip_s}")
         return 0
 
     if scmd == "add":

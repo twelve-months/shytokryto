@@ -989,8 +989,8 @@ struct SubscriptionModalSheetView: View {
                     }
                 } footer: {
                     SectionFooterText(model.tr(
-                        "Поддерживаются Clash/Mihomo YAML и списки VLESS (Reality/TLS), Hysteria2, Trojan, Shadowsocks. Критерии выбора описаны в Справке.",
-                        "Supports Clash/Mihomo YAML and VLESS (Reality/TLS), Hysteria2, Trojan, Shadowsocks URIs. See Help guides for provider criteria."
+                        "Поддерживаются Clash/Mihomo YAML и списки (12 протоколов: VLESS/XHTTP, Trojan, Hysteria2, TUIC, Shadowsocks, VMess, AnyTLS, WireGuard/AmneziaWG, SOCKS5, HTTP(S), ShadowTLS и Mieru). Критерии выбора описаны в Справке.",
+                        "Supports Clash/Mihomo YAML and URI lists (12 protocols: VLESS/XHTTP, Trojan, Hysteria2, TUIC, Shadowsocks, VMess, AnyTLS, WireGuard/AmneziaWG, SOCKS5, HTTP(S), ShadowTLS, and Mieru). See Help guides for provider criteria."
                     ))
                 }
             }
@@ -1191,12 +1191,14 @@ struct SubscriptionsUnifiedView: View {
             return err
         }
         let warn = summaryWarnReason(sub: sub, st: st, tst: tst)
+        let skipped = st?.skippedNodes ?? 0
+        let skipHint = skipped > 0 ? model.tr(" · пропущено \(skipped)", " · \(skipped) skipped") : ""
         let syncTs = st?.lastLiveSuccessAt ?? 0
         if syncTs > 0, let d = model.formatShortDate(Date(timeIntervalSince1970: syncTs)) {
             if let warn {
-                return model.tr("Обновлено: \(d) · \(warn)", "Synced: \(d) · \(warn)")
+                return model.tr("Обновлено: \(d)\(skipHint) · \(warn)", "Synced: \(d)\(skipHint) · \(warn)")
             }
-            return model.tr("Обновлено: \(d)", "Synced: \(d)")
+            return model.tr("Обновлено: \(d)\(skipHint)", "Synced: \(d)\(skipHint)")
         }
         if let warn { return warn }
         return model.tr("Нажми ↻ или «Обновить все» для загрузки серверов", "Click ↻ or Refresh All to load server nodes")
@@ -1208,8 +1210,8 @@ struct SubscriptionsUnifiedView: View {
                 systemImage: "globe.badge.chevron.backward",
                 title: model.tr("Подписки VPN не добавлены", "No VPN Subscriptions Added"),
                 subtitle: model.tr(
-                    "Добавь одну или несколько подписок Clash/Mihomo YAML либо VLESS / Hysteria2 — серверы объединятся в единый пул без дублей.",
-                    "Add one or more Clash/Mihomo YAML or VLESS / Hysteria2 subscription links to merge servers without duplicates."
+                    "Добавь одну или несколько подписок Clash/Mihomo YAML, sing-box JSON, Xray или списки URI (12 протоколов) — серверы объединятся без дублей.",
+                    "Add one or more Clash/Mihomo YAML, sing-box JSON, Xray, or URI subscriptions (12 protocols) to merge servers without duplicates."
                 )
             ) {
                 Button(action: { holder.openNewSubscriptionModal() }) {

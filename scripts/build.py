@@ -28,7 +28,6 @@ SHIELD_WEB_PNG = ROOT / "macos/Assets/shield-web.png"
 SINGBOX_LOGO_PNG = ROOT / "macos/Assets/singbox-logo.png"
 CLASHMI_LOGO_PNG = ROOT / "macos/Assets/clashmi-logo.png"
 RABBITHOLE_LOGO_PNG = ROOT / "macos/Assets/rabbithole-logo.png"
-MENUBAR_ICON_SVG = ROOT / "macos/Assets/menubar-icon.svg"
 AI_PROMPT_RU_MD = ROOT / "macos/Assets/ai-prompt-ru.md"
 AI_PROMPT_EN_MD = ROOT / "macos/Assets/ai-prompt-en.md"
 FLAGS_DIR = ROOT / "macos/Assets/Flags"
@@ -53,6 +52,7 @@ SUPPORT_DIR = pathlib.Path.home() / "Library/Application Support/shytokryto"
 APP_DOMAIN = "local.shytokryto.menubar"
 
 TRACKED_SECRET_SCAN_DIRS = [
+    ROOT / ".agents",
     ROOT / "macos",
     ROOT / "cli",
     ROOT / "docs",
@@ -233,7 +233,7 @@ def check_no_secret_leaks():
     home_linux_rx = re.compile(r"/home/[A-Za-z0-9._-]+")
     pem_rx = re.compile(r"-----BEGIN " + r"(?:OPENSSH|RSA|EC|DSA|PGP) PRIVATE KEY-----")
     gh_tok_rx = re.compile(r"\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")
-    uri_cred_rx = re.compile(r"(?:vless|trojan|hysteria2|hy2)://[^\s\"'<>]{16,}@(?!(?:198\.51\.100\.|203\.0\.113\.|192\.0\.2\.|127\.0\.0\.|example\.com))[A-Za-z0-9.-]+")
+    uri_cred_rx = re.compile(r"(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic|anytls|wg|wireguard|socks5|shadowtls|shadow-tls|mieru)://[^\s\"'<>]{16,}@(?!(?:198\.51\.100\.|203\.0\.113\.|192\.0\.2\.|127\.0\.0\.|example\.com))[A-Za-z0-9.-]+")
     import getpass as _gp
     active_user = (_gp.getuser() or "").strip()
     generic_users = {"root", "admin", "user", "runner", "github", "vscode", "ubuntu", "nobody"}

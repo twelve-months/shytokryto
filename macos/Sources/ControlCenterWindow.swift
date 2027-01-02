@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
 import Cocoa
-import ServiceManagement
 import SwiftUI
 
 // MARK: - Main Unified macOS 26 Tahoe App View (Real NavigationSplitView + List(.sidebar) + Form(.grouped))
@@ -745,16 +744,6 @@ struct MainAppView: View {
                 ($0.status == "err" || $0.status == "warn") && taskRunner.isItemAutoFixable($0, model: model, store: configStore)
             }.count
             ToolbarItemGroup(placement: .primaryAction) {
-                if #unavailable(macOS 15.0) {
-                    Picker("", selection: $holder.selectedDiagTab) {
-                        ForEach(DiagFilterTab.allCases, id: \.self) { t in
-                            Text(diagTabLabel(t)).tag(t)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                }
-
                 if fixableCount > 0 && !taskRunner.isFixingAll && taskRunner.fixingCheckIds.isEmpty {
                     Button {
                         taskRunner.fixAllDiagnosticIssues(model: model, store: configStore, holder: holder)
@@ -826,20 +815,6 @@ struct MainAppView: View {
                 .help(model.tr("Наверх страницы", "Scroll to Top"))
                 .accessibilityLabel(model.tr("Наверх страницы", "Scroll to Top"))
             }
-        }
-    }
-
-    private func diagTabLabel(_ tab: DiagFilterTab) -> String {
-        let title = tab.title(model.lang)
-        let count: Int
-        switch tab {
-        case .all: count = taskRunner.diagItems.count
-        case .ok: count = taskRunner.diagItems.filter { $0.status == "ok" }.count
-        case .issues: count = taskRunner.diagItems.filter { $0.status == "warn" || $0.status == "err" }.count
-        }
-        switch tab {
-        case .all: return "\(title) · \(count)"
-        case .ok, .issues: return count > 0 ? "\(title) · \(count)" : title
         }
     }
 }

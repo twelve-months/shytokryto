@@ -3,7 +3,6 @@
 
 import Cocoa
 import Foundation
-import UniformTypeIdentifiers
 
 struct GameEntry: Identifiable, Codable, Equatable {
     var id: UUID = UUID()
@@ -188,18 +187,6 @@ struct ProfileImportSections: Equatable {
     var games: Bool = true
     var rules: Bool = true
     var resilienceAndLan: Bool = true
-
-    var allSelected: Bool {
-        directionsAndForbidDirect && defaults && games && rules && resilienceAndLan
-    }
-
-    mutating func setAll(_ v: Bool) {
-        directionsAndForbidDirect = v
-        defaults = v
-        games = v
-        rules = v
-        resilienceAndLan = v
-    }
 }
 
 enum CoreEngine: String, Codable, CaseIterable, Identifiable {
@@ -922,8 +909,6 @@ struct ShytokrytoConfig: Codable, Equatable {
 }
 
 final class ConfigStore: ObservableObject {
-    static let supportedDirections: [String] = ["RU", "BY", "AZ"]
-
     static func normalizeLegacyRoute(_ raw: String) -> String {
         switch raw.trimmingCharacters(in: .whitespacesAndNewlines) {
         case "Proxy AZ": return "VPS"

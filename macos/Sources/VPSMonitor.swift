@@ -219,8 +219,8 @@ final class VPSMonitor: ObservableObject {
         if low.contains("permission denied") {
             return L(
                 lang,
-                "Сервер не принял локальный SSH-ключ (Permission denied). Проверь файл ключа (без парольной фразы, chmod 600) или выполни: ssh-copy-id \(target)",
-                "Local SSH key rejected (Permission denied). Check your passphrase-less key file (chmod 600) or run: ssh-copy-id \(target)")
+                "Сервер не принял локальный SSH-ключ (Permission denied). Проверь файл ключа (без парольной фразы, chmod 600) или выполни: ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes \(target)",
+                "Local SSH key rejected (Permission denied). Check your passphrase-less key file (chmod 600) or run: ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes \(target)")
         }
         if low.contains("remote host identification has changed") {
             return L(
@@ -231,8 +231,8 @@ final class VPSMonitor: ObservableObject {
         if low.contains("timed out") || low.contains("connection refused") || low.contains("no route to host") {
             return L(
                 lang,
-                "Сервер не отвечает по порту 22 (SSH). Проверь IP-адрес и открыт ли порт 22 в панели хостинга.",
-                "Server unreachable on SSH port 22. Check the IP address and hosting cloud firewall.")
+                "Сервер не отвечает по SSH. Проверь IP, порт и правила файрвола в панели хостинга.",
+                "Server unreachable over SSH. Check the IP address, SSH port, and hosting cloud firewall.")
         }
         if low.contains("connection closed") {
             return L(
@@ -1336,7 +1336,7 @@ def _collect_telemetry(res, check_remote_releases=True, refresh_apt_lists=False)
     if check_remote_releases:
         def _gh_tag(repo):
             try:
-                rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.0", "Accept": "application/vnd.github+json"})
+                rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4", "Accept": "application/vnd.github+json"})
                 with _ur.urlopen(rq, timeout=3.0) as rp:
                     tg = str(_j.loads(rp.read().decode("utf-8", errors="ignore")).get("tag_name") or "").strip()
                     m = _r.search(r"(\d+\.\d+(?:\.\d+)?)", tg)
@@ -2244,13 +2244,9 @@ print(json.dumps(res))
                     }
                     apply("fallbackVisionPort", to: \.fallbackVisionPort)
                     apply("sniFallbackDomain", to: \.sniFallbackDomain)
-                } else {
-                    if configStore.config.sniFallbackEnabled {
-                        configStore.config.sniFallbackEnabled = false
-                        updated += 1
-                    } else {
-                        configStore.config.sniFallbackEnabled = false
-                    }
+                } else if configStore.config.sniFallbackEnabled {
+                    configStore.config.sniFallbackEnabled = false
+                    updated += 1
                 }
 
                 // Preserve configured/default Vision 443/tcp transport; only use xhttp when visionPort is absent
@@ -2500,8 +2496,8 @@ print(json.dumps(res))
                     if obj["hasApt"] != "1" {
                         let msg = L(
                             appState.lang,
-                            "На сервере обнаружена неподдерживаемая ОС (\(osName)). Нужна Ubuntu 22.04/24.04 или Debian 12.",
-                            "Unsupported server OS (\(osName)). Ubuntu 22.04/24.04 or Debian 12 is required.")
+                            "На сервере обнаружена неподдерживаемая ОС (\(osName)). Нужна Ubuntu 22.04+ или Debian 12+.",
+                            "Unsupported server OS (\(osName)). Ubuntu 22.04+ or Debian 12+ is required.")
                         completion(.unreachable(msg))
                         return
                     }
@@ -4802,7 +4798,7 @@ def is_newer(inst_s, lat_s):
     return False
 
 def gh_release(repo):
-    rq = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.0", "Accept": "application/vnd.github+json"})
+    rq = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(rq, timeout=6.0) as rp:
         return json.loads(rp.read().decode("utf-8", errors="ignore"))
 
@@ -4814,7 +4810,7 @@ def svc_active(name):
 
 def _download_fast(url, dst):
     import concurrent.futures
-    ua = "shytokryto/0.1.0"
+    ua = "shytokryto/0.1.4"
     final_url = url
     cl = 0
     ar = ""

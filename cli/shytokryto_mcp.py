@@ -23,7 +23,7 @@ if str(_HERE) not in sys.path:
 from _common import _IS_SANDBOXED  # noqa: E402
 
 _SECRET_PATTERNS = (
-    (re.compile(r"(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic|wg|wireguard)://[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_URI]"),
+    (re.compile(r"(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic|anytls|wg|wireguard|socks5|socks|socks5h|shadowtls|shadow-tls|mieru)://[^\s\"'<>]+", re.IGNORECASE), "[REDACTED_URI]"),
     (re.compile(r"(Bearer\s+)[A-Za-z0-9._~+/=-]+", re.IGNORECASE), r"\1[REDACTED_TOKEN]"),
     (re.compile(r"/sub-[A-Za-z0-9_-]{8,}", re.IGNORECASE), "/sub-[REDACTED]"),
     (re.compile(r"(https?://)([^/\s:@]+):([^/\s@]+)@", re.IGNORECASE), r"\1[REDACTED]:[REDACTED]@"),

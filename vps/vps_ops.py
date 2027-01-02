@@ -2,11 +2,9 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""Shared remote VPS telemetry, Caddy/systemd/Xray provisioning templates, and version helpers."""
+"""Shared remote VPS telemetry and Caddy/systemd/Xray provisioning templates."""
 
 from __future__ import annotations
-
-import re
 
 VPS_TELEMETRY_PY = r"""
 def _collect_telemetry(res):
@@ -215,7 +213,7 @@ def _collect_telemetry(res):
         res["caddyVersion"] = m.group(1) if m else ""
     def _gh_tag(repo):
         try:
-            rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.0"})
+            rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4"})
             with _ur.urlopen(rq, timeout=3.5) as rp:
                 tg = str(_j.loads(rp.read().decode("utf-8", errors="ignore")).get("tag_name") or "")
                 m = _r.search(r"(\d+\.\d+(?:\.\d+)?)", tg)
@@ -879,22 +877,3 @@ if os.path.exists(sp):
                 shutil.rmtree(sub_dir, ignore_errors=True)
 sys.exit(rc_all)
 """
-
-
-def parse_ver(s: str) -> list[int]:
-    """Parse dotted semantic version numbers from version strings."""
-    m = re.search(r"(\d+\.\d+(?:\.\d+)?)", s or "")
-    return [int(x) for x in m.group(1).split(".")] if m else []
-
-
-def is_newer(inst_s: str, lat_s: str) -> bool:
-    """Return True if semantic version `lat_s` is strictly newer than `inst_s`."""
-    a, b = parse_ver(inst_s), parse_ver(lat_s)
-    if not a or not b:
-        return False
-    for i in range(max(len(a), len(b))):
-        av = a[i] if i < len(a) else 0
-        bv = b[i] if i < len(b) else 0
-        if bv != av:
-            return bv > av
-    return False

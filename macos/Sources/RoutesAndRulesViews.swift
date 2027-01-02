@@ -1080,8 +1080,8 @@ struct RoutesUnifiedView: View {
             )
         case "VPN (БС) Авто → VPS":
             return model.tr(
-                "Запасная двойная цепочка при жёстких белых списках (БС): вход через обходной БС-узел подписки (XHTTP/WS), выход с твоего VPS (\(ccCode)) по \(trLabel) (TCP).",
-                "Fallback double chain for strict carrier whitelists (БС): enters via a whitelist-bypass XHTTP/WS node and exits from your \(ccCode) VPS over \(trLabel) (TCP)."
+                "Запасная двойная цепочка при жёстких белых списках (БС): вход через обходной БС-узел подписки (XHTTP/WS/ShadowTLS/Mieru), выход с твоего VPS (\(ccCode)) по \(trLabel) (TCP).",
+                "Fallback double chain for strict carrier whitelists (БС): enters via a whitelist-bypass node (XHTTP/WS/ShadowTLS/Mieru) and exits from your \(ccCode) VPS over \(trLabel) (TCP)."
             )
         case "VPN Ручной → VPS":
             return model.tr(
@@ -1105,8 +1105,8 @@ struct RoutesUnifiedView: View {
             )
         case "VPN (БС) Авто":
             return model.tr(
-                "Отдельный авто-пул спец-узлов обхода белых списков (XHTTP + Reality / WS + TLS · БС): автоматически включается 3-м уровнем при отказе обычных серверов или выбирается вручную.",
-                "Dedicated auto pool of whitelist-bypass (БС) XHTTP + Reality / WS nodes: activates as Tier-3 failover or can be selected directly."
+                "Отдельный авто-пул спец-узлов обхода белых списков (БС: XHTTP, WS, ShadowTLS, Mieru): включается 3-м уровнем при отказе обычных серверов или выбирается вручную.",
+                "Dedicated auto pool of whitelist-bypass (БС) nodes (XHTTP, WS, ShadowTLS, Mieru): activates as Tier-3 failover or can be selected directly."
             )
         case "VPN Авто (VPS)":
             return model.tr(
@@ -1152,8 +1152,8 @@ struct RoutesUnifiedView: View {
             return (
                 model.localizedGroupName(norm),
                 model.tr(
-                    "Резервная двойная цепочка на случай блокировки обычных VPN-серверов по белым спискам (БС): трафик идёт через маскировочный VLESS + XHTTP + Reality или живой WebSocket + TLS узел подписки (мульти-выбор #1..#3 на Mac/Android), а затем на твой VPS (\(ccName)) по \(trLabel).\n\nЗачем использовать: помогает пробиться через жёсткую сотовую сеть и при этом сохранить постоянный чистый IP \(ccCode).",
-                    "Fallback double chain when carrier whitelists (БС) block standard VPN nodes: enters via VLESS + XHTTP + Reality or a live-probed WebSocket + TLS whitelist-bypass node (multi-candidate url-test #1..#3 on Mac/Android) and exits from your personal \(ccName) VPS over \(trLabel).\n\nWhy use it: punches through strict mobile restrictions while preserving your dedicated \(ccCode) IP."
+                    "Резервная двойная цепочка на случай блокировки обычных VPN-серверов по белым спискам (БС): трафик идёт через маскировочный узел подписки (VLESS + XHTTP + Reality, живой WS + TLS, ShadowTLS или TCP Mieru; мульти-выбор #1..#3 на Mac/Android), а затем на твой VPS (\(ccName)) по \(trLabel).\n\nЗачем использовать: помогает пробиться через жёсткую сотовую сеть и при этом сохранить постоянный чистый IP \(ccCode).",
+                    "Fallback double chain when carrier whitelists (БС) block standard VPN nodes: enters via VLESS + XHTTP + Reality, live-probed WebSocket + TLS, ShadowTLS, or TCP Mieru (multi-candidate url-test #1..#3 on Mac/Android) and exits from your personal \(ccName) VPS over \(trLabel).\n\nWhy use it: punches through strict mobile restrictions while preserving your dedicated \(ccCode) IP."
                 )
             )
         case "VPN Ручной → VPS":
@@ -1192,8 +1192,8 @@ struct RoutesUnifiedView: View {
             return (
                 model.localizedGroupName(norm),
                 model.tr(
-                    "Пул обхода операторских белых списков (БС): VLESS + XHTTP + Reality (x-padding-bytes) и живые WebSocket + TLS http/1.1 узлы (проверка 101 от любого провайдера; в Mihomo строгий type: fallback каждые 30 с на Mac / 45 с на телефоне, с приоритетом XHTTP > WS на iOS).\n\nЗачем отдельный: БС-узлы обычно имеют больший пинг, поэтому не участвуют в быстрой гонке «VPN Авто», а служат 3-м резервным уровнем авто-фоллбека или ручным спасением при мобильных ограничениях.",
-                    "Carrier whitelist-bypass (БС) pool using VLESS + XHTTP + Reality (x-padding-bytes) and live-probed WebSocket + TLS http/1.1 nodes from any provider (strict Mihomo type: fallback every 30s Mac / 45s mobile, ranking XHTTP ahead of WS on iOS).\n\nWhy separate: higher latency than direct EU nodes, so they stay out of the fast race in “VPN Auto” and serve as Tier-3 auto-fallback or manual bypass."
+                    "Пул обхода операторских белых списков (БС): VLESS + XHTTP + Reality (x-padding-bytes), живые WebSocket + TLS http/1.1 узлы (проверка 101 от любого провайдера), ShadowTLS v3 и Mieru (в Mihomo строгий type: fallback каждые 30 с Mac / 45 с телефон с приоритетом XHTTP > WS на iOS; в sing-box — urltest каждые 3 мин).\n\nЗачем отдельный: БС-узлы обычно имеют больший пинг, поэтому не участвуют в быстрой гонке «VPN Авто», а служат 3-м резервным уровнем авто-фоллбека или ручным спасением при мобильных ограничениях.",
+                    "Carrier whitelist-bypass (БС) pool using VLESS + XHTTP + Reality (x-padding-bytes), live-probed WebSocket + TLS http/1.1 nodes, ShadowTLS v3, and Mieru (strict Mihomo type: fallback every 30s Mac / 45s mobile ranking XHTTP ahead of WS on iOS; sing-box 3m urltest).\n\nWhy separate: higher latency than direct EU nodes, so they stay out of the fast race in “VPN Auto” and serve as Tier-3 auto-fallback or manual bypass."
                 )
             )
         case "VPN Авто (VPS)":
@@ -1867,7 +1867,10 @@ struct RulesUnifiedView: View {
     private var voipSystemRuleItems: [SystemRuleInfoItem] {
         let callsTargetLabel: String = {
             if effectiveMode == .dual {
-                return model.tr("Звонки Авто (1-хоп)", "Calls Auto (1-hop)")
+                let isSb = store.config.coreEngine == .singBox
+                return isSb
+                    ? model.tr("Звонки Авто · Звонки (БС) (1-хоп)", "Calls Auto · Calls (WL) (1-hop)")
+                    : model.tr("Звонки Авто (1-хоп)", "Calls Auto (1-hop)")
             } else if effectiveMode == .vpnOnly {
                 return model.localizedGroupName("VPN Авто")
             } else {
@@ -1887,8 +1890,8 @@ struct RulesUnifiedView: View {
                 ),
                 badge: callsTargetLabel,
                 infoMessage: model.tr(
-                    "Голосовые и видеозвонки в Mihomo идут через скрытый 1-хоповый пул «Звонки Авто» (VPN Быстрый Авто → VPS → VPN Авто, lazy: false, 25 с, packet-encoding: xudp), минуя 2-хоповые цепочки и Hysteria2 UDP. В Telegram выставь «Конфиденциальность → Звонки → Peer-to-Peer → Никто» и убедись, что встроенный «Прокси» выключен (на мобильном, если внизу «Данные и память» есть «Меньше трафика для звонков», выбери «Никогда»). Выделенные демоны звонков на Mac (CallsMediaHelper, avconferenced) закреплены по TCP+UDP, десктоп/Android-процессы мессенджеров и рабочих звонков (Slack, Figma, Miro, Teams, Webex, Discord, Zoom) — по UDP-only (веб-интерфейс и доски остаются на IP VPS в «Мире»), geoip-ru/by/az ограничены строго TCP, эфемерный WebRTC UDP 49152–65535 идёт в «Звонки Авто» (защищая EIM-NAT сокеты от угона), а остаточный не-443 UDP 1–49151 перед MATCH — в «🎮 Игры». IPv6 DC отклоняются до sniff за 1 мс.",
-                    "Voice and video calls in Mihomo use the hidden 1-hop pool Calls Auto (VPN Fast Auto → VPS → VPN Auto, lazy: false, 25s, packet-encoding: xudp), bypassing 2-hop chains and Hysteria2 UDP. In Telegram, set “Privacy & Security → Calls → Peer-to-Peer → Nobody” and keep built-in Proxy OFF (on mobile, if “Use Less Data for Calls” appears under Data & Storage, set it to “Never”). Dedicated macOS call helpers (CallsMediaHelper, avconferenced) match TCP+UDP, desktop/Android collaboration & messenger apps (Slack, Figma, Miro, Teams, Webex, Discord, Zoom) match UDP-only (preserving VPS IP for boards/workspaces in World), geoip-ru/by/az are TCP-only, ephemeral WebRTC UDP 49152–65535 goes to Calls Auto (preventing EIM-NAT socket hijack), and remaining non-443 UDP 1–49151 before MATCH routes to Games. IPv6 DCs reject in 1ms before sniff."
+                    "Голосовые и видеозвонки в Mihomo идут через скрытый 1-хоповый пул «Звонки Авто» (VPN Быстрый Авто → VPS · Основной → VPS (Fallback SNI) → VPN Авто, lazy: false, 25 с, packet-encoding: xudp), минуя 2-хоповые цепочки и Hysteria2 UDP. В sing-box при наличии БС-узлов доступен 1-тап селектор «Звонки (БС)» [Звонки Авто / VPN Авто ↔ VPN (БС) Авто]. В Telegram выставь «Конфиденциальность → Звонки → Peer-to-Peer → Никто» и убедись, что встроенный «Прокси» выключен (на мобильном, если внизу «Данные и память» есть «Меньше трафика для звонков», выбери «Никогда»). Выделенные демоны звонков на Mac (CallsMediaHelper, avconferenced) закреплены по TCP+UDP, десктоп/Android-процессы мессенджеров и рабочих звонков (Slack, Figma, Miro, Teams, Webex, Discord, Zoom) — по UDP-only (веб-интерфейс и доски остаются на IP VPS в «Мире»), geoip-ru/by/az ограничены строго TCP, эфемерный WebRTC UDP 49152–65535 идёт в «Звонки Авто» (защищая EIM-NAT сокеты от угона), а остаточный не-443 UDP 1–49151 перед MATCH — в «🎮 Игры». IPv6 DC отклоняются до sniff за 1 мс.",
+                    "Voice and video calls in Mihomo use the hidden 1-hop pool Calls Auto (VPN Fast Auto → VPS · Primary → VPS (Fallback SNI) → VPN Auto, lazy: false, 25s, packet-encoding: xudp), bypassing 2-hop chains and Hysteria2 UDP. On sing-box, when whitelist-bypass nodes exist, a 1-tap selector “Calls (WL)” [Calls Auto / VPN Auto ↔ VPN (БС) Auto] is also emitted. In Telegram, set “Privacy & Security → Calls → Peer-to-Peer → Nobody” and keep built-in Proxy OFF (on mobile, if “Use Less Data for Calls” appears under Data & Storage, set it to “Never”). Dedicated macOS call helpers (CallsMediaHelper, avconferenced) match TCP+UDP, desktop/Android collaboration & messenger apps (Slack, Figma, Miro, Teams, Webex, Discord, Zoom) match UDP-only (preserving VPS IP for boards/workspaces in World), geoip-ru/by/az are TCP-only, ephemeral WebRTC UDP 49152–65535 goes to Calls Auto (preventing EIM-NAT socket hijack), and remaining non-443 UDP 1–49151 before MATCH routes to Games. IPv6 DCs reject in 1ms before sniff."
                 )
             ),
             SystemRuleInfoItem(
@@ -1975,10 +1978,10 @@ struct RulesUnifiedView: View {
         items.append(
             SystemRuleInfoItem(
                 id: "whitelist_fallback",
-                title: model.tr("Авто-фоллбек БС (XHTTP + Reality / WS)", "Auto Whitelist (БС) Fallback (XHTTP + Reality / WS)"),
+                title: model.tr("Авто-фоллбек БС (XHTTP / WS / ShadowTLS / Mieru)", "Auto Whitelist (БС) Fallback (XHTTP / WS / ShadowTLS / Mieru)"),
                 subtitle: model.tr(
-                    "Спец-узлы БС (VLESS + XHTTP + Reality с x-padding-bytes и WebSocket + TLS http/1.1 с живой проверкой 101 от любого провайдера) изолированы от быстрого пула: в Mihomo (Mac по умолчанию, RabbitHole и Clash Mi) работают 3-м уровнем type: fallback в VPN Авто (Быстрый EU → Резерв → БС, интервал 25 с; внутри VPN (БС) Авто — строгий fallback 30 с Mac / 45 с телефон) с автовозвратом, а также доступны в пресетах «VPN (БС) Авто → VPS» (мульти-цепочка #1..#3 на Mac/Android) и «VPN (БС) Авто».",
-                    "Dedicated whitelist-bypass (БС) nodes (VLESS + XHTTP + Reality with x-padding-bytes and live-probed WebSocket + TLS http/1.1 from any provider) stay out of the fast pool: in Mihomo (Mac default, RabbitHole & Clash Mi) they act as Tier 3 of type: fallback in VPN Auto (Fast EU → Reserve → БС, 25s interval; inside VPN (БС) Auto — strict 30s Mac / 45s mobile fallback) with auto-recovery, and are selectable as “VPN (БС) Auto → VPS” (multi-candidate #1..#3 on Mac/Android) and “VPN (БС) Auto”."
+                    "Спец-узлы БС (VLESS + XHTTP + Reality с x-padding-bytes, WebSocket + TLS http/1.1 с проверкой 101, ShadowTLS и Mieru) изолированы от быстрого пула: в Mihomo (Mac по умолчанию, RabbitHole и Clash Mi) работают 3-м уровнем type: fallback в VPN Авто (Быстрый EU → Резерв → БС, 25 с; внутри VPN (БС) Авто — строгий fallback 30 с Mac / 45 с телефон), в sing-box — urltest каждые 3 мин, и доступны в «VPN (БС) Авто → VPS» (#1..#3 на Mac/Android) и «VPN (БС) Авто».",
+                    "Dedicated whitelist-bypass (БС) nodes (VLESS + XHTTP + Reality with x-padding-bytes, live-probed WebSocket + TLS http/1.1, ShadowTLS, and Mieru) stay out of the fast pool: in Mihomo (Mac default, RabbitHole & Clash Mi) they act as Tier 3 of type: fallback in VPN Auto (Fast EU → Reserve → БС, 25s; strict 30s Mac / 45s mobile inside VPN (БС) Auto), in sing-box as a 3m urltest, and are selectable as “VPN (БС) Auto → VPS” (#1..#3 on Mac/Android) and “VPN (БС) Auto”."
                 ),
                 badge: model.tr("БС · Фоллбек", "БС · Fallback")
             )
