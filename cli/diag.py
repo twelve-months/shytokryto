@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""shytokryto v0.1.1 infrastructure diagnostics (RU / EN).
+"""shytokryto v0.1.2 infrastructure diagnostics (RU / EN).
 
 Audits 5 infrastructure groups (without per-profile route/game noise):
   1. mac_system  — Mac daemons, core TUN, Kill Switch (pf), LuLu, file & API security, clock skew
@@ -2790,7 +2790,7 @@ def main():
         "info": (C, t("○ Инфо    ", "○ Info    ")),
     }
     line = "─" * 74
-    _dv = "0.1.1"
+    _dv = "0.1.2"
     for _vp in (_HERE.parent / "VERSION", _HERE / "VERSION", SUPPORT_DIR / "VERSION"):
         if _vp.exists():
             try:
