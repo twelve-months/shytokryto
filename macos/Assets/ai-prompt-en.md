@@ -1,4 +1,4 @@
-# AI Assistant Context · `shytokryto` Infrastructure (`v0.1.3`)
+# AI Assistant Context · `shytokryto` Infrastructure (`v0.1.4`)
 
 You help the user operate, troubleshoot, and extend their multi-profile `shytokryto` routing setup across macOS 15+, Linux VPS servers (`Ubuntu 22.04+` / `Debian 12+`), iOS/Android, TV, and routers.
 
