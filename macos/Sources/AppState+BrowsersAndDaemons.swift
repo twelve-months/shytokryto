@@ -316,7 +316,7 @@ extension AppState {
     }
 
     private static func extractSubscriptionNodeNames(from rawText: String) -> [String] {
-        let schemes = ["vless://", "vmess://", "trojan://", "ss://", "ssr://", "hy2://", "hysteria2://", "tuic://", "wireguard://", "wg://", "socks5://"]
+        let schemes = ["vless://", "vmess://", "trojan://", "ss://", "hy2://", "hysteria2://", "tuic://", "anytls://", "wireguard://", "wg://", "socks5://", "socks://", "socks5h://", "shadowtls://", "shadow-tls://", "mieru://"]
         let exclRe = try? NSRegularExpression(
             pattern: #"(?i)Ukraine|Украин|Киев|Kyiv|Kiev|Україн|Київ|乌克兰|🇺🇦|\bUA\b|не\s+поддержива|not\s+supported|unsupported\s+app|app\s+not\s+supported|update\s+your\s+app|подписка\s+не\s*активн|подписка\s+истекл|subscription\s+(?:inactive|expired)|account\s+disabled|осталось\s*:|истекает\s*:|тариф\s*:|Traffic\s*:|Expire\s*:|Remaining\s*:"#
         )

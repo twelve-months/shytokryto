@@ -7,7 +7,7 @@
   <h1>shytokryto</h1>
   <p><strong>Multi-profile split-tunneling and anti-fraud routing controller for macOS, self-hosted VPS, mobile devices, TVs, and routers</strong></p>
   <p>
-    <sub>Named after the Russian idiom <strong>«шито-крыто»</strong> — cleanly sealed with zero loose ends: regional apps take direct or clean local paths, real-time calls stay smooth, and region-sensitive accounts never see sudden IP jumps.</sub>
+    <sub>Named after the Russian idiom <strong>«шито-крыто»</strong> ("tightly sealed"): regional apps take local paths, calls stay steady, and region-sensitive accounts never see sudden IP jumps.</sub>
   </p>
   <hr />
   <p>
@@ -37,7 +37,7 @@
 | :--- | :--- |
 | **Modes & Profiles** | `Dual · VPN + VPS`, `VPS Only`, and `VPN Only` (zero-server mode); independent profiles with multi-Mac VPS isolation |
 | **Countries `RU / BY / AZ`** | Concurrent directions with `Forbid DIRECT` locks, `Strict VPS IP Lock`, and sanitized multi-source GeoIP without IP checkers |
-| **Whitelist (БС), Calls & Games** | 10 protocols (`VLESS/XHTTP`, `AnyTLS`, `WireGuard/AWG`, etc.), `EU → Reserve → БС` (`WS 101` + `XHTTP`), 1-hop `Звонки Авто`, Real-IP gaming |
+| **Whitelist (БС), Calls & Games** | 12 protocols (`VLESS/XHTTP`, `AnyTLS`, `WireGuard/AWG`, `ShadowTLS`, `Mieru`, etc.), `EU → Reserve → БС`, 1-hop `Звонки Авто` / `Звонки (БС)`, Real-IP gaming & Push |
 | **Browsers & Leak Test** | One-click privacy policies (`DoH`, geo, `WebRTC`), `Spoof Timezone` / `WebRTC Leak Prevent` / `uBlock` queue, built-in leak test |
 | **Phones, TV & Routers** | QR subscriptions and offline `.zip`/`.yaml`/`.json` bundles for **RabbitHole**, **Clash Mi**, **sing-box**, **OpenWrt**, and **Keenetic** |
 | **Zero Telemetry & Security** | Zero analytics or cloud accounts, `SecretsVault` (`AES-256-GCM` + **Touch ID**), `No-Logs` VPS, `pf` Kill Switch, Captive Wi‑Fi pause |
@@ -45,11 +45,12 @@
 <details>
 <summary>Technical details: pools, routing & security</summary>
 
-- **Modes & Multi-Mac Sync:** `VPN Only` strips all VPS secrets and domains; multiple Macs sharing one VPS isolate configs under `/etc/shytokryto/profiles/<instanceId>__<profileId>.json` without overwriting each other.
-- **Failover Guard (`20s`):** 10 supported protocols (`VLESS` incl. `XHTTP`, `Trojan`, `Hysteria2`, `TUIC`, `Shadowsocks`, `VMess`, `AnyTLS`, `WireGuard` / `AmneziaWG` in `mihomo`, `SOCKS5`, `HTTP`), `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (isolates subscription `БС` relays with live `TLS + WS 101` probes and `VLESS + XHTTP` support), and 4-tier `VPS` fallback while enforcing `Strict VPS IP Lock · Anti-Fraud`.
-- **Voice & Video WebRTC:** Dedicated 1-hop **`Звонки Авто`** pool for Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Figma, Miro, Teams, and Webex preserves ephemeral WebRTC UDP sockets while limiting browser `UDP/443 QUIC` to lightweight control/real-time traffic.
-- **Gaming, Torrents & DNS:** 8 built-in game presets (`Steam`, `Roblox`, `MLBB`, `Riot Games`, `Epic Games`, `Battle.net`, `EA`, `Supercell`) bypass `Fake-IP` over **Real-IP DNS** with battle UDP/TCP ports placed above `QUIC REJECT` and `STUN`; **`🧲 Торренты`** covers 6 BitTorrent/DHT/eMule layers, pinned DoH runs **Control D** → **RethinkDNS** → **БС** (IPv6 off), and `ru-blocked-ip` (`runetfreedom`) + multi-source GeoIP fall back via `cdn.jsdelivr.net`.
-- **Hardening:** Mobile Clash Mi omits unauthenticated `mixed-port: 7890` against local port probing, local Clash API requires a 256-bit Bearer token + CORS, and `pfctl` (`com.apple/shytokryto`) fails closed on drops with a 5-minute Captive Wi‑Fi pause.
+- **Modes & Multi-Mac:** `VPN Only` strips all VPS secrets and domains. Multiple Macs sharing one VPS isolate files under `/etc/shytokryto/profiles/<instanceId>__<profileId>.json` without overwriting each other.
+- **Failover Guard (`20s`) & 12 Protocols:** parses `VLESS` (incl. `XHTTP`), `Trojan`, `Hysteria2`, `TUIC`, `Shadowsocks`, `VMess`, `AnyTLS`, `WireGuard`/`AmneziaWG`, `SOCKS5`, `HTTP`, `ShadowTLS`, and `Mieru` (UDP variant runs via `sing-box`). Unsupported or stub lines increment `skippedNodes` and `skippedReasons` in UI and `diag`.
+- **Pools & `БС`:** nodes split into `VPN Быстрый Авто` (`DE > NL > CH`), `VPN Резерв Авто`, `VPN (БС) Авто` (live `TLS + WS 101` probes and `VLESS + XHTTP`), and 4-tier `VPS` fallback with `Strict VPS IP Lock`.
+- **Voice, Push & Browser WebRTC:** 1-hop **`Звонки Авто`** (`Звонки (БС)` on `sing-box`) handles Telegram, WhatsApp, FaceTime, Discord, Zoom, Google Meet, Slack/Chime, Figma, Miro, Teams, and Webex while protecting ephemeral WebRTC UDP. Push endpoints (EU APNs `17.242.216.0/21`, `vkpns.*`, `oneme.ru`, FCM) use Real-IP DNS and bypass `mihomo` sniffing.
+- **Gaming, Torrents & DNS:** 8 game presets (`Steam`, `Roblox`, `MLBB`, `Riot Games`, `Epic Games`, `Battle.net`, `EA`, `Supercell`) and battle ports sit in **Real-IP DNS** above `QUIC REJECT` and `STUN`; **`🧲 Торренты`** isolates P2P nodes and clients; pinned DoH runs **Control D** → **RethinkDNS** → **БС** (IPv6 off), and `ru-blocked-ip` + GeoIP fall back to `cdn.jsdelivr.net`.
+- **Hardening:** Mobile Clash Mi disables unauthenticated `mixed-port: 7890`, desktop Clash API enforces 256-bit Bearer + CORS, and `pfctl` (`com.apple/shytokryto`) locks traffic on drops with a 5-minute Captive Wi‑Fi pause.
 
 </details>
 
@@ -74,7 +75,7 @@ curl -fsSL https://raw.githubusercontent.com/twelve-months/shytokryto/main/insta
 ```
 
 > [!NOTE]
-> Universal `.dmg` (`arm64` + `x86_64`, macOS 15+) without `git`, `brew`, `mise`, or full Xcode: the installer checks macOS 15+ and a working Python 3.9+ (Homebrew or `xcode-select --install`, since `/usr/bin/python3` is an uninitialized shim on fresh macOS), fetches the latest `shytokryto.dmg`, verifies `SHA256SUMS`, clears quarantine (`xattr -cr`), sets up `/Applications/shytokryto.app`, the `~/.local/bin/shytokryto` wrapper, and `mihomo`, and launches the app.
+> No `git`, `brew`, `mise`, or full Xcode required: verifies macOS 15+ and a working Python 3.9+ (Homebrew or `xcode-select --install`, since `/usr/bin/python3` is an empty shim on fresh macOS), fetches the Universal `.dmg`, checks `SHA256SUMS`, clears quarantine, installs `.app`, `~/.local/bin/shytokryto`, and `mihomo`, and opens onboarding.
 
 ### Option B · Homebrew Cask or Prebuilt `.dmg`
 
@@ -85,8 +86,7 @@ brew install --cask shytokryto
 ```
 
 > [!NOTE]
-> `brew trust` is only needed on Homebrew 7+ (older versions ignore it cleanly). If you install from a release `shytokryto.dmg` without Homebrew or Terminal, the Welcome wizard and **Settings → Component Updates** download `mihomo` / `sing-box` / `LuLu` directly from GitHub Releases with SHA-256 verification and set up daemons in 1 click.
-> Because release builds use ad-hoc signing without a paid Apple Developer ID, manual `.dmg` or Homebrew installs may require `xattr -cr /Applications/shytokryto.app` before first launch.
+> `brew trust` applies to Homebrew 7+ only. Ad-hoc release `.dmg` or Cask installs may require `xattr -cr /Applications/shytokryto.app` before first launch. Missing `mihomo`, `sing-box`, and `LuLu` download directly from GitHub Releases with SHA-256 verification inside the onboarding wizard or Settings.
 
 Open **shytokryto** from your menu bar on first launch — the onboarding assistant installs missing components and system daemons (`mihomo` / `sing-box` + `pf` Kill Switch).
 
@@ -99,7 +99,7 @@ bash scripts/install.sh --with-deps
 ```
 
 > [!NOTE]
-> Full Xcode, `mise`, and third-party PyPI packages are not required — `xcode-select --install` and standard Python `3.9+` (or Homebrew `python`) suffice, and when Homebrew is absent, `mihomo` and `sing-box` download directly from GitHub Releases with SHA-256 verification. If `mise` is installed, `mise run bootstrap` is also available.
+> `xcode-select --install` and Python `3.9+` are enough (without Homebrew, cores download from GitHub Releases by SHA-256; if `mise` is installed, `mise run bootstrap` works too).
 
 ### Option D · Turnkey Setup via an AI Agent (Recommended)
 
@@ -147,7 +147,9 @@ Installs `3x-ui 3.12+` (`VLESS + Reality + Vision` on `443/tcp` + optional `XHTT
 
 ### Local MCP Server (`shytokryto mcp`)
 
-For **Claude Desktop**, **Claude Code**, **Grok Build**, **Antigravity**, **Codex CLI**, and **Qwen Code**, `shytokryto` ships a zero-dependency Python `stdio` MCP server launched on demand with zero idle load over safe `--json` CLI commands (no `SecretsVault`, `uninstall`, `reset`, `off`, `backup`, or `sub add` exposure). It exposes **31 safe tools** — covering routes, rules, games, profiles, browsers, diagnostics, VPS stack updates, reading built-in guides (`shytokryto_docs`), live UI tab awareness & navigation (`shytokryto_app_ui`), and app/game/domain discovery (`shytokryto_discover`). Connect any client in 1 click under **Settings → CLI, MCP & AI Assistants** or via `shytokryto mcp connect <client>` — see Section 0 of [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) and the full **34**-command CLI & **31**-tool MCP reference in [docs/en/12-cli-mcp.md](docs/en/12-cli-mcp.md) (or `shytokryto --help`):
+For **Claude Desktop**, **Claude Code**, **Grok Build**, **Antigravity**, **Codex CLI**, and **Qwen Code**, `shytokryto` includes a zero-dependency Python `stdio` MCP server. Your AI client starts it only when needed with no idle processes and no access to `SecretsVault` or destructive commands like `off` or `uninstall`.
+
+The server exposes **31 safe tools**: managing routes, rules, games, profiles, and browsers, running diagnostics, updating your VPS stack, reading built-in guides (`shytokryto_docs`), switching UI tabs (`shytokryto_app_ui`), and discovering app or game domains (`shytokryto_discover`). Connect it in 1 click under **Settings → CLI, MCP & AI Assistants** or with `shytokryto mcp connect <client>` (see [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and the [full 34-command CLI & 31-tool MCP reference](docs/en/12-cli-mcp.md)):
 
 ```json
 {
@@ -170,7 +172,7 @@ For **Claude Desktop**, **Claude Code**, **Grok Build**, **Antigravity**, **Code
 | `macos/daemons/` | Root `LaunchDaemon` scripts (`shytokryto-cored.sh`, `shytokryto-killswitch.sh`, `pf` anchor) |
 | `cli/` | CLI controller (`shytokryto.py`), local MCP server (`shytokryto_mcp.py`), config generator (`apply.py`), diagnostics (`diag.py`), `rules_sync.py`, `_common.py` |
 | `vps/` | Provisioner (`setup-vps.sh`), subscription & mobile config generator (`shytokryto-subgen.py`), `vps_ops.py` |
-| `tests/` (`8` suites) | Static/doc gates, 3×3×3 routing matrix, 10-protocol parser tests (incl. `AnyTLS`, `WireGuard`/`AWG`, `SOCKS5`, `HTTP`), sandbox CLI/daemon gates, onboarding/discovery tests & failover chaos stress tests |
+| `tests/` (`8` suites) | Static/doc gates, 3×3×3 routing matrix, 12-protocol parser tests (incl. `AnyTLS`, `WireGuard`/`AWG`, `ShadowTLS`, `Mieru`), sandbox CLI/daemon gates, onboarding/discovery tests & failover chaos stress tests |
 | `docs/` & `docs/en/` (`00..12.md`) | Bilingual built-in guides covering scenarios, mobile clients, routers, DoH/anti-fraud, CLI/MCP & comparisons |
 | `scripts/` | `install.sh`, `doctor.sh`, `build.py` (compile, `--secrets-only`, `--check`, `--screenshots`, `--dmg`), `build_site.py` |
 | `Casks/shytokryto.rb`, `.github/workflows/ci.yml` | Homebrew Cask formula and GitHub Actions CI workflows (Linux + macOS) |

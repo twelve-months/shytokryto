@@ -3,12 +3,9 @@
 
 import Cocoa
 import CryptoKit
-import Network
 import ObjectiveC
 import QuartzCore
-import ServiceManagement
 import SwiftUI
-import UserNotifications
 
 // MARK: - Unified App Navigation Sections (Profile Group + Divider + System Group)
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
@@ -24,13 +21,6 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case docs
 
     var id: String { rawValue }
-
-    var isProfileSection: Bool {
-        switch self {
-        case .routes, .rules, .setup, .profileParams: return true
-        default: return false
-        }
-    }
 
     var icon: String {
         switch self {

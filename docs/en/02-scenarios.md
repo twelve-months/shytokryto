@@ -50,13 +50,16 @@ cd ~/shytokryto
 ./scripts/install.sh --with-deps
 ```
 
-When provisioning a fresh VPS (Ubuntu 22.04+ or Debian 12+; Ubuntu 24.04 / Debian 12 recommended), point an `A` record (such as `edge.example.com`) in Cloudflare with **DNS Only (grey cloud)** enabled, run `setup-vps.sh`, and link it on Mac:
+When provisioning a fresh VPS (Ubuntu 22.04+ or Debian 12+; Ubuntu 24.04 / Debian 12 recommended), copy your SSH key first if needed (`ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes root@203.0.113.10`), point an `A` record (such as `edge.example.com`) in Cloudflare with **DNS Only (grey cloud)** enabled, upload the 5 required scripts, run `setup-vps.sh`, and link it on Mac:
 
 ```bash
-# On the VPS:
-sudo bash setup-vps.sh --domain edge.example.com
+# On Mac — upload the 5 provisioning scripts (RFC 5737 documentation IP example):
+scp vps/setup-vps.sh vps/shytokryto-subgen.py vps/vps_ops.py cli/_common.py cli/rules_sync.py root@203.0.113.10:/root/
 
-# On Mac (RFC 5737 documentation IP example):
+# On the VPS:
+sudo bash /root/setup-vps.sh --domain edge.example.com
+
+# On Mac:
 shytokryto vps set root@203.0.113.10
 ```
 

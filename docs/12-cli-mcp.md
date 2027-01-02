@@ -12,7 +12,7 @@
 
 | Команда | Синтаксис и назначение |
 | :--- | :--- |
-| `status` | `shytokryto status [--no-ip] [--json]` — состояние ядра, `utun`, Kill Switch, `LuLu Firewall`, стороннего VPN (`thirdPartyVpn`), активного профиля, категорий и настроек |
+| `status` | `shytokryto status [--no-ip] [--json]` — состояние ядра, `utun`, Kill Switch, `LuLu Firewall`, стороннего VPN (`thirdPartyVpn`), счётчиков пропущенных узлов (`skippedNodes` / `engineSkipped`), активного профиля, категорий и настроек |
 | `on` | `shytokryto on` — запустить туннель и защиту `pf` (при выключенном стороннем VPN) |
 | `off` | `shytokryto off [--all]` — выключить туннель (`--all` также снимает Kill Switch для чистого `DIRECT`) |
 | `reconnect` | `shytokryto reconnect` — переподключить активное ядро со сбросом зависших соединений |
@@ -41,7 +41,7 @@
 | Команда | Синтаксис и назначение |
 | :--- | :--- |
 | `profile` | `shytokryto profile <list\|use\|create\|rename\|subs\|import\|delete> [--json]` — управление независимыми профилями и привязками подписок |
-| `sub` | `shytokryto sub <list\|add\|enable\|disable\|remove\|refresh> [--json]` — управление коммерческими подписками без вывода секретных URL |
+| `sub` | `shytokryto sub <list\|add\|enable\|disable\|remove\|refresh> [--json]` — управление коммерческими подписками и просмотр телеметрии `skippedNodes` / `skippedReasons` без вывода секретных URL |
 | `get` | `shytokryto get [ключ] [--json]` — чтение несекретных параметров профиля и интерфейса |
 | `set` | `shytokryto set <ключ> <значение> [--json]` — изменение настроек (`mode`, `directions`, `forbid-direct-ru\|by\|az`, `transport`, `lan-bypass`, `auto-fallback`, `vpn-fallback-vps`, `strict-vps-ip-lock`, `auto-refresh-sub`, `live-ping`, `tab-ping`, `open-on-launch`, `auto-generate-profile-name`, `always-show-qr`, `desktop-notifications`, `in-app-notifications`, `live-ping-interval`, `lang`, `menubar-tint-mode`, `appearance`, `presence`, `rules-sync-hours`) |
 | `migrate` | `shytokryto migrate [--json]` — миграция конфигурации в Schema v2 и перенос ключей в `SecretsVault` |
@@ -57,7 +57,7 @@
 | Команда | Синтаксис и назначение |
 | :--- | :--- |
 | `browser` | `shytokryto browser <list\|policy\|webrtc\|ext> [...] [--json]` — политики приватности Chromium/Gecko, защита WebRTC и расширения (`tz`, `ub`, `rtc`, `all`) |
-| `diag` | `shytokryto diag [--json] [--fix <id\|all>]` — полная инфраструктурная диагностика (вкл. SHA-256 дрейф демонов и VPS-скриптов) и авторемонт проблемных пунктов |
+| `diag` | `shytokryto diag [--json] [--fix <id\|all>]` — полная инфраструктурная диагностика (вкл. SHA-256 дрейф демонов/VPS и телеметрию пропущенных узлов `sub_<id>` / `subs_engine_skipped`) и авторемонт проблемных пунктов |
 | `updates` | `shytokryto updates [--json]` — проверка доступных версий приложения, `mihomo`, `sing-box` и `LuLu` |
 | `update` | `shytokryto update <app\|sing-box\|mihomo\|lulu\|rules_sync\|deps\|all>` — безопасное обновление компонентов со снятием/возвратом блокировок |
 | `backup` | `shytokryto backup <export\|import> <путь> [--password <пароль>]` — зашифрованная (`AES-256-GCM`) полная резервная копия |

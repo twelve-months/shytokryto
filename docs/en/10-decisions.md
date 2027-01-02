@@ -6,7 +6,7 @@ This document records the core engineering tradeoffs behind `shytokryto`: why tw
 
 ```mermaid
 flowchart TD
-    Root["shytokryto v0.1.0 Architecture (Schema v2)"]:::accent --> Eng["Dual Headless Engines on Mac<br/>mihomo 1.19+ (Primary · Vision/XHTTP) + sing-box 1.14+ (1-Click)"]:::green
+    Root["shytokryto v0.1.4 Architecture (Schema v2)"]:::accent --> Eng["Dual Headless Engines on Mac<br/>mihomo 1.19+ (Primary · Vision/XHTTP) + sing-box 1.14+ (1-Click)"]:::green
     Root --> Mob["100% Parity Clients<br/>RabbitHole · Clash Mi · sing-box MT/SFA"]:::accent
     Root --> Rte["Inverted Anti-Fraud Routing<br/>Multi-Direction RU/BY/AZ + Forbid DIRECT"]:::green
     Root --> Rules["Clean Rule-Sets (rules_sync.py)<br/>Excludes IP checkers & domestic banks"]:::amber
@@ -17,7 +17,7 @@ flowchart TD
 
 ## 1. Dual Headless Engines (`mihomo` + `sing-box`) vs. `Xray-core` & GUI Apps
 
-| Option | Role in `shytokryto` | Strengths & Rationale | Why Not Used Solely on Mac |
+| Option | Role in `shytokryto` | Strengths & Rationale | Tradeoff as a Single Core on Mac |
 | --- | --- | --- | --- |
 | **`mihomo` 1.19+** (`VLESS Reality Vision` `443/tcp` default / optional `XHTTP` `8443/tcp` + `Hysteria2` `443/udp`) | **Primary Engine** (`LaunchDaemon`) | Native 25s strict `type: fallback` (`Fast EU → Reserve → БС` & 4-tier `VPS`) + 20s Mac guard, `30s` `url-test` across `VPN Авто → VPS` & multi-candidate `VPN (БС) Авто → VPS` (`#1..#3`), strict `type: fallback` (`30s`/`45s`) on `VPN (БС) Авто` (`XHTTP+Reality > alive WS > tls-fragment`), selectable `Vision` or `XHTTP` (with post-quantum `X25519MLKEM768`), L7 `parse-pure-ip` sniffing, compiled `.mrs` rule-sets, native YAML for `RabbitHole`, `Clash Mi`, and routers | Keeping an independent `sing-box` stack preserves 1:1 JSON parity with mobile `SFA` and OpenWrt `HomeProxy` |
 | **`sing-box` 1.14+** (`VLESS Reality Vision` `443/tcp` + `Hysteria2` `443/udp`) | **1-Click Secondary Engine** (Settings) | Native `detour` for `VPN → VPS`, `mixed` TUN & Android `SFA` `gvisor` TUN (`find_process: true`), compiled binary `.srs` rule-sets, 1:1 JSON parity with mobile `sing-box MT` / `SFA` | Lacks native 25s 3-tier `type: fallback` and omits `БС` from mobile `urltest` auto-pools when normal nodes exist |
@@ -39,7 +39,7 @@ flowchart TD
 | **`Shadowrocket`** | Proprietary | Paid · iOS | **No** (custom INI syntax) | Cannot consume `sing-box.json` or nested `mihomo.yaml` `detour` + `.srs` pipelines without manual rewrites |
 | **`Streisand` / `v2rayTun`** | `Xray` / wrappers | Free/paid · iOS | **No** | Built around flat node lists; cannot enforce nested `detour` chains, simultaneous directions, or strict DoH/`Fake-IP` |
 | **`Karing` / `Hiddify` / `Happ`** | Template wrappers | Free · iOS/Android | **No** | Overwrite imported `route` and `dns` sections with opinionated templates, breaking anti-fraud IP pinning |
-| **`AmneziaVPN` (Self-Hosted VPS)** | `AmneziaWG` / `XRay` | Free · cross-platform | **No** | Designed for 1-hop `AmneziaWG` / `XRay` personal VPS setups with manual split-tunnel lists; lacks 2-hop `VPN → VPS` chains, 3-tier `БС` probing, and Schema v2 sync |
+| **`AmneziaVPN` (Self-Hosted VPS)** | `AmneziaWG` / `Xray` | Free · cross-platform | **No** | Designed for 1-hop `AmneziaWG` / `Xray` personal VPS setups with manual split-tunnel lists; lacks 2-hop `VPN → VPS` chains, 3-tier `БС` probing, and Schema v2 sync |
 
 ---
 
@@ -52,10 +52,10 @@ Generic VPNs route either "everything through one shared server" or "a small bla
 | **Naive Blacklist VPN** *(direct by default)* | Any unlisted API or CDN subdomain leaks directly through your ISP | **High** — split location signals and ISP IP exposure | Inconsistent / leaks |
 | **Generic Commercial VPN** *(all traffic to shared pool)* | Traffic lands on crowded datacenter VPN IPs | **High anti-fraud friction** — shared IP bans, endless CAPTCHAs; local banks break | Crowded shared VPN IP |
 | **`zapret` / `ByeDPI` / `bypass-rkn-blocks`** *(local DPI desync without VPS)* | Tweaks TLS/SNI packets straight toward the destination server | **High exposure / fragile** — sites still see your real home ISP IP; fails on server-side geo-blocks (AI platforms, foreign SaaS) and breaks on TSPU updates | Home ISP IP exposed |
-| **Free Public Proxy Config Aggregators** *(shared GitHub node bundles)* | Routes through unvetted public relay hosts | **Critical reliability & privacy risk** — crowded abused IPs (instant CAPTCHAs/bans), frequent daytime outages, zero operator privacy guarantees | Unpredictable public IPs |
+| **Free Public Proxy Config Aggregators** *(shared GitHub node bundles)* | Routes through unvetted public relay hosts | **Critical reliability & privacy risk** — public abused IPs (instant CAPTCHAs/bans), frequent daytime outages, zero operator privacy guarantees | Unpredictable public IPs |
 | **Flat Xray-List Wrappers** *(simple bypass utilities like ПроБел / MyAppVPN)* | Basic single-server toggle + static RU domain exception | **No anti-fraud isolation** — no 2-hop `VPN → VPS`, no 3-tier `БС` failover, no Real-IP gaming/Push separation or P2P isolation | Single shared node IP |
 | **`RoscomVPN Routing`** *(prebuilt Happ / INCY / Mihomo deeplinks & rulesets)* | Merges RU and BY into one `direct` pool, includes IP checkers (`ipify`, `2ip`) in `category-ru`, routes Yandex DNS (`77.88.8.8`) and torrents `DIRECT` | **No per-country or 2-hop control** — lacks `VPN → VPS`, `Forbid DIRECT`, `strictVpsIpLock`, 1-hop VoIP pooling, Real-IP gaming layers, and a system `pf` Kill Switch | Shared subscription node (checkers leak `DIRECT`) |
-| **`AmneziaVPN` (Self-Hosted VPS · `AmneziaWG` / `XRay`)** | Connects directly to one personal VPS over 1-hop `AmneziaWG`/`XRay` with manual site/IP exception lists | **Direct VPS IP visible to home ISP; lacks anti-fraud isolation** — no 2-hop `VPN → VPS` detour, no 3-tier live `БС` failover pool, no `Forbid DIRECT` or isolated VoIP / Real-IP gaming / torrent layers | Personal VPS IP exposed directly to local ISP & DPI |
+| **`AmneziaVPN` (Self-Hosted VPS · `AmneziaWG` / `Xray`)** | Connects directly to one personal VPS over 1-hop `AmneziaWG`/`Xray` with manual site/IP exception lists | **Direct VPS IP visible to home ISP; lacks anti-fraud isolation** — no 2-hop `VPN → VPS` detour, no 3-tier live `БС` failover pool, no `Forbid DIRECT` or isolated VoIP / Real-IP gaming / torrent layers | Personal VPS IP exposed directly to local ISP & DPI |
 | **`Amnezia Premium`** *(paid subscription on shared Amnezia servers)* | Routes traffic through paid shared Amnezia servers inside its own closed app | **Single-provider lock-in & shared exit IPs** — no combining 2+ independent subs or 2-hop `VPN → VPS`, no split `RU/BY/AZ` `Forbid DIRECT`, no VoIP/gaming isolation, and no Mihomo/sing-box/OpenWrt exports | Shared commercial Amnezia server IPs |
 | **`shytokryto` (Inverted Routing + `Forbid DIRECT` + `strictVpsIpLock`)** | All default traffic (`final`) routes via **`VPN Auto → VPS`**; simultaneous `RU`/`BY`/`AZ` pools hide `DIRECT` by default | **Zero** — VPS outages stop pinned categories rather than falling back to shared VPN/ISP IPs (protecting `Claude Code`, `ChatGPT`, `Antigravity` & banks from mid-session geo shifts); `pf` Strict Lockdown blocks VPN-off leaks | **Dedicated static IP of your personal VPS** hidden from your local ISP |
 

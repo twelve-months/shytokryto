@@ -1786,12 +1786,154 @@ def _normalize_ip_cidr(val: str) -> str:
 _PROXY_TYPE_ALIASES = {
     "hy2": "hysteria2",
     "shadowsocks": "ss",
+    "shadow-tls": "shadowtls",
     "socks": "socks5",
     "socks5h": "socks5",
     "wg": "wireguard",
     "https": "http",
 }
 _AWG_INT_KEYS = ("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4")
+_MIERU_MULTIPLEX_VALUES = ("MULTIPLEXING_OFF", "MULTIPLEXING_LOW", "MULTIPLEXING_MIDDLE", "MULTIPLEXING_HIGH")
+
+
+def _stat_inc(stats: dict = None, key: str = "", count: int = 1) -> None:
+    if isinstance(stats, dict) and key and count > 0:
+        stats[key] = int(stats.get(key) or 0) + int(count)
+
+
+def _merge_stats(dst: dict, src: dict) -> None:
+    if isinstance(dst, dict) and isinstance(src, dict):
+        for k, v in src.items():
+            try:
+                _stat_inc(dst, str(k), int(v or 0))
+            except Exception:
+                pass
+
+
+def _parse_valid_port_range(val) -> str:
+    raw = str(val or "").strip()
+    if not raw:
+        return ""
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    if not parts:
+        return ""
+    norm = []
+    for p in parts:
+        m = re.fullmatch(r"(\d{1,5})-(\d{1,5})", p)
+        if not m:
+            return ""
+        a, b = int(m.group(1)), int(m.group(2))
+        if not (1 <= a <= b <= 65535):
+            return ""
+        norm.append(f"{a}-{b}")
+    return ",".join(norm)
+
+
+def _extract_shadowtls_opts(entry: dict):
+    if not isinstance(entry, dict):
+        return None
+    plugin = str(entry.get("plugin") or "").strip().lower()
+    raw_opts = None
+    if plugin == "shadow-tls":
+        raw_opts = entry.get("plugin-opts")
+    elif isinstance(entry.get("shadow-tls-opts"), dict):
+        raw_opts = entry.get("shadow-tls-opts")
+    if not isinstance(raw_opts, dict):
+        return None
+    host = _unwrap_scalar_or_first(raw_opts.get("host") or raw_opts.get("sni") or entry.get("sni") or entry.get("servername") or "").strip()
+    pw = str(raw_opts.get("password") or "").strip()
+    ver_raw = str(raw_opts.get("version") or "3").strip()
+    try:
+        ver = int(ver_raw)
+    except Exception:
+        ver = 3
+    if ver not in (1, 2, 3):
+        ver = 3
+    out = {"version": ver}
+    if host:
+        out["host"] = host
+    if pw:
+        out["password"] = pw
+    fp_val = str(raw_opts.get("client-fingerprint") or raw_opts.get("fp") or entry.get("client-fingerprint") or "").strip()
+    if fp_val:
+        out["client-fingerprint"] = fp_val
+    alpn_raw = raw_opts.get("alpn")
+    if isinstance(alpn_raw, list):
+        alpn_vals = [str(a).strip() for a in alpn_raw if str(a).strip()]
+        if alpn_vals:
+            out["alpn"] = alpn_vals
+    elif isinstance(alpn_raw, str) and alpn_raw.strip():
+        out["alpn"] = [a.strip() for a in alpn_raw.split(",") if a.strip()]
+    if _is_truthy_flag(raw_opts.get("skip-cert-verify") or raw_opts.get("allowInsecure")):
+        out["skip-cert-verify"] = True
+    return out
+
+
+def _attach_ss_plugin_opts(ss_ent: dict, qs: dict, is_insecure: bool = False) -> None:
+    if not isinstance(ss_ent, dict) or not isinstance(qs, dict):
+        return
+    plugin_raw = str(qs.get("plugin") or "").strip()
+    if plugin_raw:
+        parts = [p.strip() for p in plugin_raw.split(";") if p.strip()]
+        if parts and parts[0].lower() in ("shadow-tls", "shadowtls"):
+            popts = {"version": 3}
+            for kv in parts[1:]:
+                if "=" not in kv:
+                    continue
+                k, v = kv.split("=", 1)
+                kl, vv = k.strip().lower(), v.strip()
+                if kl in ("host", "sni") and vv:
+                    popts["host"] = vv
+                elif kl == "password" and vv:
+                    popts["password"] = vv
+                elif kl == "version" and vv.isdigit():
+                    vi = int(vv)
+                    popts["version"] = vi if vi in (1, 2, 3) else 3
+                elif kl in ("fp", "client-fingerprint") and vv:
+                    popts["client-fingerprint"] = vv
+                elif kl == "alpn" and vv:
+                    popts["alpn"] = [a.strip() for a in vv.split(",") if a.strip()]
+                elif kl in ("insecure", "skip-cert-verify") and _is_truthy_flag(vv):
+                    popts["skip-cert-verify"] = True
+            if "host" not in popts and ss_ent.get("server"):
+                popts["host"] = str(ss_ent["server"])
+            ss_ent["plugin"] = "shadow-tls"
+            ss_ent["plugin-opts"] = popts
+    st_b64 = str(qs.get("shadow-tls") or "").strip()
+    if st_b64 and ss_ent.get("plugin") != "shadow-tls":
+        dec_st = _b64_decode_text(st_b64)
+        if dec_st.lstrip().startswith("{"):
+            try:
+                st_obj = json.loads(dec_st)
+                if isinstance(st_obj, dict):
+                    popts = {"version": int(st_obj.get("version") or 3) if str(st_obj.get("version") or "3").isdigit() else 3}
+                    if popts["version"] not in (1, 2, 3):
+                        popts["version"] = 3
+                    host = str(st_obj.get("host") or st_obj.get("sni") or ss_ent.get("server") or "").strip()
+                    if host:
+                        popts["host"] = host
+                    if st_obj.get("password"):
+                        popts["password"] = str(st_obj["password"]).strip()
+                    if st_obj.get("fp") or st_obj.get("client-fingerprint"):
+                        popts["client-fingerprint"] = str(st_obj.get("fp") or st_obj.get("client-fingerprint")).strip()
+                    ss_ent["plugin"] = "shadow-tls"
+                    ss_ent["plugin-opts"] = popts
+            except Exception:
+                pass
+    if is_insecure:
+        ss_ent["skip-cert-verify"] = "true"
+
+
+def _is_non_tcp_probe_node(entry: dict) -> bool:
+    if not isinstance(entry, dict):
+        return True
+    ntype = _normalize_proxy_type(entry.get("type"))
+    if ntype in ("hysteria2", "tuic", "wireguard", "shadowtls"):
+        return True
+    if ntype == "mieru":
+        tr_v = str(entry.get("transport") or "TCP").strip().upper()
+        return tr_v == "UDP" or not _parse_valid_port(entry.get("port"))
+    return False
 
 
 def _normalize_proxy_type(raw_type) -> str:
@@ -1876,6 +2018,25 @@ def _finalize_clash_entry(entry: dict) -> dict:
     norm_type = _normalize_proxy_type(raw_type)
     if norm_type:
         entry["type"] = norm_type
+    if norm_type == "ss":
+        if str(entry.get("plugin") or "").strip().lower() == "shadowtls":
+            entry["plugin"] = "shadow-tls"
+        elif isinstance(entry.get("shadow-tls-opts"), dict) and not entry.get("plugin"):
+            entry["plugin"] = "shadow-tls"
+            entry["plugin-opts"] = dict(entry["shadow-tls-opts"])
+        st_norm = _extract_shadowtls_opts(entry)
+        if st_norm is not None:
+            entry["plugin"] = "shadow-tls"
+            entry["plugin-opts"] = st_norm
+    if norm_type == "mieru":
+        tr_m = str(entry.get("transport") or "TCP").strip().upper()
+        entry["transport"] = "UDP" if tr_m == "UDP" else "TCP"
+        mx_m = str(entry.get("multiplexing") or "MULTIPLEXING_LOW").strip().upper()
+        if mx_m not in _MIERU_MULTIPLEX_VALUES:
+            mx_m = "MULTIPLEXING_LOW"
+        entry["multiplexing"] = mx_m
+        if not entry.get("port-range") and entry.get("port_range"):
+            entry["port-range"] = str(entry["port_range"]).strip()
     if norm_type == "wireguard":
         peers = entry.get("peers")
         if isinstance(peers, list) and peers:
@@ -1989,7 +2150,7 @@ def _yaml_assign_map_value(target_map: dict, key: str, raw_val: str, anchors: di
         anchors[anchor_name] = parsed_val
 
 
-def parse_clash_yaml_proxies(text: str):
+def parse_clash_yaml_proxies(text: str, stats: dict = None):
     """Pure-Python parser for Clash/Mihomo `proxies:` blocks (supports multiline flow maps and YAML anchors)."""
     idx = re.search(r"(?m)^proxies:\s*(?:#.*)?$", text)
     if not idx:
@@ -2245,8 +2406,8 @@ def parse_clash_yaml_proxies(text: str):
     return entries
 
 
-def parse_uri_lines(text: str):
-    """Parse vless://, trojan://, vmess://, hysteria2:// / hy2://, tuic://, ss://, anytls://, wireguard://, socks5://, http(s):// URI subscriptions."""
+def parse_uri_lines(text: str, stats: dict = None):
+    """Parse vless://, trojan://, vmess://, hysteria2:// / hy2://, tuic://, ss:// (+shadow-tls), anytls://, wireguard://, socks5://, http(s)://, shadowtls://, mieru:// URIs."""
     raw = text.strip()
     if "://" not in raw:
         raw = _b64_decode_text(raw)
@@ -2260,6 +2421,11 @@ def parse_uri_lines(text: str):
         try:
             u = urllib.parse.urlsplit(line)
             scheme = u.scheme.lower()
+            raw_qs = {k.lower(): v for k, v in urllib.parse.parse_qsl(u.query)}
+            raw_insec = any(
+                str(raw_qs.get(k) or "").strip().lower() in ("1", "true", "yes")
+                for k in ("insecure", "allowinsecure", "allow_insecure", "skip-cert-verify")
+            )
             if scheme == "vmess":
                 raw_vm = line.split("://", 1)[1].strip()
                 vm_b64_body = raw_vm.split("#", 1)[0].split("?", 1)[0].strip()
@@ -2279,6 +2445,7 @@ def parse_uri_lines(text: str):
                                 if vm_net == "h2":
                                     vm_net = "http"
                                 if vm_net not in ("tcp", "ws", "grpc", "http", "httpupgrade"):
+                                    _stat_inc(stats, "unsupported_transport")
                                     continue
                                 vm_tls = str(vm_obj.get("tls") or "").strip().lower() in ("tls", "1", "true", "xtls")
                                 vm_sni = str(vm_obj.get("sni") or vm_obj.get("host") or vm_srv).strip()
@@ -2322,18 +2489,19 @@ def parse_uri_lines(text: str):
                                         vm_http["host"] = [h.strip() for h in vm_host.split(",") if h.strip()]
                                     vm_ent["http-opts"] = vm_http
                                 nodes.append(vm_ent)
+                            else:
+                                _stat_inc(stats, "invalid_fields")
+                        else:
+                            _stat_inc(stats, "invalid_fields")
                     continue
             raw_name = urllib.parse.unquote(u.fragment or u.hostname or "Node")
             is_dep = bool(_DEPRIORITIZE_RAW_RE.search(raw_name))
             name = clean_node_name(raw_name)
-            qs = {k.lower(): v for k, v in urllib.parse.parse_qsl(u.query)}
+            qs = raw_qs
             host = u.hostname or ""
             port = u.port or 443
             user = urllib.parse.unquote(u.username or "")
-            is_insecure = any(
-                str(qs.get(k) or "").strip().lower() in ("1", "true", "yes")
-                for k in ("insecure", "allowinsecure", "allow_insecure", "skip-cert-verify")
-            )
+            is_insecure = raw_insec
             if scheme == "ss":
                 raw_body = line.split("://", 1)[1].split("#", 1)[0].split("?", 1)[0]
                 if "@" not in raw_body:
@@ -2358,11 +2526,19 @@ def parse_uri_lines(text: str):
                                     "cipher": method.strip(),
                                     "password": pw.strip(),
                                 }
+                                _attach_ss_plugin_opts(ss_ent, qs, is_insecure)
                                 if _DEPRIORITIZE_RAW_RE.search(ss_raw_name):
                                     ss_ent["_deprioritized"] = True
                                 nodes.append(ss_ent)
+                            else:
+                                _stat_inc(stats, "invalid_fields")
+                        else:
+                            _stat_inc(stats, "invalid_fields")
+                    else:
+                        _stat_inc(stats, "invalid_fields")
                     continue
                 if not host:
+                    _stat_inc(stats, "invalid_fields")
                     continue
                 cred = user
                 if ":" not in cred and cred:
@@ -2377,11 +2553,53 @@ def parse_uri_lines(text: str):
                         "cipher": method.strip(),
                         "password": pw.strip(),
                     }
+                    _attach_ss_plugin_opts(ss_ent, qs, is_insecure)
                     if is_dep:
                         ss_ent["_deprioritized"] = True
                     nodes.append(ss_ent)
+                else:
+                    _stat_inc(stats, "invalid_fields")
                 continue
+            if scheme in ("shadowtls", "shadow-tls") and "@" not in line.split("://", 1)[1].split("#", 1)[0].split("?", 1)[0]:
+                raw_st_b64 = line.split("://", 1)[1].split("#", 1)[0].split("?", 1)[0].strip()
+                dec_st = _b64_decode_text(raw_st_b64)
+                if dec_st.lstrip().startswith("{"):
+                    st_obj = json.loads(dec_st)
+                    st_srv = str(st_obj.get("server") or st_obj.get("host") or "").strip()
+                    st_prt = _parse_valid_port(st_obj.get("port"))
+                    st_pw = str(st_obj.get("password") or "").strip()
+                    st_sni = str(st_obj.get("sni") or st_obj.get("servername") or st_srv).strip()
+                    st_ver = int(st_obj.get("version") or 3) if str(st_obj.get("version") or "3").isdigit() else 3
+                    st_ver = st_ver if st_ver in (1, 2, 3) else 3
+                    st_nm = clean_node_name(str(st_obj.get("name") or st_obj.get("ps") or urllib.parse.unquote(u.fragment or "") or st_srv))
+                    ss_sub = st_obj.get("ss") or st_obj.get("shadowsocks")
+                    if st_srv and st_prt and isinstance(ss_sub, dict) and ss_sub.get("method") and ss_sub.get("password"):
+                        ss_ent = {
+                            "name": st_nm,
+                            "type": "ss",
+                            "server": st_srv,
+                            "port": str(st_prt),
+                            "cipher": str(ss_sub["method"]).strip(),
+                            "password": str(ss_sub["password"]).strip(),
+                            "plugin": "shadow-tls",
+                            "plugin-opts": {"host": st_sni, "version": st_ver, **({"password": st_pw} if st_pw else {})},
+                        }
+                        nodes.append(ss_ent)
+                    elif st_srv and st_prt:
+                        nodes.append({
+                            "name": st_nm,
+                            "type": "shadowtls",
+                            "server": st_srv,
+                            "port": str(st_prt),
+                            "password": st_pw,
+                            "sni": st_sni,
+                            "version": st_ver,
+                        })
+                    else:
+                        _stat_inc(stats, "invalid_fields")
+                    continue
             if not host:
+                _stat_inc(stats, "invalid_fields")
                 continue
             if scheme == "vless":
                 sec = (qs.get("security") or "").strip().lower()
@@ -2696,6 +2914,7 @@ def parse_uri_lines(text: str):
             elif scheme in ("http", "https"):
                 hp_port = _parse_valid_port(u.port)
                 if not hp_port or (u.path or "") not in ("", "/"):
+                    _stat_inc(stats, "invalid_fields")
                     continue
                 sec = (qs.get("security") or "").strip().lower()
                 hp_tls = (scheme == "https") or sec in ("tls", "xtls") or _is_truthy_flag(qs.get("tls"))
@@ -2717,12 +2936,102 @@ def parse_uri_lines(text: str):
                 if is_dep:
                     hp_ent["_deprioritized"] = True
                 nodes.append(hp_ent)
+            elif scheme in ("shadowtls", "shadow-tls"):
+                st_pw = urllib.parse.unquote(u.password) if u.password is not None else (user or qs.get("password", ""))
+                st_ver_s = str(qs.get("version") or "3").strip()
+                st_ver = int(st_ver_s) if st_ver_s.isdigit() and int(st_ver_s) in (1, 2, 3) else 3
+                st_sni = str(qs.get("sni") or qs.get("host") or host).strip()
+                if st_ver >= 2 and not st_pw:
+                    _stat_inc(stats, "invalid_fields")
+                    continue
+                ss_spec = str(qs.get("ss") or qs.get("shadowsocks") or "").strip()
+                if ss_spec:
+                    if ":" not in ss_spec:
+                        ss_spec = _b64_decode_text(ss_spec)
+                    if ":" in ss_spec:
+                        ss_c, ss_p = ss_spec.split(":", 1)
+                        ss_ent = {
+                            "name": name,
+                            "type": "ss",
+                            "server": host,
+                            "port": str(port),
+                            "cipher": ss_c.strip(),
+                            "password": ss_p.strip(),
+                            "plugin": "shadow-tls",
+                            "plugin-opts": {
+                                "host": st_sni,
+                                "version": st_ver,
+                                **({"password": st_pw} if st_pw else {}),
+                            },
+                        }
+                        if qs.get("fp"):
+                            ss_ent["plugin-opts"]["client-fingerprint"] = qs["fp"].strip()
+                        if is_insecure:
+                            ss_ent["skip-cert-verify"] = "true"
+                        if is_dep:
+                            ss_ent["_deprioritized"] = True
+                        nodes.append(ss_ent)
+                        continue
+                st_ent = {
+                    "name": name,
+                    "type": "shadowtls",
+                    "server": host,
+                    "port": str(port),
+                    "password": st_pw,
+                    "sni": st_sni,
+                    "version": st_ver,
+                }
+                if is_insecure:
+                    st_ent["skip-cert-verify"] = "true"
+                if is_dep:
+                    st_ent["_deprioritized"] = True
+                nodes.append(st_ent)
+            elif scheme == "mieru":
+                mr_user = user
+                mr_pw = urllib.parse.unquote(u.password) if u.password is not None else str(qs.get("password") or "").strip()
+                if mr_user and not mr_pw and ":" not in mr_user and len(mr_user) >= 8 and len(mr_user) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", mr_user):
+                    dec_mr = _b64_decode_text(mr_user)
+                    if dec_mr and ":" in dec_mr and dec_mr.isascii() and all(32 <= ord(ch) <= 126 for ch in dec_mr):
+                        mr_user, mr_pw = dec_mr.split(":", 1)
+                mr_prt = _parse_valid_port(u.port or qs.get("port"))
+                mr_pr_range = _parse_valid_port_range(qs.get("port-range") or qs.get("port_range") or "")
+                if not mr_user or not mr_pw or (not mr_prt and not mr_pr_range):
+                    _stat_inc(stats, "invalid_fields")
+                    continue
+                mr_tr = str(qs.get("transport") or qs.get("protocol") or "TCP").strip().upper()
+                mr_tr = "UDP" if mr_tr == "UDP" else "TCP"
+                mr_mx = str(qs.get("multiplexing") or "MULTIPLEXING_LOW").strip().upper()
+                if mr_mx not in _MIERU_MULTIPLEX_VALUES:
+                    mr_mx = "MULTIPLEXING_LOW"
+                mr_ent = {
+                    "name": name,
+                    "type": "mieru",
+                    "server": host,
+                    "transport": mr_tr,
+                    "username": mr_user,
+                    "password": mr_pw,
+                    "multiplexing": mr_mx,
+                }
+                if mr_prt:
+                    mr_ent["port"] = str(mr_prt)
+                if mr_pr_range:
+                    mr_ent["port-range"] = mr_pr_range
+                mr_hs = str(qs.get("handshake-mode") or qs.get("handshake_mode") or "").strip().upper()
+                if mr_hs in ("HANDSHAKE_STANDARD", "HANDSHAKE_NO_WAIT"):
+                    mr_ent["handshake-mode"] = mr_hs
+                if is_dep:
+                    mr_ent["_deprioritized"] = True
+                nodes.append(mr_ent)
+            else:
+                if re.fullmatch(r"[a-z0-9][a-z0-9+.-]{0,20}", scheme):
+                    _stat_inc(stats, f"unsupported_{scheme}")
         except Exception:
+            _stat_inc(stats, "invalid_fields")
             continue
     return nodes
 
 
-def parse_singbox_json_outbounds(raw_txt: str):
+def parse_singbox_json_outbounds(raw_txt: str, stats: dict = None):
     s = (raw_txt or "").strip()
     if not s.startswith("{"):
         return []
@@ -2733,15 +3042,48 @@ def parse_singbox_json_outbounds(raw_txt: str):
     outs = obj.get("outbounds")
     if not isinstance(outs, list):
         return []
+    shadowtls_by_tag = {}
+    for o in outs:
+        if isinstance(o, dict) and str(o.get("type") or "").strip().lower() == "shadowtls":
+            tname = str(o.get("tag") or "").strip()
+            if tname and str(o.get("server") or "").strip() and _parse_valid_port(o.get("server_port")):
+                shadowtls_by_tag[tname] = o
+    referenced_st_tags = set()
+    _sb_known_types = {
+        "vless", "hysteria2", "trojan", "shadowsocks", "vmess",
+        "tuic", "anytls", "socks", "http", "wireguard", "shadowtls",
+    }
+    _sb_utility_types = {"direct", "block", "dns", "selector", "urltest"}
     nodes = []
     for o in outs:
         if not isinstance(o, dict):
             continue
-        ot = str(o.get("type") or "").lower()
+        ot = str(o.get("type") or "").strip().lower()
+        if ot in _sb_utility_types or ot == "shadowtls":
+            continue
         srv = str(o.get("server") or "").strip()
         prt = str(o.get("server_port") or "").strip()
         nm = str(o.get("tag") or srv).strip()
+        st_helper = None
+        if ot == "shadowsocks":
+            dt_tag = str(o.get("detour") or "").strip()
+            if dt_tag and dt_tag in shadowtls_by_tag:
+                st_helper = shadowtls_by_tag[dt_tag]
+                referenced_st_tags.add(dt_tag)
+                if not srv:
+                    srv = str(st_helper.get("server") or "").strip()
+                if not prt:
+                    prt = str(st_helper.get("server_port") or "").strip()
+                if not nm:
+                    nm = str(o.get("tag") or srv).strip()
+        if ot not in _sb_known_types:
+            if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,24}", ot):
+                _stat_inc(stats, f"unsupported_{ot}")
+            else:
+                _stat_inc(stats, "unsupported_protocol")
+            continue
         if not srv or not prt:
+            _stat_inc(stats, "invalid_fields")
             continue
         tls = o.get("tls") if isinstance(o.get("tls"), dict) else {}
         sni = str(tls.get("server_name") or srv).strip()
@@ -2859,7 +3201,37 @@ def parse_singbox_json_outbounds(raw_txt: str):
                     ent["http-opts"] = http_opts
             nodes.append(ent)
         elif ot == "shadowsocks" and o.get("method") and o.get("password"):
-            nodes.append({"name": nm, "type": "ss", "server": srv, "port": prt, "cipher": str(o["method"]), "password": str(o["password"])})
+            ss_ent = {
+                "name": nm,
+                "type": "ss",
+                "server": srv,
+                "port": prt,
+                "cipher": str(o["method"]),
+                "password": str(o["password"]),
+            }
+            if st_helper is not None:
+                st_tls = st_helper.get("tls") if isinstance(st_helper.get("tls"), dict) else {}
+                st_sni = str(st_tls.get("server_name") or srv).strip()
+                try:
+                    st_ver = int(st_helper.get("version") or 3)
+                except Exception:
+                    st_ver = 3
+                if st_ver not in (1, 2, 3):
+                    st_ver = 3
+                st_pw = str(st_helper.get("password") or "").strip()
+                popts = {"host": st_sni, "version": st_ver}
+                if st_pw:
+                    popts["password"] = st_pw
+                if _is_truthy_flag(st_tls.get("insecure")):
+                    popts["skip-cert-verify"] = True
+                if isinstance(st_tls.get("alpn"), list) and st_tls["alpn"]:
+                    popts["alpn"] = [str(a).strip() for a in st_tls["alpn"] if str(a).strip()]
+                fp_st = str((st_tls.get("utls") or {}).get("fingerprint") or "").strip()
+                if fp_st:
+                    popts["client-fingerprint"] = fp_st
+                ss_ent["plugin"] = "shadow-tls"
+                ss_ent["plugin-opts"] = popts
+            nodes.append(ss_ent)
         elif ot == "vmess" and o.get("uuid"):
             tr_obj = o.get("transport") if isinstance(o.get("transport"), dict) else {}
             net = str(tr_obj.get("type") or "tcp").strip().lower()
@@ -2990,6 +3362,29 @@ def parse_singbox_json_outbounds(raw_txt: str):
                 if str(o.get("mtu") or "").isdigit():
                     wg_ent["mtu"] = int(o["mtu"])
                 nodes.append(wg_ent)
+        else:
+            _stat_inc(stats, "invalid_fields")
+
+    for tname, st_ob in shadowtls_by_tag.items():
+        if tname in referenced_st_tags:
+            continue
+        st_tls = st_ob.get("tls") if isinstance(st_ob.get("tls"), dict) else {}
+        try:
+            st_ver = int(st_ob.get("version") or 3)
+        except Exception:
+            st_ver = 3
+        st_ent = {
+            "name": tname,
+            "type": "shadowtls",
+            "server": str(st_ob["server"]).strip(),
+            "port": str(st_ob["server_port"]).strip(),
+            "password": str(st_ob.get("password") or "").strip(),
+            "sni": str(st_tls.get("server_name") or st_ob["server"]).strip(),
+            "version": st_ver if st_ver in (1, 2, 3) else 3,
+        }
+        if _is_truthy_flag(st_tls.get("insecure")):
+            st_ent["skip-cert-verify"] = "true"
+        nodes.append(st_ent)
 
     eps = obj.get("endpoints")
     if isinstance(eps, list):
@@ -3037,7 +3432,7 @@ def parse_singbox_json_outbounds(raw_txt: str):
 _XRAY_BANNER_REMARK_RE = re.compile(r"^\s*[⬇️⬆️⬇⬆👇👆—–\-=]+")
 
 
-def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> list:
+def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False, stats: dict = None) -> list:
     """Extract VLESS/Trojan entries from Xray/v2rayNG JSON-array profiles (e.g. hidden БС/WL bypasses)."""
     s = (raw_txt or "").strip()
     if not s.startswith("["):
@@ -3054,18 +3449,23 @@ def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> l
         if not isinstance(item, dict):
             continue
         raw_rem = str(item.get("remarks") or item.get("ps") or "").strip()
-        if not raw_rem or EXCLUDE_RE.search(_strip_provider_suffix(raw_rem)) or _XRAY_BANNER_REMARK_RE.match(raw_rem):
+        if not raw_rem or _XRAY_BANNER_REMARK_RE.match(raw_rem):
+            continue
+        if EXCLUDE_RE.search(_strip_provider_suffix(raw_rem)):
+            _stat_inc(stats, "excluded_stub")
             continue
         is_dep = bool(_DEPRIORITIZE_RAW_RE.search(raw_rem))
         rem = clean_node_name(raw_rem)
         rem_base = _strip_provider_suffix(rem)
         if not rem or not rem_base or EXCLUDE_RE.search(rem_base):
+            _stat_inc(stats, "excluded_stub")
             continue
         if whitelist_only and not WHITELIST_NODE_RE.search(rem_base):
             continue
 
         obs = item.get("outbounds")
         if not isinstance(obs, list):
+            _stat_inc(stats, "invalid_fields")
             continue
         cands = [
             o for o in obs
@@ -3074,6 +3474,15 @@ def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> l
             and "decoy" not in str(o.get("tag") or "").strip().lower()
         ]
         if not cands:
+            other_protos = [
+                str(o.get("protocol") or "").strip().lower()
+                for o in obs
+                if isinstance(o, dict)
+                and str(o.get("protocol") or "").strip().lower() not in ("", "freedom", "blackhole", "dns", "loopback")
+            ]
+            if other_protos:
+                op = other_protos[0]
+                _stat_inc(stats, f"unsupported_{op}" if re.fullmatch(r"[a-z0-9_-]{1,24}", op) else "unsupported_protocol")
             continue
 
         if whitelist_only or WHITELIST_NODE_RE.search(rem):
@@ -3087,6 +3496,8 @@ def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> l
                 return (0 if is_wl_tag else 1, net_rank)
             cands.sort(key=_wl_prio)
 
+        emitted_item = False
+        had_bad_net = False
         for o in cands:
             proto = str(o.get("protocol") or "").strip().lower()
             ss = o.get("streamSettings") if isinstance(o.get("streamSettings"), dict) else {}
@@ -3095,6 +3506,7 @@ def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> l
                 net = "xhttp"
             allowed_nets = ("tcp", "ws", "grpc", "http", "httpupgrade", "xhttp") if proto == "vless" else ("tcp", "ws", "grpc", "http", "httpupgrade")
             if net not in allowed_nets:
+                had_bad_net = True
                 continue
 
             settings = o.get("settings") if isinstance(o.get("settings"), dict) else {}
@@ -3245,7 +3657,10 @@ def parse_xray_json_array_nodes(raw_txt: str, whitelist_only: bool = False) -> l
             if whitelist_only:
                 ent["_supplementary_wl"] = True
             nodes.append(ent)
+            emitted_item = True
             break
+        if not emitted_item:
+            _stat_inc(stats, "unsupported_transport" if had_bad_net else "invalid_fields")
 
     return nodes
 
@@ -3377,7 +3792,7 @@ def _build_http_or_httpupgrade_transport(p: dict, net: str) -> dict:
     return tr
 
 
-def deduplicate_nodes(nodes: list) -> list:
+def deduplicate_nodes(nodes: list, stats: dict = None) -> list:
     seen = set()
     unique = []
     for n in nodes:
@@ -3404,8 +3819,21 @@ def deduplicate_nodes(nodes: list) -> list:
         alpn_v = ",".join(str(a).strip().lower() for a in alpn_raw) if isinstance(alpn_raw, list) else str(alpn_raw or "").strip().lower()
         awg_opts = _extract_amnezia_wg_opts(n.get("amnezia-wg-option"))
         awg_sig = tuple(sorted(awg_opts.items()))
+        st_opts = _extract_shadowtls_opts(n)
+        st_sig = (
+            str(st_opts.get("host") or "").strip().lower(),
+            int(st_opts.get("version") or 3),
+            str(st_opts.get("password") or "").strip(),
+        ) if isinstance(st_opts, dict) else ()
+        ntype_v = _normalize_proxy_type(n.get("type"))
+        mr_sig = (
+            str(n.get("transport") or "TCP").strip().upper(),
+            _parse_valid_port_range(n.get("port-range") or n.get("port_range")),
+            str(n.get("multiplexing") or "MULTIPLEXING_LOW").strip().upper(),
+            str(n.get("handshake-mode") or "").strip().upper(),
+        ) if ntype_v == "mieru" else ()
         key = (
-            _normalize_proxy_type(n.get("type")),
+            ntype_v,
             str(n.get("server") or "").strip().lower(),
             str(n.get("port") or "").strip(),
             str(n.get("uuid") or n.get("password") or n.get("private-key") or "").strip(),
@@ -3426,8 +3854,11 @@ def deduplicate_nodes(nodes: list) -> list:
             str(n.get("username") or n.get("public-key") or "").strip(),
             str(n.get("pre-shared-key") or "").strip(),
             awg_sig,
+            st_sig,
+            mr_sig,
         )
         if key in seen:
+            _stat_inc(stats, "duplicate")
             continue
         seen.add(key)
         unique.append(n)
@@ -3470,8 +3901,7 @@ def probe_nodes_tcp_liveness(entries: list, timeout: float = 1.5, max_workers: i
     for entry in (entries or []):
         if not isinstance(entry, dict):
             continue
-        ntype = str(entry.get("type") or "").strip().lower()
-        if ntype in ("hysteria2", "tuic", "wireguard"):
+        if _is_non_tcp_probe_node(entry):
             continue
         srv = str(entry.get("server") or "").strip().lower()
         try:
@@ -3639,17 +4069,35 @@ def _parse_valid_port(raw_port) -> int:
     return prt if 1 < prt <= 65535 else 0
 
 
-def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
+def convert_entry_to_singbox(
+    p: dict,
+    used_tags: set,
+    mobile: bool = False,
+    aux_outbounds: list = None,
+    skip_stats: dict = None,
+):
     ptype = _normalize_proxy_type(p.get("type"))
     raw_name = clean_node_name(str(p.get("name") or ""))
     base_name = _strip_provider_suffix(raw_name)
     if not raw_name or not base_name or EXCLUDE_RE.search(base_name):
+        _stat_inc(skip_stats, "excluded_stub")
+        return None
+    if ptype == "mieru":
+        _stat_inc(skip_stats, "mieru")
+        return None
+    if ptype == "shadowtls":
+        _stat_inc(skip_stats, "shadowtls_no_inner")
+        return None
+    if ptype not in ("vless", "hysteria2", "trojan", "ss", "vmess", "tuic", "anytls", "socks5", "http", "wireguard"):
+        key_p = f"unsupported_{ptype}" if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,24}", ptype) else "unsupported_protocol"
+        _stat_inc(skip_stats, key_p)
         return None
     if mobile:
         raw_name = re.sub(r"\s*,\s*", " · ", raw_name)
     server = str(p.get("server") or "").strip()
     port = _parse_valid_port(p.get("port"))
     if not server or server in ("127.0.0.1", "0.0.0.0", "localhost", "::1") or not port:
+        _stat_inc(skip_stats, "invalid_fields")
         return None
 
     tag = raw_name
@@ -3665,13 +4113,19 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
         wopts = p.get("ws-opts") if isinstance(p.get("ws-opts"), dict) else {}
         if net == "ws" and _is_truthy_flag(wopts.get("v2ray-http-upgrade")):
             net = "httpupgrade"
+        if net == "xhttp":
+            _stat_inc(skip_stats, "xhttp")
+            return None
         if net not in ("tcp", "ws", "grpc", "http", "httpupgrade"):
+            _stat_inc(skip_stats, "unsupported_transport")
             return None
         uid = str(p.get("uuid") or "").strip()
         if not uid:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         ropts_ok, ropts_pair = _validate_reality_opts(p)
         if not ropts_ok:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         out = {
             "type": "vless",
@@ -3727,6 +4181,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
     if ptype == "hysteria2":
         pw = str(p.get("password") or "").strip()
         if not pw:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         sni = str(p.get("sni") or server).strip()
         hy_tls = {"enabled": True, "server_name": sni, "alpn": ["h3"]}
@@ -3752,12 +4207,17 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
     if ptype == "trojan":
         pw = str(p.get("password") or "").strip()
         if not pw:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         net = str(p.get("network") or "tcp").strip().lower()
         wopts = p.get("ws-opts") if isinstance(p.get("ws-opts"), dict) else {}
         if net == "ws" and _is_truthy_flag(wopts.get("v2ray-http-upgrade")):
             net = "httpupgrade"
+        if net == "xhttp":
+            _stat_inc(skip_stats, "xhttp")
+            return None
         if net not in ("tcp", "ws", "grpc", "http", "httpupgrade"):
+            _stat_inc(skip_stats, "unsupported_transport")
             return None
         sni = str(p.get("sni") or p.get("servername") or server).strip()
         tls_obj = {"enabled": True, "server_name": sni}
@@ -3798,7 +4258,59 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
         cipher = str(p.get("cipher") or "").strip()
         pw = str(p.get("password") or "").strip()
         if not cipher or not pw:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
+        st_opts = _extract_shadowtls_opts(p)
+        if st_opts is not None:
+            st_host = str(st_opts.get("host") or server).strip()
+            st_ver = int(st_opts.get("version") or 3)
+            st_pw = str(st_opts.get("password") or "").strip()
+            if not st_host or (st_ver >= 2 and not st_pw) or aux_outbounds is None:
+                _stat_inc(skip_stats, "invalid_fields")
+                return None
+            used_tags.add(tag)
+            helper_base = f"{tag} · ShadowTLS"
+            helper_tag = helper_base
+            h_idx = 2
+            while helper_tag in used_tags:
+                helper_tag = f"{helper_base} #{h_idx}"
+                h_idx += 1
+            used_tags.add(helper_tag)
+            st_tls = {
+                "enabled": True,
+                "server_name": st_host,
+                "utls": {
+                    "enabled": True,
+                    "fingerprint": _whitelist_fp(
+                        st_opts.get("client-fingerprint") or p.get("client-fingerprint"),
+                        default="chrome",
+                    ),
+                },
+            }
+            if isinstance(st_opts.get("alpn"), list) and st_opts["alpn"]:
+                st_tls["alpn"] = list(st_opts["alpn"])
+            if st_opts.get("skip-cert-verify") or _is_truthy_flag(p.get("skip-cert-verify")):
+                st_tls["insecure"] = True
+            helper_ob = {
+                "type": "shadowtls",
+                "tag": helper_tag,
+                "server": server,
+                "server_port": port,
+                "version": st_ver,
+                **({"password": st_pw} if st_ver >= 2 else {}),
+                **dial_fields,
+                "tls": st_tls,
+            }
+            if server and ":" not in server and not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", server):
+                helper_ob["domain_resolver"] = "dns-local"
+            aux_outbounds.append(helper_ob)
+            return {
+                "type": "shadowsocks",
+                "tag": tag,
+                "method": cipher,
+                "password": pw,
+                "detour": helper_tag,
+            }
         out = {
             "type": "shadowsocks",
             "tag": tag,
@@ -3814,6 +4326,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
     if ptype == "vmess":
         uid = str(p.get("uuid") or "").strip()
         if not uid:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         net = str(p.get("network") or "tcp").strip().lower()
         if net == "h2":
@@ -3822,6 +4335,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
         if net == "ws" and _is_truthy_flag(wopts.get("v2ray-http-upgrade")):
             net = "httpupgrade"
         if net not in ("tcp", "ws", "grpc", "http", "httpupgrade"):
+            _stat_inc(skip_stats, "unsupported_transport")
             return None
         try:
             aid = max(0, int(p.get("alterId") or 0))
@@ -3870,6 +4384,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
         uid = str(p.get("uuid") or "").strip()
         pw = str(p.get("password") or "").strip()
         if not uid or not pw:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         sni = str(p.get("sni") or p.get("servername") or server).strip()
         cc_mode = str(p.get("congestion-controller") or p.get("congestion-control") or "bbr").strip().lower()
@@ -3903,6 +4418,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
     if ptype == "anytls":
         pw = str(p.get("password") or "").strip()
         if not pw:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         sni = str(p.get("servername") or p.get("sni") or server).strip()
         fp = _whitelist_fp(p.get("client-fingerprint"), default="chrome")
@@ -3970,6 +4486,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
 
     if ptype == "wireguard":
         if _extract_amnezia_wg_opts(p.get("amnezia-wg-option")):
+            _stat_inc(skip_stats, "amnezia_wg")
             return None
         priv_k = str(p.get("private-key") or "").strip()
         pub_k = str(p.get("public-key") or "").strip()
@@ -3983,6 +4500,7 @@ def convert_entry_to_singbox(p: dict, used_tags: set, mobile: bool = False):
                 raw_addrs.append(str(p["ipv6"]))
         _, _, addrs = _split_wg_addresses(raw_addrs)
         if not priv_k or not pub_k or not addrs:
+            _stat_inc(skip_stats, "invalid_fields")
             return None
         peer_obj = {
             "address": server,
@@ -4136,6 +4654,17 @@ def _fetch_single_subscription(
         "totalBytes": int((prev_status or {}).get("totalBytes") or 0),
     }
 
+    prev_raw_reasons = (prev_status or {}).get("skippedReasons")
+    prev_reasons = {
+        str(k): int(v)
+        for k, v in (prev_raw_reasons.items() if isinstance(prev_raw_reasons, dict) else ())
+        if str(k) and isinstance(v, (int, float)) and int(v) > 0
+    }
+    prev_skip = {
+        "skippedNodes": int((prev_status or {}).get("skippedNodes") or sum(prev_reasons.values())),
+        "skippedReasons": prev_reasons,
+    }
+
     if not url:
         return [], {
             "name": sub_name,
@@ -4146,6 +4675,8 @@ def _fetch_single_subscription(
             "lastLiveSuccessAt": prev_ok_ts,
             "viaTunnel": False,
             **prev_ui,
+            "skippedNodes": 0,
+            "skippedReasons": {},
         }
 
     if sub_cache_path is not None and sub_cache_path.exists():
@@ -4174,6 +4705,7 @@ def _fetch_single_subscription(
                         "lastLiveSuccessAt": prev_ok_ts or now_ts,
                         "viaTunnel": bool((prev_status or {}).get("viaTunnel", False)),
                         **prev_ui,
+                        **prev_skip,
                     }
             except Exception:
                 pass
@@ -4187,6 +4719,7 @@ def _fetch_single_subscription(
             "lastLiveSuccessAt": prev_ok_ts,
             "viaTunnel": False,
             **prev_ui,
+            **prev_skip,
         }
 
     ctx = ssl.create_default_context()
@@ -4250,14 +4783,25 @@ def _fetch_single_subscription(
             except Exception:
                 prev_wl_nodes = []
 
-        parsed = parse_clash_yaml_proxies(raw_txt)
-        if not parsed:
-            parsed = parse_singbox_json_outbounds(raw_txt)
-        if not parsed:
-            parsed = parse_xray_json_array_nodes(raw_txt)
-        if not parsed:
-            parsed = parse_uri_lines(raw_txt)
-        parsed = [n for n in deduplicate_nodes(parsed) if not _is_excluded_sub_node(n)]
+        parse_stats = {}
+        parsed = []
+        for parser_fn in (
+            parse_clash_yaml_proxies,
+            parse_singbox_json_outbounds,
+            parse_xray_json_array_nodes,
+            parse_uri_lines,
+        ):
+            fmt_stats = {}
+            cand_parsed = parser_fn(raw_txt, stats=fmt_stats)
+            if cand_parsed or fmt_stats:
+                parsed = cand_parsed
+                parse_stats = fmt_stats
+                break
+        raw_deduped = deduplicate_nodes(parsed, stats=parse_stats)
+        excluded_cnt = sum(1 for n in raw_deduped if _is_excluded_sub_node(n))
+        if excluded_cnt:
+            _stat_inc(parse_stats, "excluded_stub", excluded_cnt)
+        parsed = [n for n in raw_deduped if not _is_excluded_sub_node(n)]
         has_wl_primary = any(
             WHITELIST_NODE_RE.search(_strip_provider_suffix(clean_node_name(str(n.get("name") or ""))))
             for n in parsed
@@ -4306,6 +4850,7 @@ def _fetch_single_subscription(
                 except Exception:
                     pass
             ui = userinfo if any(userinfo.values()) else prev_ui
+            clean_reasons = {k: int(v) for k, v in sorted(parse_stats.items()) if int(v or 0) > 0}
             return parsed, {
                 "name": sub_name,
                 "ok": True,
@@ -4317,6 +4862,8 @@ def _fetch_single_subscription(
                 "expireAt": int(ui.get("expireAt") or 0),
                 "usedBytes": int(ui.get("usedBytes") or 0),
                 "totalBytes": int(ui.get("totalBytes") or 0),
+                "skippedNodes": sum(clean_reasons.values()),
+                "skippedReasons": clean_reasons,
             }
 
     if sub_cache_path is not None and sub_cache_path.exists():
@@ -4334,10 +4881,12 @@ def _fetch_single_subscription(
                     "lastLiveSuccessAt": prev_ok_ts,
                     "viaTunnel": False,
                     **prev_ui,
+                    **prev_skip,
                 }
         except Exception:
             pass
 
+    live_reasons = {k: int(v) for k, v in sorted(parse_stats.items()) if int(v or 0) > 0} if raw_txt else {}
     return [], {
         "name": sub_name,
         "ok": False,
@@ -4347,6 +4896,8 @@ def _fetch_single_subscription(
         "lastLiveSuccessAt": prev_ok_ts,
         "viaTunnel": False,
         **prev_ui,
+        "skippedNodes": sum(live_reasons.values()) if raw_txt else prev_skip["skippedNodes"],
+        "skippedReasons": live_reasons if raw_txt else prev_skip["skippedReasons"],
     }
 
 
@@ -4356,10 +4907,13 @@ def _write_aggregate_provider_status(cache_path: pathlib.Path, sub_statuses: dic
     status_path = cache_path.parent / "provider_status.json"
     now_ts = int(time.time())
     prev_ok_ts = 0
+    prev_engine_skipped = {}
     if status_path.exists():
         try:
             prev = json.loads(status_path.read_text(encoding="utf-8"))
             prev_ok_ts = int(prev.get("lastLiveSuccessAt") or 0)
+            if isinstance(prev.get("engineSkipped"), dict):
+                prev_engine_skipped = prev["engineSkipped"]
         except Exception:
             prev_ok_ts = 0
 
@@ -4373,6 +4927,15 @@ def _write_aggregate_provider_status(cache_path: pathlib.Path, sub_statuses: dic
     used_bytes = sum(int(s.get("usedBytes") or 0) for s in st_vals)
     sub_totals = [int(s.get("totalBytes") or 0) for s in st_vals]
     total_bytes = sum(sub_totals) if (sub_totals and all(t > 0 for t in sub_totals)) else 0
+    agg_reasons = {}
+    for s in st_vals:
+        if isinstance(s, dict):
+            _merge_stats(agg_reasons, s.get("skippedReasons"))
+    agg_reasons = {k: int(v) for k, v in sorted(agg_reasons.items()) if int(v or 0) > 0}
+    agg_skipped = max(
+        sum(int(s.get("skippedNodes") or 0) for s in st_vals if isinstance(s, dict)),
+        sum(agg_reasons.values()),
+    )
 
     payload = {
         "ok": bool(all_ok),
@@ -4384,6 +4947,9 @@ def _write_aggregate_provider_status(cache_path: pathlib.Path, sub_statuses: dic
         "expireAt": int(expire_at),
         "usedBytes": int(used_bytes),
         "totalBytes": int(total_bytes),
+        "skippedNodes": int(agg_skipped),
+        "skippedReasons": agg_reasons,
+        "engineSkipped": prev_engine_skipped,
         "subscriptions": sub_statuses,
     }
     try:
@@ -4919,6 +5485,7 @@ def build_singbox_config(
     api_secret: str = "",
     rules_dir: pathlib.Path = None,
     ios: bool = False,
+    emit_stats: dict = None,
 ) -> dict:
     ctx = _prepare_routing_context(state, raw_nodes=raw_nodes, mobile=mobile)
     eff = ctx["state"]
@@ -4969,12 +5536,19 @@ def build_singbox_config(
 
     vpn_outbounds = []
     vpn_endpoints = []
+    aux_shadowtls_outbounds = []
     deprioritized_tags = set()
     dead_tcp_tags = set()
     if use_vpn:
         for entry in (ctx["flat_nodes"] or []):
             is_dep = bool(entry.get("_deprioritized")) or bool(_DEPRIORITIZE_RAW_RE.search(_strip_provider_suffix(str(entry.get("name") or ""))))
-            sb = convert_entry_to_singbox(entry, used_tags, mobile=mobile)
+            sb = convert_entry_to_singbox(
+                entry,
+                used_tags,
+                mobile=mobile,
+                aux_outbounds=aux_shadowtls_outbounds,
+                skip_stats=emit_stats,
+            )
             if sb is not None:
                 if sb.get("type") == "wireguard":
                     ep_srv = str(((sb.get("peers") or [{}])[0]).get("address") or "").strip()
@@ -5300,6 +5874,12 @@ def build_singbox_config(
 
         vpn_outbounds = [ob for ob in vpn_outbounds if ob["tag"] in ios_keep_set]
         vpn_endpoints = [ep for ep in vpn_endpoints if ep["tag"] in ios_keep_set]
+        if aux_shadowtls_outbounds:
+            surviving_detours = {str(ob.get("detour") or "").strip() for ob in vpn_outbounds if ob.get("detour")}
+            aux_shadowtls_outbounds = [
+                hb for hb in aux_shadowtls_outbounds
+                if str(hb.get("tag") or "").strip() in surviving_detours
+            ]
         all_vpn_tags = [t for t in all_vpn_tags if t in ios_keep_set]
         non_torrent_vpn_tags = [t for t in non_torrent_vpn_tags if t in ios_keep_set] or all_vpn_tags
         non_ru_tags = [t for t in non_ru_tags if t in ios_keep_set] or non_torrent_vpn_tags
@@ -5418,6 +5998,12 @@ def build_singbox_config(
 
     if use_vpn:
         leaf_outbounds.extend(vpn_outbounds)
+        if aux_shadowtls_outbounds:
+            used_st_detours = {str(ob.get("detour") or "").strip() for ob in vpn_outbounds if ob.get("detour")}
+            leaf_outbounds.extend(
+                hb for hb in aux_shadowtls_outbounds
+                if str(hb.get("tag") or "").strip() in used_st_detours
+            )
         manual_groups.append({
             "type": "selector",
             "tag": "VPN Ручной",
@@ -6418,6 +7004,7 @@ def build_mihomo_config(
     mihomo_rules_rel_prefix: str = "./rules",
     local_rules_only: bool = False,
     ios: bool = False,
+    emit_stats: dict = None,
 ) -> str:
     ctx = _prepare_routing_context(state, raw_nodes=raw_nodes_by_sub, mobile=mobile)
     eff = ctx["state"]
@@ -6672,7 +7259,7 @@ def build_mihomo_config(
         for nm in probe_names
     )
     show_wl_pool = bool(has_whitelist_nodes)
-    udp_mh_types = ("hysteria2", "tuic", "wireguard")
+    udp_mh_types = ("hysteria2", "tuic", "wireguard", "mieru_udp")
     if eff_probe_nodes is None:
         has_fast_eu = True
         has_non_eu_reserve = True
@@ -6704,28 +7291,62 @@ def build_mihomo_config(
     show_reserve_pool = True
     excl_world_normal_pat = (excl_world_pat + "|" + WHITELIST_NODE_PATTERN) if has_normal_non_ru else excl_world_pat
 
-    def _entry_to_mihomo_yaml(entry: dict, pname: str) -> tuple:
+    def _entry_to_mihomo_yaml(entry: dict, pname: str, skip_stats: dict = None) -> tuple:
         raw_ptype = str(entry.get("type") or "").strip().lower()
         ptype = _normalize_proxy_type(raw_ptype)
+        if ptype == "shadowtls":
+            _stat_inc(skip_stats, "shadowtls_no_inner")
+            return "", ""
+        if ptype not in ("vless", "trojan", "hysteria2", "tuic", "ss", "vmess", "anytls", "wireguard", "socks5", "http", "mieru"):
+            key_p = f"unsupported_{ptype}" if re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,24}", ptype) else "unsupported_protocol"
+            _stat_inc(skip_stats, key_p)
+            return "", ""
         srv = str(entry.get("server") or "").strip()
         prt = _parse_valid_port(entry.get("port"))
+        prt_range = _parse_valid_port_range(entry.get("port-range") or entry.get("port_range")) if ptype == "mieru" else ""
         if (
             not srv
             or srv in ("127.0.0.1", "0.0.0.0", "localhost", "::1")
-            or not prt
-            or ptype not in ("vless", "trojan", "hysteria2", "tuic", "ss", "vmess", "anytls", "wireguard", "socks5", "http")
+            or (not prt and not (ptype == "mieru" and prt_range))
         ):
+            _stat_inc(skip_stats, "invalid_fields")
             return "", ""
 
         lines = [
             f"  - name: {_yq(pname)}",
             f"    type: {ptype}",
             f"    server: {_yq(srv)}",
-            f"    port: {prt}",
         ]
+        if prt:
+            lines.append(f"    port: {prt}")
+        elif prt_range:
+            lines.append(f"    port-range: {_yq(prt_range)}")
+        if ptype == "mieru":
+            m_user = str(entry.get("username") or "").strip()
+            m_pw = str(entry.get("password") or "").strip()
+            if not m_user or not m_pw:
+                _stat_inc(skip_stats, "invalid_fields")
+                return "", ""
+            m_tr = "UDP" if str(entry.get("transport") or "TCP").strip().upper() == "UDP" else "TCP"
+            m_mx = str(entry.get("multiplexing") or "MULTIPLEXING_LOW").strip().upper()
+            if m_mx not in _MIERU_MULTIPLEX_VALUES:
+                m_mx = "MULTIPLEXING_LOW"
+            lines.extend([
+                f"    transport: {m_tr}",
+                f"    username: {_yq(m_user)}",
+                f"    password: {_yq(m_pw)}",
+                f"    multiplexing: {m_mx}",
+                "    udp: true",
+            ])
+            m_hs = str(entry.get("handshake-mode") or entry.get("handshake_mode") or "").strip().upper()
+            if m_hs in ("HANDSHAKE_STANDARD", "HANDSHAKE_NO_WAIT"):
+                lines.append(f"    handshake-mode: {m_hs}")
+            return "\n".join(lines), ("mieru_udp" if m_tr == "UDP" else "mieru")
+
         if ptype == "anytls":
             pw = str(entry.get("password") or "").strip()
             if not pw:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             sni_v = str(entry.get("servername") or entry.get("sni") or srv).strip()
             fp_v = _whitelist_fp(entry.get("client-fingerprint"), default="chrome")
@@ -6758,6 +7379,7 @@ def build_mihomo_config(
             if not ip6 and entry.get("ipv6"):
                 _, ip6, _ = _split_wg_addresses(entry.get("ipv6"))
             if not priv_k or not pub_k or (not ip4 and not ip6):
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             if ip4:
                 lines.append(f"    ip: {_yq(ip4)}")
@@ -6804,17 +7426,44 @@ def build_mihomo_config(
             cipher = str(entry.get("cipher") or entry.get("method") or "").strip()
             pw = str(entry.get("password") or "").strip()
             if not cipher or not pw:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
+            st_opts = _extract_shadowtls_opts(entry)
+            if st_opts is not None:
+                st_ver = int(st_opts.get("version") or 3)
+                st_pw = str(st_opts.get("password") or "").strip()
+                st_host = str(st_opts.get("host") or srv).strip()
+                if not st_host or (st_ver >= 2 and not st_pw):
+                    _stat_inc(skip_stats, "invalid_fields")
+                    return "", ""
             lines.extend([
                 f"    cipher: {_yq(cipher)}",
                 f"    password: {_yq(pw)}",
                 "    udp: true",
             ])
+            if st_opts is not None:
+                lines.extend([
+                    "    plugin: shadow-tls",
+                    "    plugin-opts:",
+                    f"      host: {_yq(st_host)}",
+                    f"      version: {st_ver}",
+                ])
+                if st_pw:
+                    lines.append(f"      password: {_yq(st_pw)}")
+                if st_opts.get("skip-cert-verify"):
+                    lines.append("      skip-cert-verify: true")
+                if isinstance(st_opts.get("alpn"), list) and st_opts["alpn"]:
+                    lines.append("      alpn:")
+                    lines.extend(f"        - {_yq(a)}" for a in st_opts["alpn"])
+                fp_v = str(st_opts.get("client-fingerprint") or entry.get("client-fingerprint") or "").strip()
+                if fp_v:
+                    lines.append(f"    client-fingerprint: {_yq(_whitelist_fp(fp_v, default='chrome'))}")
             return "\n".join(lines), "ss"
 
         if ptype == "hysteria2":
             pw = str(entry.get("password") or "").strip()
             if not pw:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             sni_v = str(entry.get("sni") or entry.get("servername") or srv).strip()
             lines.extend([
@@ -6836,6 +7485,7 @@ def build_mihomo_config(
             uid = str(entry.get("uuid") or "").strip()
             pw = str(entry.get("password") or "").strip()
             if not uid or not pw:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             sni_v = str(entry.get("sni") or entry.get("servername") or srv).strip()
             cc_v = str(entry.get("congestion-controller") or entry.get("congestion-control") or "bbr").strip().lower() or "bbr"
@@ -6863,11 +7513,13 @@ def build_mihomo_config(
         is_hu = (net == "httpupgrade") or (net == "ws" and _is_truthy_flag(wopts.get("v2ray-http-upgrade")))
         allowed_mh_nets = ("tcp", "ws", "grpc", "http", "httpupgrade", "xhttp") if ptype == "vless" else ("tcp", "ws", "grpc", "http", "httpupgrade")
         if net not in allowed_mh_nets:
+            _stat_inc(skip_stats, "unsupported_transport")
             return "", ""
 
         if ptype == "vmess":
             uid = str(entry.get("uuid") or "").strip()
             if not uid:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             try:
                 aid = int(entry.get("alterId") or 0)
@@ -6899,10 +7551,12 @@ def build_mihomo_config(
         else:
             ropts_ok, ropts_pair = _validate_reality_opts(entry)
             if ptype == "vless" and not ropts_ok:
+                _stat_inc(skip_stats, "invalid_fields")
                 return "", ""
             if ptype == "vless":
                 uid = str(entry.get("uuid") or "").strip()
                 if not uid:
+                    _stat_inc(skip_stats, "invalid_fields")
                     return "", ""
                 lines.append(f"    uuid: {_yq(uid)}")
                 lines.append("    udp: true")
@@ -6917,6 +7571,7 @@ def build_mihomo_config(
             else:
                 pw = str(entry.get("password") or "").strip()
                 if not pw:
+                    _stat_inc(skip_stats, "invalid_fields")
                     return "", ""
                 lines.append(f"    password: {_yq(pw)}")
                 lines.append("    udp: true")
@@ -7045,7 +7700,7 @@ def build_mihomo_config(
             while uniq_nm in used_mh_names:
                 uniq_nm = f"{cand_nm} #{n_idx}"
                 n_idx += 1
-            yml_blk, norm_ptype = _entry_to_mihomo_yaml(pn, uniq_nm)
+            yml_blk, norm_ptype = _entry_to_mihomo_yaml(pn, uniq_nm, skip_stats=emit_stats)
             if yml_blk:
                 used_mh_names.add(uniq_nm)
                 comm_yml_by_tag[uniq_nm] = yml_blk
@@ -8537,7 +9192,7 @@ def build_mihomo_config(
 
     mh_mixed_port_line = "" if mobile else "mixed-port: 7890\n"
     return (
-        "# Generated by shytokryto v0.1.0\n"
+        "# Generated by shytokryto v0.1.4\n"
         f"{mh_mixed_port_line}"
         "allow-lan: false\n"
         "mode: rule\n"
@@ -8866,7 +9521,7 @@ def main():
     ap.add_argument("--cache", default="", help="Optional subscription node cache path")
     ap.add_argument("--profile", "--profile-id", dest="profile", default="", help="Optional Schema v2 profile ID")
     ap.add_argument("--mobile", action="store_true", help="Generate mobile/TV profile (SFI / SFA / SFT / RabbitHole / Clash Mi)")
-    ap.add_argument("--ios", action="store_true", help="Generate iOS profile (sing-box stack=system <=28 nodes; RabbitHole/Clash Mi stack=mips <=20 nodes)")
+    ap.add_argument("--ios", action="store_true", help="Generate iOS profile (sing-box stack=system <=28 nodes; RabbitHole/Clash Mi stack=mips <=14 nodes)")
     ap.add_argument("--offline-cache", action="store_true", help="Use cached subscription nodes only without HTTP downloads")
     ap.add_argument("--refresh-all-subs", action="store_true", help="Refresh all globally enabled subscriptions into cache and provider_status.json")
     ap.add_argument("--reuse-recent-cache", type=int, default=0, help="Reuse cached subscription nodes if newer than N seconds")
@@ -8968,7 +9623,7 @@ def main():
             f"{str(n.get('server') or '').strip().lower()}:{int(str(n.get('port') or '').strip())}"
             for n in raw_nodes
             if isinstance(n, dict)
-            and str(n.get("type") or "").strip().lower() not in ("hysteria2", "tuic", "wireguard")
+            and not _is_non_tcp_probe_node(n)
             and str(n.get("server") or "").strip()
             and str(n.get("port") or "").strip().isdigit()
         })
@@ -8990,10 +9645,7 @@ def main():
         if dead_tcp_endpoints:
             demoted_cnt = 0
             for n in raw_nodes:
-                if not isinstance(n, dict):
-                    continue
-                nt = str(n.get("type") or "").strip().lower()
-                if nt in ("hysteria2", "tuic", "wireguard"):
+                if not isinstance(n, dict) or _is_non_tcp_probe_node(n):
                     continue
                 srv = str(n.get("server") or "").strip().lower()
                 try:
@@ -9009,10 +9661,7 @@ def main():
                 if not isinstance(sub_lst, list):
                     continue
                 for n in sub_lst:
-                    if not isinstance(n, dict) or n.get("_dead_tcp"):
-                        continue
-                    nt = str(n.get("type") or "").strip().lower()
-                    if nt in ("hysteria2", "tuic", "wireguard"):
+                    if not isinstance(n, dict) or n.get("_dead_tcp") or _is_non_tcp_probe_node(n):
                         continue
                     srv = str(n.get("server") or "").strip().lower()
                     try:
@@ -9103,6 +9752,9 @@ def main():
     eff_mode = "vpn_only" if (mode == "vpn_only" or (mode in ("dual", "vps_only") and not has_vps_raw and bool(subs))) else mode
     degraded_no_nodes = bool(subs) and eff_mode == "vpn_only" and len(raw_nodes) == 0
 
+    sb_skip_stats = {}
+    mh_skip_stats = {}
+
     if out_path is not None:
         sb_cfg = build_singbox_config(
             state,
@@ -9111,6 +9763,7 @@ def main():
             api_secret=api_secret,
             rules_dir=rules_dir,
             ios=bool(args.ios),
+            emit_stats=sb_skip_stats,
         )
         _atomic_write_json(out_path, sb_cfg, indent=2, mode=_output_mode(out_path))
         print(f"[OK] Generated sing-box profile ({len(raw_nodes)} provider nodes, mobile={is_mobile}, ios={bool(args.ios)}) -> {out_path.name}")
@@ -9140,6 +9793,7 @@ def main():
             mihomo_rules_rel_prefix=(args.mihomo_rules_prefix or "./rules"),
             local_rules_only=bool(args.local_rules),
             ios=bool(args.ios),
+            emit_stats=mh_skip_stats,
         )
         _atomic_write_text(mh_path, mh_yaml, mode=_output_mode(mh_path))
         print(f"[OK] Generated mihomo profile (mobile={is_mobile}, ios={bool(args.ios)}) -> {mh_path.name}")
@@ -9159,6 +9813,27 @@ def main():
             mh_ios_path = mh_path.with_name("mihomo-ios.yaml")
             _atomic_write_text(mh_ios_path, mh_ios_yaml, mode=_output_mode(mh_ios_path))
             print(f"[OK] Generated mihomo iOS profile (stack=mips) -> {mh_ios_path.name}")
+
+    if not is_non_active_profile and cache_path is not None:
+        status_p = cache_path.parent / "provider_status.json"
+        if status_p.exists():
+            try:
+                st_doc = json.loads(status_p.read_text(encoding="utf-8"))
+                if isinstance(st_doc, dict):
+                    eng_skip = {}
+                    for eng_k, raw_es in (("singbox", sb_skip_stats), ("mihomo", mh_skip_stats)):
+                        cleaned = {
+                            str(rk): int(rv)
+                            for rk, rv in (raw_es or {}).items()
+                            if str(rk) and int(rv or 0) > 0
+                        }
+                        if cleaned:
+                            eng_skip[eng_k] = dict(sorted(cleaned.items()))
+                    if st_doc.get("engineSkipped") != eng_skip:
+                        st_doc["engineSkipped"] = eng_skip
+                        _atomic_write_json(status_p, st_doc, indent=2, mode=0o600)
+            except Exception:
+                pass
 
     if is_mobile:
         for _chk_out in (out_path, pathlib.Path(mihomo_out_str).expanduser() if mihomo_out_str else None):

@@ -2,10 +2,10 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""Headless runtime configuration builder & reloader for shytokryto v0.1.0.
+"""Headless runtime configuration builder & reloader for shytokryto v0.1.4.
 
-Replaces legacy Clash Mi GUI scripting with clean, zero-popup configuration of
-`local.shytokryto.core` (`mihomo` primary + `sing-box` optional backup).
+Manages headless background configuration of `local.shytokryto.core` (`mihomo`
+primary + `sing-box` optional backup) without triggering GUI prompts or popups.
 Never prints secret values to stdout/stderr.
 """
 import json

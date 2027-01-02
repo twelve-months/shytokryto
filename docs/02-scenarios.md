@@ -50,13 +50,16 @@ cd ~/shytokryto
 ./scripts/install.sh --with-deps
 ```
 
-Если арендован чистый VPS (Ubuntu 22.04+ или Debian 12+, рекомендуются Ubuntu 24.04 / Debian 12), направь A-запись домена (например, `edge.example.com`) в Cloudflare на IP сервера в режиме **DNS Only (серое облако)**, разверни сервер и подключи его на Mac:
+Если арендован чистый VPS (Ubuntu 22.04+ или Debian 12+, рекомендуются Ubuntu 24.04 / Debian 12), сначала при необходимости добавь SSH-ключ (`ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes root@203.0.113.10`), направь A-запись домена (например, `edge.example.com`) в Cloudflare на IP сервера в режиме **DNS Only (серое облако)**, загрузи 5 скриптов на сервер и запусти настройку:
 
 ```bash
-# На сервере VPS:
-sudo bash setup-vps.sh --domain edge.example.com
+# На Mac — скопировать 5 требуемых файлов на VPS (пример с IP RFC 5737):
+scp vps/setup-vps.sh vps/shytokryto-subgen.py vps/vps_ops.py cli/_common.py cli/rules_sync.py root@203.0.113.10:/root/
 
-# На Mac (пример с адресом RFC 5737):
+# На сервере VPS:
+sudo bash /root/setup-vps.sh --domain edge.example.com
+
+# На Mac:
 shytokryto vps set root@203.0.113.10
 ```
 

@@ -89,7 +89,7 @@ def test_parse_uri_lines_all_protocols(mod) -> None:
     assert len(sb_outbounds) == 11, f"Expected 11 sing-box outbounds, got {len(sb_outbounds)}"
     assert len(sb_endpoints) == 1, f"Expected 1 plain WireGuard endpoint (AmneziaWG skipped cleanly), got {len(sb_endpoints)}"
 
-    # Real engine schema checks across all 10 protocols via build_mihomo_config & build_singbox_config
+    # Real engine schema checks across protocols via build_mihomo_config & build_singbox_config
     cfg_vpn = {"routingMode": "vpn_only", "vpnSubUrl": "https://sub.example.com/v1", "enabledDirections": ["RU"]}
     mh_yaml = mod.build_mihomo_config(cfg_vpn, parsed_plain, mobile=False)
     for marker in ("type: anytls", "type: wireguard", "amnezia-wg-option:", "type: socks5", "type: http"):
@@ -104,9 +104,9 @@ def test_parse_uri_lines_all_protocols(mod) -> None:
         mh_p.write_text(mh_yaml, encoding="utf-8")
         sb_p.write_text(json.dumps(sb_doc, indent=2), encoding="utf-8")
         rm = subprocess.run(["mihomo", "-t", "-d", str(td_p), "-f", str(mh_p)], capture_output=True, text=True)
-        assert rm.returncode == 0, f"mihomo -t failed on 10-protocol config:\n{rm.stdout}\n{rm.stderr}"
+        assert rm.returncode == 0, f"mihomo -t failed on multi-protocol config:\n{rm.stdout}\n{rm.stderr}"
         rs = subprocess.run(["sing-box", "check", "-c", str(sb_p)], capture_output=True, text=True)
-        assert rs.returncode == 0, f"sing-box check failed on 10-protocol config:\n{rs.stdout}\n{rs.stderr}"
+        assert rs.returncode == 0, f"sing-box check failed on multi-protocol config:\n{rs.stdout}\n{rs.stderr}"
 
 
 def test_clash_yaml_and_singbox_json_parsers(mod) -> None:
@@ -225,13 +225,181 @@ def test_stage1_uri_and_vmess_tls_fixes(mod) -> None:
     assert "alpn:\n      - http/1.1" in mh_yaml, "Mihomo VMess ws TLS missing alpn http/1.1"
 
 
+def test_shadowtls_mieru_and_skipped_telemetry(mod) -> None:
+    """Verify ShadowTLS (YAML/URI/sing-box JSON + iOS helper pruning), Mieru (TCP/UDP + port-range + clean sb skip), and skip stats."""
+    # 1. Clash YAML: ShadowTLS over SS + Mieru TCP (single port) + Mieru UDP (port-range) + unsupported SSR + excluded stub + duplicate
+    clash_yaml = f"""
+proxies:
+  - name: "🇩🇪 Германия · ShadowTLS YAML"
+    type: ss
+    server: edge.example.com
+    port: 443
+    cipher: 2022-blake3-aes-128-gcm
+    password: "AAAAAAAAAAAAAAAAAAAAAA=="
+    plugin: shadow-tls
+    plugin-opts:
+      host: cdn.example.com
+      password: "st_yaml_pw"
+      version: 3
+    client-fingerprint: chrome
+  - name: "🇩🇪 Германия · ShadowTLS YAML DiffPw"
+    type: ss
+    server: edge.example.com
+    port: 443
+    cipher: 2022-blake3-aes-128-gcm
+    password: "AAAAAAAAAAAAAAAAAAAAAA=="
+    plugin: shadow-tls
+    plugin-opts:
+      host: cdn.example.com
+      password: "st_yaml_pw_2"
+      version: 3
+  - name: "🇩🇪 Германия · ShadowTLS YAML"
+    type: ss
+    server: edge.example.com
+    port: 443
+    cipher: 2022-blake3-aes-128-gcm
+    password: "AAAAAAAAAAAAAAAAAAAAAA=="
+    plugin: shadow-tls
+    plugin-opts:
+      host: cdn.example.com
+      password: "st_yaml_pw"
+      version: 3
+  - name: "🇳🇱 Нидерланды · Mieru TCP"
+    type: mieru
+    server: 198.51.100.61
+    port: 8443
+    transport: TCP
+    username: alice
+    password: mr_password
+    multiplexing: MULTIPLEXING_LOW
+  - name: "🇫🇮 Финляндия · Mieru UDP Range"
+    type: mieru
+    server: 198.51.100.62
+    port-range: 8000-8010
+    transport: UDP
+    username: bob
+    password: mr_password_2
+    multiplexing: MULTIPLEXING_HIGH
+    handshake-mode: HANDSHAKE_NO_WAIT
+  - name: " Осталось: 99 GB"
+    type: ss
+    server: 198.51.100.63
+    port: 443
+    cipher: aes-128-gcm
+    password: pw
+  - name: "🇺🇸 США · SSR Unsupported"
+    type: ssr
+    server: 198.51.100.64
+    port: 443
+"""
+    raw_yaml_nodes = mod.parse_clash_yaml_proxies(clash_yaml)
+    dedup_stats: dict = {}
+    deduped = mod.deduplicate_nodes(raw_yaml_nodes, stats=dedup_stats)
+    assert dedup_stats.get("duplicate") == 1, f"Expected 1 exact duplicate, got {dedup_stats}"
+    assert len(deduped) == 6, f"Different ShadowTLS passwords must not collide during dedup (got {len(deduped)})"
+
+    # Non-TCP probe helper skips Mieru UDP and port-range Mieru without numeric port
+    mieru_tcp = next(n for n in deduped if n["name"] == "🇳🇱 Нидерланды · Mieru TCP")
+    mieru_udp = next(n for n in deduped if n["name"] == "🇫🇮 Финляндия · Mieru UDP Range")
+    assert not mod._is_non_tcp_probe_node(mieru_tcp)
+    assert mod._is_non_tcp_probe_node(mieru_udp)
+
+    # 2. URI parsing for ShadowTLS & Mieru + unsupported_ssr stats
+    uri_stats: dict = {}
+    uri_lines = "\n".join([
+        f"ss://{_b64('aes-128-gcm:sspw')}@198.51.100.71:443?plugin=shadow-tls%3Bhost%3Dcdn.example.com%3Bpassword%3Dstpw%3Bversion%3D3#DE%20ST%20SIP002",
+        "shadowtls://stpw2@198.51.100.72:443?sni=cdn2.example.com&version=3&ss=" + _b64("aes-128-gcm:sspw2") + "#NL%20ST%20EmbeddedSS",
+        "shadowtls://stonly@198.51.100.73:443?sni=cdn3.example.com&version=3#Standalone%20ST",
+        "mieru://user1:pw1@198.51.100.74:9443?transport=TCP&multiplexing=MULTIPLEXING_MIDDLE#CH%20Mieru%20URI",
+        f"mieru://{_b64('user2:pw2')}@198.51.100.75?port-range=9000-9010&transport=UDP#FI%20Mieru%20Range%20URI",
+        "ssr://deadbeef",
+    ])
+    uri_nodes = mod.parse_uri_lines(uri_lines, stats=uri_stats)
+    assert len(uri_nodes) == 5, f"Expected 5 URI nodes (including standalone shadowtls), got {len(uri_nodes)}"
+    assert uri_stats.get("unsupported_ssr") == 1, f"Expected unsupported_ssr=1, got {uri_stats}"
+
+    # 3. Compile both sing-box & Mihomo configs + capture emit_stats + validate with real cores
+    all_nodes = [n for n in deduped if not mod._is_excluded_sub_node(n)] + uri_nodes
+    state = {"routingMode": "vpn_only", "subscriptions": [{"id": "s1", "name": "Test", "url": "https://sub.example.com/v1", "enabled": True}], "enabledDirections": ["RU"]}
+    sb_stats: dict = {}
+    mh_stats: dict = {}
+    sb_cfg = mod.build_singbox_config(state, all_nodes, mobile=False, emit_stats=sb_stats)
+    mh_yaml = mod.build_mihomo_config(state, raw_nodes_by_sub={"s1": all_nodes}, mobile=False, emit_stats=mh_stats)
+
+    assert sb_stats.get("mieru") == 4, f"Expected sing-box to skip all 4 mieru nodes, got {sb_stats}"
+    assert sb_stats.get("shadowtls_no_inner") == 1, f"Expected shadowtls_no_inner=1 in sing-box, got {sb_stats}"
+    assert sb_stats.get("unsupported_ssr") == 1, f"Expected unsupported_ssr=1 in sing-box, got {sb_stats}"
+    assert mh_stats.get("shadowtls_no_inner") == 1, f"Expected shadowtls_no_inner=1 in mihomo, got {mh_stats}"
+    assert mh_stats.get("unsupported_ssr") == 1, f"Expected unsupported_ssr=1 in mihomo, got {mh_stats}"
+
+    # Verify sing-box ShadowTLS detour wiring & helper isolation (helper has server/domain_resolver; inner SS has detour; helper not in selector groups)
+    st_helpers = [o for o in sb_cfg["outbounds"] if o.get("type") == "shadowtls"]
+    st_inners = [o for o in sb_cfg["outbounds"] if o.get("type") == "shadowsocks" and o.get("detour")]
+    assert len(st_helpers) == 4 and len(st_inners) == 4, (len(st_helpers), len(st_inners))
+    helper_tags = {o["tag"] for o in st_helpers}
+    for inner in st_inners:
+        assert inner["detour"] in helper_tags
+        assert "server" not in inner and "domain_resolver" not in inner
+    for grp in sb_cfg["outbounds"]:
+        if grp.get("type") in ("selector", "urltest"):
+            assert not (set(grp.get("outbounds") or []) & helper_tags), f"ShadowTLS helper leaked into group {grp.get('tag')}"
+    # Domain helper gets domain_resolver: dns-local
+    yaml_helper = next(h for h in st_helpers if h.get("server") == "edge.example.com")
+    assert yaml_helper.get("domain_resolver") == "dns-local"
+
+    # Verify round-trip parse_singbox_json_outbounds reconstructs ShadowTLS SS nodes + keeps unreferenced standalone check
+    rt_stats: dict = {}
+    rt_nodes = mod.parse_singbox_json_outbounds(json.dumps(sb_cfg), stats=rt_stats)
+    rt_st = [n for n in rt_nodes if n.get("type") == "ss" and n.get("plugin") == "shadow-tls"]
+    assert len(rt_st) == 4, f"Expected 4 round-trip ShadowTLS SS nodes from sing-box JSON, got {len(rt_st)}"
+
+    # Verify Mihomo YAML contains shadow-tls, mieru TCP + port-range UDP, and excludes mieru_udp from VPN Быстрый Авто
+    for needle in ("plugin: shadow-tls", "type: mieru", 'port-range: "8000-8010"', "transport: UDP"):
+        assert needle in mh_yaml, f"Mihomo YAML missing {needle}"
+
+    # Verify real cores accept both configs
+    with tempfile.TemporaryDirectory(prefix="shytokryto_st_mr_") as td:
+        td_p = pathlib.Path(td)
+        mh_p = td_p / "mh.yaml"
+        sb_p = td_p / "sb.json"
+        mh_p.write_text(mh_yaml, encoding="utf-8")
+        sb_p.write_text(json.dumps(sb_cfg, indent=2), encoding="utf-8")
+        rm = subprocess.run(["mihomo", "-t", "-d", str(td_p), "-f", str(mh_p)], capture_output=True, text=True)
+        assert rm.returncode == 0, f"mihomo -t failed on ShadowTLS/Mieru config:\n{rm.stdout}\n{rm.stderr}"
+        rs = subprocess.run(["sing-box", "check", "-c", str(sb_p)], capture_output=True, text=True)
+        assert rs.returncode == 0, f"sing-box check failed on ShadowTLS config:\n{rs.stdout}\n{rs.stderr}"
+
+        # Also check provider_status.json aggregation
+        mod._write_aggregate_provider_status(
+            td_p / "provider_cache.json",
+            {
+                "s1": {"name": "A", "ok": True, "nodeCount": 5, "skippedNodes": 2, "skippedReasons": {"excluded_stub": 1, "duplicate": 1}},
+                "s2": {"name": "B", "ok": True, "nodeCount": 3, "skippedNodes": 1, "skippedReasons": {"unsupported_ssr": 1}},
+            },
+            total_count=8,
+        )
+        ps = json.loads((td_p / "provider_status.json").read_text(encoding="utf-8"))
+        assert ps["skippedNodes"] == 3 and ps["skippedReasons"] == {"duplicate": 1, "excluded_stub": 1, "unsupported_ssr": 1}, ps
+
+    # 4. iOS >28 node cap must prune unreferenced ShadowTLS helpers
+    many_nodes = all_nodes + [
+        {"name": f"🇩🇪 DE Extra #{i}", "type": "vless", "server": f"198.51.100.{100 + i}", "port": "443", "uuid": DUMMY_UUID, "tls": "true", "servername": "edge.example.com", "network": "tcp", "flow": "xtls-rprx-vision", "reality-opts": {"public-key": DUMMY_PUB, "short-id": "aabb1122"}}
+        for i in range(1, 35)
+    ]
+    sb_ios = mod.build_singbox_config(state, many_nodes, mobile=True, ios=True)
+    ios_detours = {o.get("detour") for o in sb_ios["outbounds"] if o.get("type") == "shadowsocks" and o.get("detour")}
+    ios_helpers = {o["tag"] for o in sb_ios["outbounds"] if o.get("type") == "shadowtls"}
+    assert ios_helpers <= ios_detours, f"Orphan ShadowTLS helper leaked past iOS pruning: {ios_helpers - ios_detours}"
+
+
 def run_all() -> bool:
     mod = load_subgen_module()
     test_parse_uri_lines_all_protocols(mod)
     test_clash_yaml_and_singbox_json_parsers(mod)
     test_dedup_and_pool_classification(mod)
     test_stage1_uri_and_vmess_tls_fixes(mod)
-    print("[OK] Subgen parser & pool classification unit tests passed (10 protocols + AWG/XHTTP + YAML + dedup + pools + Stage 1 URI/VMess)")
+    test_shadowtls_mieru_and_skipped_telemetry(mod)
+    print("[OK] Subgen parser & pool classification unit tests passed (12 protocols + AWG/XHTTP/ShadowTLS/Mieru + YAML + dedup + pools + skipped telemetry)")
     return True
 
 

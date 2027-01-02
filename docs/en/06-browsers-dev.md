@@ -14,7 +14,7 @@
 
 1. **Spoof Timezone** — matches JavaScript `Intl`/`Date` timezone to your exit IP country (click **Update Timezone from IP** and enable auto-update).
 2. **WebRTC Leak Prevent** — enforces WebRTC leak protection inside Chromium.
-3. **uBlock Origin Lite** (Chromium; skipped automatically on **Brave** because **Brave Shields** is built in) or **uBlock Origin** (Firefox / Zen) — blocks ads and trackers cleanly (`EasyPrivacy` & `Peter Lowe` recommended).
+3. **uBlock Origin Lite** (Chromium; skipped automatically on **Brave** because **Brave Shields** is built in) or **uBlock Origin** (Firefox / Zen) — blocks ads and trackers (`EasyPrivacy` & `Peter Lowe` lists recommended).
 
 > **Should I install extra extensions like CanvasBlocker, Chameleon, User-Agent Switcher, Privacy Badger, or FoxyProxy?**
 > **No.** Randomizing `Canvas`/`WebGL` or spoofing `User-Agent` on macOS spikes browser fingerprint entropy, triggering endless Cloudflare Turnstile and banking CAPTCHAs, while proxy switchers hijack routing away from system `TUN`. Our 3 curated extensions + policies are complete and sufficient.

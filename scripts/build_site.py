@@ -82,6 +82,12 @@ def stamp_text(name: str, text: str, version: str, iso_date: str) -> str:
             rf"\g<1>{iso_date}\g<2>",
             out,
         )
+    if name == "index.html":
+        out = re.sub(
+            r'("dateModified":\s*")\d{4}-\d{2}-\d{2}(")',
+            rf"\g<1>{iso_date}\g<2>",
+            out,
+        )
     return out
 
 

@@ -990,7 +990,6 @@ private enum DocsMarkdownParser {
     }
 }
 
-@available(macOS 15.0, *)
 private struct DocArticleModernScrollView<Content: View>: View {
     let pageId: String
     @ObservedObject var holder: MainNavHolder

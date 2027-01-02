@@ -560,13 +560,12 @@ def run_batch_static_gates(swift_srcs: dict[str, str] | None = None, mod=None) -
         ok = False
     if (
         "canUseUserNotificationCenter" not in mb_txt
-        or "onboardingPermissionsAllReady" not in mb_txt
         or "requestAllOnboardingPermissions" not in mb_txt
         or "flushDnsNonce" not in mb_txt
         or "beforeCtlBytes != afterCtlBytes" not in mb_txt
         or "forceReload" not in mb_txt
     ):
-        print("[FAIL] Regression gate B13: Swift missing notification guard, onboarding permissions helper, flushDnsNonce, or byte-diff reload guard", file=sys.stderr)
+        print("[FAIL] Regression gate B13: Swift missing notification guard, onboarding helper, flushDnsNonce, or byte-diff reload guard", file=sys.stderr)
         ok = False
     if (
         "onboardingMissingPermissionCount" not in ccw_txt

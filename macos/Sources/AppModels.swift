@@ -4,11 +4,7 @@
 import Cocoa
 import Combine
 import Darwin
-import Network
-import QuartzCore
-import ServiceManagement
 import SwiftUI
-import UserNotifications
 
 let SUPPORT_DIR = SecretsVault.supportDirUrl
 
@@ -30,7 +26,6 @@ let WORK_DIR_PATH: String = {
     return ""
 }()
 
-let APPLY_PY_PATH = SUPPORT_DIR.appendingPathComponent("apply.py").path
 let CLASH_DIR = SUPPORT_DIR
 let DIAG_PY_PATH = SUPPORT_DIR.appendingPathComponent("diag.py").path
 let RULES_SYNC_PY_PATH = SUPPORT_DIR.appendingPathComponent("rules_sync.py").path
@@ -219,8 +214,6 @@ func L(_ lang: AppLang, _ ru: @autoclosure () -> String, _ en: @autoclosure () -
 }
 let SERVER_ORDER = ["VPN Авто (VPS)", "VPN Ручной", "VPN Игры", "VPN Торренты", "VPN РФ", "VPN РБ", "VPN АЗ"]
 
-let ROUTE_RIGHT_COL_WIDTH: CGFloat = 236
-
 let EXT_TIMEZONE = "kcabmhnajflfolhelachlflngdbfhboe"
 let EXT_UBLOCK_LITE = "ddkjiahejlhfcafbddmgiahcphecmpfh"
 let EXT_WEBRTC = "eiadekoaikejlgdbkbdfeijglgfdalml"
@@ -233,12 +226,10 @@ enum StatusPalette {
     static let greenNS = NSColor.systemGreen
     static let amberNS = NSColor.systemOrange
     static let redNS = NSColor.systemRed
-    static let mutedNS = NSColor.tertiaryLabelColor
 
     static var green: Color { Color(nsColor: greenNS) }
     static var amber: Color { Color(nsColor: amberNS) }
     static var red: Color { Color(nsColor: redNS) }
-    static var muted: Color { Color(nsColor: mutedNS) }
 }
 
 // MARK: - Models
@@ -273,67 +264,6 @@ struct ExtensionStatus: Equatable {
     var eligibleCount: Int = 0
 
     var isCoveredEverywhere: Bool { eligibleCount > 0 && (installedIn.count + queuedIn.count) >= eligibleCount }
-
-    private static func shortBrowserName(_ name: String) -> String {
-        let map: [String: String] = [
-            "Google Chrome": "Chrome",
-            "Brave Browser": "Brave",
-            "Microsoft Edge": "Edge",
-            "Mozilla Firefox": "Firefox",
-            "Zen Browser": "Zen",
-            "Vivaldi Browser": "Vivaldi"
-        ]
-        if let short = map[name] { return short }
-        return name.replacingOccurrences(of: " Browser", with: "")
-    }
-
-    private static func compactList(_ names: [String], maxShown: Int = 2) -> String {
-        let shorts = names.map { shortBrowserName($0) }
-        if shorts.count <= maxShown { return shorts.joined(separator: ", ") }
-        return shorts.prefix(maxShown).joined(separator: ", ") + " +\(shorts.count - maxShown)"
-    }
-
-    func summaryText(lang: AppLang) -> String {
-        if eligibleCount == 0 {
-            return L(lang, "Подходящие браузеры не найдены", "No supported browsers found")
-        }
-        if installedIn.count == eligibleCount && queuedIn.isEmpty {
-            if eligibleCount <= 2 {
-                return L(lang, "Установлено: ", "Installed: ") + Self.compactList(installedIn, maxShown: 2)
-            }
-            return L(lang, "Установлено везде (\(eligibleCount))", "Installed everywhere (\(eligibleCount))")
-        }
-        var parts: [String] = []
-        if !installedIn.isEmpty {
-            if installedIn.count <= 2 && queuedIn.isEmpty {
-                parts.append(L(lang, "Установлено: ", "Installed: ") + Self.compactList(installedIn, maxShown: 2))
-            } else {
-                parts.append(L(lang, "Установлено: \(installedIn.count) из \(eligibleCount)", "Installed: \(installedIn.count)/\(eligibleCount)"))
-            }
-        }
-        if !queuedIn.isEmpty {
-            parts.append(L(lang, "Ожидает Cmd+Q: ", "Pending Cmd+Q: ") + Self.compactList(queuedIn, maxShown: 2))
-        }
-        if parts.isEmpty {
-            return L(lang, "Не установлено · доступно для \(eligibleCount) брауз.", "Not installed · \(eligibleCount) eligible")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    func tooltipWithBreakdown(_ baseTip: String, lang: AppLang) -> String {
-        guard eligibleCount > 0 else { return baseTip }
-        var lines: [String] = [baseTip]
-        if !installedIn.isEmpty {
-            lines.append(L(lang, "Установлено: ", "Installed: ") + installedIn.joined(separator: ", "))
-        }
-        if !queuedIn.isEmpty {
-            lines.append(L(lang, "Ожидает Cmd+Q: ", "Pending Cmd+Q: ") + queuedIn.joined(separator: ", "))
-        }
-        if !missingIn.isEmpty {
-            lines.append(L(lang, "Не установлено: ", "Not installed: ") + missingIn.joined(separator: ", "))
-        }
-        return lines.joined(separator: "\n")
-    }
 }
 
 struct ProxyGroupItem: Identifiable, Equatable {
@@ -396,6 +326,8 @@ struct ProviderSubStatus: Equatable {
     var ok: Bool = false
     var usedCacheFallback: Bool = false
     var nodeCount: Int = 0
+    var skippedNodes: Int = 0
+    var skippedReasons: [String: Int] = [:]
     var lastLiveSuccessAt: TimeInterval = 0
     var expireAt: TimeInterval = 0
     var usedBytes: Int64 = 0

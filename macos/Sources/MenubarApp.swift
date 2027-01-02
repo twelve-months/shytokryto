@@ -5,7 +5,6 @@ import Cocoa
 import Combine
 import Darwin
 import Network
-import QuartzCore
 import ServiceManagement
 import SwiftUI
 import UserNotifications
@@ -742,8 +741,6 @@ final class AppState: ObservableObject {
     func effectiveBrowserConfigured(_ br: DetectedBrowser) -> Bool {
         pendingBrowsers[br.id] ?? br.configured
     }
-
-    var luluFilteringActive: Bool { luluExtActive && !luluPaused }
 
     var vpsCountryCode: String {
         let cc = configStore.config.vpsCountryCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -1671,11 +1668,22 @@ final class AppState: ObservableObject {
         let rawMap = configStore.subscriptionStatusMap()
         var parsedMap: [String: ProviderSubStatus] = [:]
         for (sid, raw) in rawMap {
+            let rawReasons = (raw["skippedReasons"] as? [String: Any]) ?? [:]
+            var parsedReasons: [String: Int] = [:]
+            for (rk, rv) in rawReasons {
+                if let iv = rv as? Int, iv > 0 {
+                    parsedReasons[rk] = iv
+                } else if let dv = rv as? Double, Int(dv) > 0 {
+                    parsedReasons[rk] = Int(dv)
+                }
+            }
             parsedMap[sid] = ProviderSubStatus(
                 name: (raw["name"] as? String) ?? "",
                 ok: (raw["ok"] as? Bool) ?? false,
                 usedCacheFallback: (raw["usedCacheFallback"] as? Bool) ?? false,
                 nodeCount: (raw["nodeCount"] as? Int) ?? 0,
+                skippedNodes: (raw["skippedNodes"] as? Int) ?? 0,
+                skippedReasons: parsedReasons,
                 lastLiveSuccessAt: (raw["lastLiveSuccessAt"] as? Double) ?? TimeInterval((raw["lastLiveSuccessAt"] as? Int) ?? 0),
                 expireAt: (raw["expireAt"] as? Double) ?? TimeInterval((raw["expireAt"] as? Int) ?? 0),
                 usedBytes: (raw["usedBytes"] as? Int64) ?? Int64((raw["usedBytes"] as? Int) ?? 0),
@@ -1977,15 +1985,6 @@ final class AppState: ObservableObject {
             }
             completion?(true)
         }
-    }
-
-    var onboardingPermissionsAllReady: Bool {
-        coreDaemonInstalled
-            && wdInstalled
-            && !wdLegacy
-            && launchAtLoginEnabled
-            && (notificationAuthStatus == .authorized || notificationAuthStatus == .provisional)
-            && desktopNotificationLevel != .off
     }
 
     var onboardingMissingPermissionCount: Int {

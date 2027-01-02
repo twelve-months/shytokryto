@@ -6,7 +6,6 @@ import CoreImage.CIFilterBuiltins
 import QuartzCore
 import ServiceManagement
 import SwiftUI
-import UserNotifications
 
 // MARK: - Native CoreImage QR Code Renderer with Centered Client Logo
 enum QRLogoKind {
@@ -1282,9 +1281,9 @@ struct SetupAndUpdatesView: View {
                     StatusRowLabel(
                         title: model.tr("Звонки в WhatsApp и Telegram", "WhatsApp & Telegram Calls"),
                         subtitle: model.tr(
-                            "• WhatsApp (телефон и Mac): Настройки → Конфиденциальность → Расширенные → «Защитить IP-адрес во время звонков» (ВКЛ).\n• Telegram (iPhone / Android / Mac): Настройки → Конфиденциальность → Звонки → Peer-to-Peer → «Никто», встроенный «Прокси» выключен (на iOS также разреши «Локальная сеть»; если в мобильной версии внизу «Данные и память» есть «Меньше трафика для звонков» — поставь «Никогда»).\n• Рабочие звонки (Slack Huddles, Google Meet, Zoom, Teams, Webex, Figma Audio, Miro): доски и интерфейс остаются на IP твоего VPS в «Мире», а медиа-UDP звонков автоматически идёт по 1-хопу «Звонки Авто».",
+                            "• WhatsApp (телефон и Mac): Настройки → Конфиденциальность → Расширенные → «Защитить IP-адрес во время звонков» (ВКЛ).\n• Telegram (iPhone / Android / Mac): Настройки → Конфиденциальность → Звонки → Peer-to-Peer → «Никто», встроенный «Прокси» выключен (на iOS также разреши «Локальная сеть»; если в мобильной версии внизу «Данные и память» есть «Меньше трафика для звонков» — поставь «Никогда»).\n• Рабочие звонки (Slack Huddles, Google Meet, Zoom, Teams, Webex, Figma Audio, Miro): доски и интерфейс остаются на IP твоего VPS в «Мире», а медиа-UDP звонков идёт по 1-хопу «Звонки Авто» (в sing-box MT/Android при наличии БС-узлов — селектор «Звонки (БС)»).",
                             "• WhatsApp (mobile & Mac): Settings → Privacy → Advanced → “Protect IP address in calls” (ON).\n• Telegram (iPhone / Android / Mac): Settings → Privacy & Security → Calls → Peer-to-Peer → “Nobody” and built-in Proxy OFF (on iOS also allow Local Network; if your mobile version shows “Use Less Data for Calls” under Data & Storage, set it to “Never”)."
-                            + "\n• Work calls (Slack Huddles, Google Meet, Zoom, Teams, Webex, Figma Audio, Miro): boards and workspaces stay on your VPS IP in World, while WebRTC media UDP automatically uses 1-hop “Calls Auto”."
+                            + "\n• Work calls (Slack Huddles, Google Meet, Zoom, Teams, Webex, Figma Audio, Miro): boards and workspaces stay on your VPS IP in World, while WebRTC media UDP uses 1-hop “Calls Auto” (in sing-box MT/Android, selector “Calls (WL)” appears when БС nodes are available)."
                         )
                     )
                 } trailing: {
@@ -1850,7 +1849,7 @@ struct OnboardingWelcomeOverlay: View {
                             TextField(
                                 "",
                                 text: $vpnUrlDraft,
-                                prompt: Text(model.tr("URL подписки VPN · https://sub.example.com/... (YAML или VLESS / Trojan / Hy2)", "VPN Subscription URL · https://sub.example.com/... (YAML or URI list)"))
+                                prompt: Text(model.tr("URL подписки VPN · https://sub.example.com/... (YAML, JSON или URI)", "VPN Subscription URL · https://sub.example.com/... (YAML, JSON, or URI list)"))
                             )
                             .textFieldStyle(.plain)
                             .labelsHidden()
@@ -1974,8 +1973,8 @@ struct OnboardingWelcomeOverlay: View {
                         PeelInfoButton(
                             title: model.tr("Какие подписки поддерживаются", "Supported Subscriptions"),
                             message: model.tr(
-                                "Поддерживаются современные подписки Clash / Mihomo YAML и списки ссылок VLESS, Hysteria2, Trojan, Shadowsocks. Позже в разделе «Подписки VPN» можно добавить несколько провайдеров одновременно.",
-                                "Supports Clash / Mihomo YAML subscriptions and URI lists (VLESS, Hysteria2, Trojan, Shadowsocks). Add multiple providers later under VPN Subscriptions."
+                                "Поддерживаются Clash/Mihomo YAML, sing-box JSON, Xray и списки URI (12 протоколов: VLESS/XHTTP, Trojan, Hysteria2, TUIC, Shadowsocks, VMess, AnyTLS, WireGuard/AmneziaWG, SOCKS5, HTTP(S), ShadowTLS и Mieru). Позже в разделе «Подписки VPN» можно добавить несколько провайдеров одновременно.",
+                                "Supports Clash/Mihomo YAML, sing-box JSON, Xray, and URI lists (12 protocols: VLESS/XHTTP, Trojan, Hysteria2, TUIC, Shadowsocks, VMess, AnyTLS, WireGuard/AmneziaWG, SOCKS5, HTTP(S), ShadowTLS, and Mieru). Add multiple providers later under VPN Subscriptions."
                             )
                         )
                     }
@@ -2155,8 +2154,8 @@ struct OnboardingWelcomeOverlay: View {
                         PeelInfoButton(
                             title: model.tr("Требования к серверу VPS", "VPS Server Requirements"),
                             message: model.tr(
-                                "• Система: чистая Ubuntu 22.04 / 24.04 LTS или Debian 12.\n• Ресурсы: от 1 vCPU, 1 ГБ ОЗУ, 10 ГБ SSD и публичный IPv4.\n• Внешние порты: 22/tcp, 80/tcp, 443/tcp, 8443/tcp и 443/udp.\n• Доступ по ключу: ssh-copy-id root@203.0.113.10",
-                                "• OS: clean Ubuntu 22.04 / 24.04 LTS or Debian 12.\n• Specs: 1+ vCPU, 1 GB RAM, 10 GB SSD, dedicated IPv4.\n• Open ports: 22/tcp, 80/tcp, 443/tcp, 8443/tcp, and 443/udp.\n• Key login: ssh-copy-id root@203.0.113.10"
+                                "• Система: чистая Ubuntu 22.04+ или Debian 12+.\n• Ресурсы: от 1 vCPU, 1 ГБ ОЗУ, 10 ГБ SSD и публичный IPv4.\n• Внешние порты: 22/tcp, 80/tcp, 443/tcp, 8443/tcp и 443/udp.\n• Доступ по ключу: ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes root@203.0.113.10",
+                                "• OS: clean Ubuntu 22.04+ or Debian 12+.\n• Specs: 1+ vCPU, 1 GB RAM, 10 GB SSD, dedicated IPv4.\n• Open ports: 22/tcp, 80/tcp, 443/tcp, 8443/tcp, and 443/udp.\n• Key login: ssh-copy-id -i ~/.ssh/id_ed25519.pub -o IdentityAgent=none -o IdentitiesOnly=yes root@203.0.113.10"
                             )
                         )
                     }
