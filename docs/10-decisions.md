@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    Root["Архитектура shytokryto v0.1.4 (Schema v2)"]:::accent --> Eng["Два headless-ядра на Mac<br/>mihomo 1.19+ (основное · Vision/XHTTP) + sing-box 1.14+ (1 клик)"]:::green
+    Root["Архитектура shytokryto v0.1.5 (Schema v2)"]:::accent --> Eng["Два headless-ядра на Mac<br/>mihomo 1.19+ (основное · Vision/XHTTP) + sing-box 1.14+ (1 клик)"]:::green
     Root --> Mob["Клиенты 100% паритета<br/>RabbitHole · Clash Mi · sing-box MT/SFA"]:::accent
     Root --> Rte["Инверсный роутинг и антифрод<br/>Мульти-направления RU/BY/AZ + Запретить DIRECT"]:::green
     Root --> Rules["Чистые базы rules_sync.py<br/>Без IP-чекеров и без банков в blocklist"]:::amber

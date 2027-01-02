@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""Headless runtime configuration builder & reloader for shytokryto v0.1.4.
+"""Headless runtime configuration builder & reloader for shytokryto v0.1.5.
 
 Manages headless background configuration of `local.shytokryto.core` (`mihomo`
 primary + `sing-box` optional backup) without triggering GUI prompts or popups.

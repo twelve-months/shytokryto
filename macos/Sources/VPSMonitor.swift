@@ -1336,7 +1336,7 @@ def _collect_telemetry(res, check_remote_releases=True, refresh_apt_lists=False)
     if check_remote_releases:
         def _gh_tag(repo):
             try:
-                rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4", "Accept": "application/vnd.github+json"})
+                rq = _ur.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.5", "Accept": "application/vnd.github+json"})
                 with _ur.urlopen(rq, timeout=3.0) as rp:
                     tg = str(_j.loads(rp.read().decode("utf-8", errors="ignore")).get("tag_name") or "").strip()
                     m = _r.search(r"(\d+\.\d+(?:\.\d+)?)", tg)
@@ -4798,7 +4798,7 @@ def is_newer(inst_s, lat_s):
     return False
 
 def gh_release(repo):
-    rq = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.4", "Accept": "application/vnd.github+json"})
+    rq = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "shytokryto/0.1.5", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(rq, timeout=6.0) as rp:
         return json.loads(rp.read().decode("utf-8", errors="ignore"))
 
@@ -4810,7 +4810,7 @@ def svc_active(name):
 
 def _download_fast(url, dst):
     import concurrent.futures
-    ua = "shytokryto/0.1.4"
+    ua = "shytokryto/0.1.5"
     final_url = url
     cl = 0
     ar = ""

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-"""Build & verify shytokryto v0.1.4 artifacts from modular sources.
+"""Build & verify shytokryto v0.1.5 artifacts from modular sources.
 
 Never prints secret values to stdout/stderr.
 Works on clean Macs with Xcode Command Line Tools alone (falls back to sips + iconutil if actool is absent).
@@ -44,7 +44,7 @@ VPS_OPS_SRC = ROOT / "vps/vps_ops.py"
 SYSCTL_SRC = ROOT / "vps/99-shytokryto.conf"
 SETUP_VPS_SRC = ROOT / "vps/setup-vps.sh"
 DIST_DIR = ROOT / "dist"
-VERSION_STR = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").exists() else "0.1.4"
+VERSION_STR = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").exists() else "0.1.5"
 _SYS_APP_BUNDLE = pathlib.Path("/Applications/shytokryto.app")
 _USR_APP_BUNDLE = pathlib.Path.home() / "Applications/shytokryto.app"
 APP_BUNDLE = _SYS_APP_BUNDLE if os.access("/Applications", os.W_OK) else _USR_APP_BUNDLE

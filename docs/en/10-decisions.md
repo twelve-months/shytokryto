@@ -6,7 +6,7 @@ This document records the core engineering tradeoffs behind `shytokryto`: why tw
 
 ```mermaid
 flowchart TD
-    Root["shytokryto v0.1.4 Architecture (Schema v2)"]:::accent --> Eng["Dual Headless Engines on Mac<br/>mihomo 1.19+ (Primary · Vision/XHTTP) + sing-box 1.14+ (1-Click)"]:::green
+    Root["shytokryto v0.1.5 Architecture (Schema v2)"]:::accent --> Eng["Dual Headless Engines on Mac<br/>mihomo 1.19+ (Primary · Vision/XHTTP) + sing-box 1.14+ (1-Click)"]:::green
     Root --> Mob["100% Parity Clients<br/>RabbitHole · Clash Mi · sing-box MT/SFA"]:::accent
     Root --> Rte["Inverted Anti-Fraud Routing<br/>Multi-Direction RU/BY/AZ + Forbid DIRECT"]:::green
     Root --> Rules["Clean Rule-Sets (rules_sync.py)<br/>Excludes IP checkers & domestic banks"]:::amber

@@ -395,7 +395,7 @@ final class BrowserTestServer: ObservableObject {
         let blockedOk = L(lang, "Заблокирован", "Blocked")
         let noLeakOk = L(lang, "Утечки нет", "No leak")
         let leakPrefix = L(lang, "Утечка: ", "Leak: ")
-        let appVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.4"
+        let appVer = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.5"
         let safeExpectedIp = expectedIp
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\\", with: "\\\\")

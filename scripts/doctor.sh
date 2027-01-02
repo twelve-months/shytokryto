@@ -2,7 +2,7 @@
 # Copyright (c) 2026 twelve-months
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 
-# Checks (and optionally installs) macOS dependencies for shytokryto v0.1.4:
+# Checks (and optionally installs) macOS dependencies for shytokryto v0.1.5:
 # Xcode CLT (swiftc), Homebrew, sing-box, mihomo, LuLu, Core & Kill Switch LaunchDaemons.
 set -euo pipefail
 
